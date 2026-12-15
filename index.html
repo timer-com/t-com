@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Поддержка VK Видео, YouTube и облачных видео)
+# Социальная сеть tc.com (Рабочий магазин, VK Видео и облачная синхронизация)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -211,11 +211,14 @@
       <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Например: Обзор Казани или мой влог" /></div>
       <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2" placeholder="О чём это видео?"></textarea></div>
       <div class="fg">
-        <label>Выберите видеофайл (MP4, WebM, MOV — длительность до 30:00)</label>
+        <label>1. Ссылка на VK Видео / YouTube / прямой MP4-файл (работает на всех устройствах)</label>
+        <input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." />
+      </div>
+      <div class="fg">
+        <label>2. Или выберите видеофайл с устройства (MP4, WebM, MOV — до 30:00)</label>
         <input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" />
         <div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:5px;"></div>
       </div>
-      <div class="fg"><label>Или ссылка на VK Видео / YouTube / прямой MP4-файл</label><input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." /></div>
       <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
     </div>
   </div>
@@ -239,7 +242,7 @@
       <div class="fg"><label>Название товара или услуги</label><input id="prTitle" placeholder="Например: Игровые наушники или Дизайн аватарки" /></div>
       <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="Например: 1500" /></div>
       <div class="fg"><label>Описание товара</label><textarea id="prDesc" rows="2" placeholder="Состояние, город, условия передачи..."></textarea></div>
-      <div class="fg"><label>Фотография товара (автоматически оптимизируется для облака)</label><input type="file" id="prFile" accept="image/*" /></div>
+      <div class="fg"><label>Фотография товара</label><input type="file" id="prFile" accept="image/*" /></div>
       <button class="btn" id="prSubBtn" style="width:100%;" onclick="publishProduct()">Разместить в магазине (+20 ⚡)</button>
     </div>
   </div>
@@ -308,7 +311,8 @@
       try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    function compressImageFile(file, maxW = 480, quality = 0.68) {
+    // Компактное сжатие фото (~2-3 КБ) чтобы гарантированно помещалось в лимит одного сообщения ntfy.sh (4096 байт)
+    function compressImageFile(file, maxW = 240, quality = 0.52) {
       return new Promise(resolve => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -316,11 +320,13 @@
           img.onload = () => {
             const scale = Math.min(1, maxW / Math.max(img.width, img.height));
             const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            let res = canvas.toDataURL('image/jpeg', quality);
+            if (res.length > 3200) res = canvas.toDataURL('image/jpeg', 0.35);
+            resolve(res.length <= 3600 ? res : '');
           };
           img.onerror = () => resolve('');
           img.src = ev.target.result;
@@ -364,7 +370,7 @@
     }
 
     function saveDB() {
-      try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) { toast('Локальное хранилище переполнено, очистите старые медиафайлы'); }
+      try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) {}
     }
 
     async function sendRawCloud(evt) {
@@ -381,7 +387,12 @@
       if (type === 'USER') payload = guardOwner(payload);
       const evt = { id: gid('e'), type, payload, ts: Date.now() };
       applyEvt(evt, true);
-      await sendRawCloud(evt);
+      const ok = await sendRawCloud(evt);
+      // Если сообщение с картинкой превысило лимит брокера ntfy.sh (413), отправляем повторно без тяжёлого фото, чтобы карточка товара/поста точно дошла
+      if (!ok && payload && payload.img) {
+        const lightPayload = { ...payload, img: '' };
+        await sendRawCloud({ id: gid('e'), type, payload: lightPayload, ts: Date.now() });
+      }
     }
 
     function applyEvt(evt, local) {
@@ -426,7 +437,11 @@
           }
         }
       } else if (type === 'PRODUCT' && payload?.id) {
-        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = payload; ch = true; }
+        const prevImg = db.products[payload.id]?.img || '';
+        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) {
+          db.products[payload.id] = { ...payload, img: payload.img || prevImg };
+          ch = true;
+        }
       } else if (type === 'GROUP' && payload?.id) {
         if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; }
       } else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
@@ -468,9 +483,9 @@
 
     async function syncAll() {
       toast('Синхронизация данных с облаком...');
-      for (const u of Object.values(db.users)) await pubEvt('USER', u);
-      for (const p of Object.values(db.posts)) await pubEvt('POST', p);
-      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', pr);
+      for (const u of Object.values(db.users)) await pubEvt('USER', { ...u, avatar: (u.avatar && u.avatar.length <= 3200) ? u.avatar : '' });
+      for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img: (p.img && p.img.length <= 3200) ? p.img : '' });
+      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img: (pr.img && pr.img.length <= 3200) ? pr.img : '' });
       for (const g of Object.values(db.groups)) await pubEvt('GROUP', g);
       for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src: (v.src && !v.src.startsWith('data:')) ? v.src : '' });
       await pollCloud('24h');
@@ -695,7 +710,7 @@
     }
 
     // ========================================================================
-    // РАЗДЕЛ ВИДЕО (VK ВИДЕО, YOUTUBE, ЗАГРУЗКА ДО 30 МИН И ОБЛАЧНЫЕ ЧАНКИ)
+    // РАЗДЕЛ ВИДЕО (VK ВИДЕО, YOUTUBE, ПРЯМЫЕ ССЫЛКИ И ЗАГРУЗКА ФАЙЛОВ)
     // ========================================================================
     function openVideoUpload() {
       state.vidMeta = null;
@@ -726,20 +741,20 @@
         }
         state.vidMeta = { file: f, objUrl, duration: dur };
         const sizeMb = (f.size / (1024 * 1024)).toFixed(1);
-        infoEl.textContent = `✅ Файл готов: ${f.name} (${fmtDur(dur)} / 30:00, ${sizeMb} МБ)`;
+        infoEl.textContent = f.size <= 350 * 1024
+          ? `✅ Готово к облачной отправке на все устройства: ${f.name} (${fmtDur(dur)}, ${sizeMb} МБ)`
+          : `⚠️ Файл ${sizeMb} МБ (${fmtDur(dur)}): для просмотра с других устройств лучше вставить ссылку из VK Видео / YouTube.`;
       };
       probe.src = objUrl;
     }
 
     function extractEmbedUrl(url) {
       if (!url) return '';
-      // Поддержка YouTube
-      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
       if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
-      // Поддержка VK Видео (vk.com/video-123_456, vkvideo.ru/video-123_456, vk.com/clip-123_456, video_ext.php)
       if (/vk\.com\/video_ext\.php|vkvideo\.ru\/video_ext\.php/i.test(url)) return url;
       const vk = url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/i);
-      if (vk) return `https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`;
+      if (vk) return `https://vkvideo.ru/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`;
       return '';
     }
 
@@ -748,25 +763,26 @@
       const desc = document.getElementById('vDesc').value.trim();
       const urlInp = document.getElementById('vUrl').value.trim();
       if (!title) { toast('Введите название видео'); return; }
-      if (!state.vidMeta && !urlInp) { toast('Выберите видеофайл (до 30 мин) или укажите ссылку на VK Видео / YouTube'); return; }
+      if (!state.vidMeta && !urlInp) { toast('Укажите ссылку на VK Видео / YouTube или выберите файл'); return; }
 
       const btn = document.getElementById('vSubBtn');
-      btn.disabled = true; btn.textContent = 'Загрузка в облако...';
+      btn.disabled = true; btn.textContent = 'Публикация...';
 
       const id = gid('v');
       let src = urlInp;
       let durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
       let hasCloudChunks = false;
 
-      if (state.vidMeta) {
+      if (state.vidMeta && !urlInp) {
         localVideoUrls[id] = state.vidMeta.objUrl;
-        if (state.vidMeta.file.size <= 1.5 * 1024 * 1024) {
+        // Бесплатный облачный брокер ntfy.sh принимает пакеты до 4 КБ с лимитом частоты, поэтому по облаку передаём компактные ролики до 350 КБ
+        if (state.vidMeta.file.size <= 350 * 1024) {
           const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
           src = dataUrl;
           const commaIdx = dataUrl.indexOf(',');
           const mime = dataUrl.slice(5, dataUrl.indexOf(';'));
           const rawB64 = dataUrl.slice(commaIdx + 1);
-          const CHUNK_SIZE = 28000;
+          const CHUNK_SIZE = 3200;
           const total = Math.ceil(rawB64.length / CHUNK_SIZE);
           hasCloudChunks = true;
 
@@ -778,10 +794,11 @@
           for (let i = 0; i < total; i++) {
             const chunkData = rawB64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
             await sendRawCloud({ id: gid('e'), type: 'VID_CHUNK', payload: { vidId: id, idx: i, total, data: chunkData, mime }, ts: Date.now() });
+            await new Promise(r => setTimeout(r, 120));
           }
         } else {
           src = '';
-          toast('Видео > 1.5 МБ сохранено локально; для просмотра с других устройств вставьте ссылку из VK Видео или YouTube.');
+          toast('Большой локальный файл доступен только на этом устройстве. Для общего просмотра вставьте ссылку из VK Видео или YouTube!');
         }
       }
 
@@ -804,12 +821,13 @@
             <span>🎬 Видео tc.com — Общая лента (${vids.length})</span>
             <button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button>
           </div>
-          <p style="font-size:12px; color:var(--sec);">Загружайте ролики до 30 минут с устройства или вставляйте ссылки из <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/...</code>) и YouTube — они воспроизводятся прямо внутри сайта на всех устройствах.</p>
+          <p style="font-size:12px; color:var(--sec);">Вставляйте ссылки из <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/video...</code>) и <strong>YouTube</strong> — они мгновенно открываются в плеере на всех устройствах. Также можно загружать локальные файлы до 30 минут.</p>
         </div>
         ${vids.map(v => {
           const a = db.users[v.authorId];
           const playSrc = localVideoUrls[v.id] || v.src;
           const embedUrl = extractEmbedUrl(playSrc);
+          const isExternalLink = playSrc && !playSrc.startsWith('data:') && !playSrc.startsWith('blob:');
           const liked = (v.likes || []).includes(state.me.id);
           return `
             <div class="card">
@@ -821,12 +839,16 @@
                 </div>
               </div>
               ${embedUrl
-                ? `<iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+                ? `<div>
+                    <iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                    <div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть оригинал в новой вкладке</a></div>
+                   </div>`
                 : (playSrc
-                    ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>`
+                    ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>
+                       ${isExternalLink ? `<div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть видео по ссылке</a></div>` : ''}`
                     : `<div style="padding:20px; background:#0f172a; color:#fff; border-radius:10px; text-align:center; margin:8px 0;">
-                        <div>⏳ Загрузка видеопотока с другого устройства (${esc(v.duration)})...</div>
-                        <button class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="pollCloud('24h')">🔄 Обновить поток</button>
+                        <div>📁 Большой локальный файл загружен с другого устройства (${esc(v.duration)})</div>
+                        <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Для просмотра с разных устройств автор может добавить ссылку на VK Видео или YouTube</div>
                        </div>`
                   )
               }
@@ -836,7 +858,7 @@
               </div>
             </div>
           `;
-        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — загрузите первый ролик или вставьте ссылку из VK Видео!</div>'}
+        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — вставьте ссылку из VK Видео или загрузите свой ролик!</div>'}
       `;
     }
 
@@ -849,7 +871,7 @@
     }
 
     // ========================================================================
-    // МАГАЗИН ТОВАРОВ (СЖАТИЕ ФОТО ДЛЯ 100% СИНХРОНИЗАЦИИ МЕЖДУ УСТРОЙСТВАМИ)
+    // МАГАЗИН ТОВАРОВ (КОМПАКТНОЕ СЖАТИЕ ФОТО ДЛЯ 100% ДОСТАВКИ В ОБЛАКО)
     // ========================================================================
     function openProductModal() {
       document.getElementById('prTitle').value = '';
@@ -871,7 +893,7 @@
       const f = document.getElementById('prFile').files?.[0];
       let img = '';
       if (f) {
-        img = await compressImageFile(f, 460, 0.65);
+        img = await compressImageFile(f, 220, 0.5);
       }
 
       const pr = {
@@ -1161,7 +1183,7 @@
 
     async function pickImg(inp) {
       if (!inp.files?.[0]) return;
-      state.img = await compressImageFile(inp.files[0], 640, 0.72);
+      state.img = await compressImageFile(inp.files[0], 240, 0.52);
       document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:100px;border-radius:8px;margin-top:6px;"/>`;
     }
 
@@ -1328,7 +1350,7 @@
     async function saveProfile() {
       const f = document.getElementById('eFile').files?.[0];
       let avatar = state.me.avatar || '';
-      if (f) avatar = await compressImageFile(f, 200, 0.75);
+      if (f) avatar = await compressImageFile(f, 140, 0.55);
       const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() };
       await pubEvt('USER', u);
       closeModal('editModal');
