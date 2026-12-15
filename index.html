@@ -1,1635 +1,655 @@
-# Социальная сеть tc.com (С аккаунтом Создателя и владельца и защитой от сброса пароля)
+# Социальная сеть tc.com (Яркий дизайн, SHA-256 защита, уровни и панель владельца)
 
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tc.com — Добро пожаловать!</title>
+  <title>tc.com — Социальная сеть нового поколения</title>
   <style>
     :root {
-      --bg-page: #edeef0;
-      --bg-card: #ffffff;
-      --bg-hover: #f5f6f8;
-      --vk-blue: #0077ff;
-      --vk-blue-hover: #0066dd;
-      --vk-blue-light: #e5f1ff;
-      --text-main: #000000;
-      --text-sec: #626d7a;
-      --text-muted: #818c99;
-      --border-color: #dce1e6;
-      --green-online: #4bb34b;
-      --red-like: #ff3347;
-      --radius: 12px;
-      --shadow: 0 1px 0 0 #dce1e6, 0 0 0 1px #e7e8ec;
+      --bg: #eef2ff; --card: rgba(255,255,255,0.92); --hover: #f1f5f9;
+      --accent: #4f46e5; --accent2: #ec4899; --grad: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+      --text: #0f172a; --sec: #475569; --muted: #94a3b8; --border: #e2e8f0;
+      --online: #10b981; --like: #f43f5e; --r: 14px;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg-page); color: var(--text-main); font-size: 14px; line-height: 1.4; }
-    a { color: var(--vk-blue); text-decoration: none; cursor: pointer; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top left, #e0e7ff, #fae8ff, #f1f5f9); min-height: 100vh; color: var(--text); font-size: 14px; }
+    a { color: var(--accent); text-decoration: none; cursor: pointer; }
     a:hover { text-decoration: underline; }
-
-    /* Шапка сайта */
-    header {
-      position: sticky; top: 0; z-index: 100;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      height: 48px;
-      display: flex; align-items: center; justify-content: center;
-      padding: 0 16px;
-    }
-    .header-inner {
-      width: 100%; max-width: 1080px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .logo {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 800; font-size: 20px; color: var(--text-main); cursor: pointer;
-    }
-    .logo-badge {
-      background: var(--vk-blue); color: #fff;
-      padding: 2px 8px; border-radius: 8px; font-size: 16px; letter-spacing: -0.5px;
-    }
-    .server-status {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 600; color: #e67700;
-      background: #fff9db; padding: 3px 8px; border-radius: 12px; cursor: pointer;
-      transition: 0.2s;
-    }
-    .server-status.online {
-      color: #2b8a3e; background: #ebfbee;
-    }
-    .server-status.local {
-      color: #0b7285; background: #e3fafc;
-    }
-    .server-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #f59f00;
-    }
-    .server-status.online .server-dot { background: #40c057; }
-    .server-status.local .server-dot { background: #15aabf; }
-
-    .search-box {
-      flex: 1; max-width: 240px;
-    }
-    .search-box input {
-      width: 100%; height: 32px; border-radius: 8px; border: none;
-      background: var(--bg-page); padding: 0 12px; font-size: 13px; outline: none;
-    }
-    .search-box input:focus { background: #e1e3e6; }
-
-    /* Мини-плеер в шапке */
-    .header-player {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--bg-hover); padding: 4px 10px; border-radius: 8px;
-      font-size: 12px; max-width: 220px; overflow: hidden;
-    }
-    .player-btn {
-      background: var(--vk-blue); color: #fff; border: none;
-      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
-    }
-    .player-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-sec); }
-
-    .header-user {
-      display: flex; align-items: center; gap: 10px; cursor: pointer;
-    }
-
-    /* Бейдж Создателя и владельца */
-    .owner-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: linear-gradient(135deg, #f59f00, #f76707);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 10px;
-      box-shadow: 0 1px 4px rgba(247, 103, 7, 0.35);
-      vertical-align: middle;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-    }
-
-    /* Аватарки */
-    .avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, #0077ff, #00c6ff);
-      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; object-fit: cover; position: relative; overflow: hidden;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-lg { width: 96px; height: 96px; font-size: 32px; }
-    .avatar-md { width: 48px; height: 48px; font-size: 18px; }
-    .avatar-sm { width: 28px; height: 28px; font-size: 12px; }
-
-    .online-dot {
-      position: absolute; bottom: 1px; right: 1px;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--green-online); border: 2px solid #fff;
-    }
-
-    /* Основной макет */
-    .container {
-      width: 100%; max-width: 1080px; margin: 16px auto; padding: 0 16px;
-      display: grid; grid-template-columns: 190px 1fr; gap: 16px;
-    }
-
-    /* Левое меню навигации */
-    .sidebar { display: flex; flex-direction: column; gap: 4px; }
-    .nav-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 10px; border-radius: 8px; color: var(--text-main);
-      cursor: pointer; font-weight: 500; transition: background 0.15s;
-    }
-    .nav-item:hover { background: rgba(0,0,0,0.04); text-decoration: none; }
-    .nav-item.active { background: var(--vk-blue-light); color: var(--vk-blue); font-weight: 600; }
-    .nav-left { display: flex; align-items: center; gap: 10px; }
-    .badge {
-      background: var(--vk-blue); color: #fff; font-size: 11px; font-weight: 700;
-      padding: 1px 6px; border-radius: 10px;
-    }
-
-    /* Карточки */
-    .card {
-      background: var(--bg-card); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
-    }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-
-    /* Кнопки и поля */
-    .btn {
-      background: var(--vk-blue); color: #fff; border: none;
-      padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px;
-      cursor: pointer; transition: background 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn:hover { background: var(--vk-blue-hover); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-sec { background: var(--vk-blue-light); color: var(--vk-blue); }
-    .btn-sec:hover { background: #d6e8ff; }
-    .btn-gray { background: var(--bg-page); color: var(--text-sec); }
-    .btn-gray:hover { background: #e1e3e6; }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+    .h-in { width: 100%; max-width: 1100px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; cursor: pointer; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo-b { background: var(--grad); -webkit-text-fill-color: #fff; color: #fff; padding: 2px 9px; border-radius: 9px; font-size: 16px; }
+    .srv { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; cursor: pointer; background: #e0f2fe; color: #0369a1; }
+    .srv.on { background: #dcfce7; color: #15803d; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .search input { width: 210px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 0 12px; outline: none; }
+    .xp-pill { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 12px; cursor: pointer; border: 1px solid #fcd34d; }
+    .owner-tag { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
+    .lvl-tag { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+    .av { width: 38px; height: 38px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
+    .av img { width: 100%; height: 100%; object-fit: cover; }
+    .av-lg { width: 92px; height: 92px; font-size: 30px; }
+    .av-md { width: 46px; height: 46px; font-size: 17px; }
+    .av-sm { width: 28px; height: 28px; font-size: 11px; }
+    .on-dot { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--online); border: 2px solid #fff; }
+    .wrap { width: 100%; max-width: 1100px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 205px 1fr; gap: 16px; }
+    .side { display: flex; flex-direction: column; gap: 4px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--sec); transition: 0.15s; }
+    .nav:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+    .nav.act { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(79,70,229,0.12); }
+    .bdg { background: var(--accent2); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
+    .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
+    .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: var(--grad); color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-sec { background: #ede9fe; color: #5b21b6; }
+    .btn-gray { background: #f1f5f9; color: var(--sec); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
-
-    input[type="text"], input[type="email"], input[type="password"], input[type="tel"], textarea, select {
-      width: 100%; padding: 9px 12px; border: 1px solid var(--border-color);
-      border-radius: 8px; font-size: 14px; outline: none; background: #fff;
-    }
-    input:focus, textarea:focus { border-color: var(--vk-blue); }
-
-    /* Плашки уведомлений безопасности */
-    .notice-info {
-      background: #ebfbee; border: 1px solid #8ce99a; color: #2b8a3e;
-      padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; line-height: 1.5;
-    }
-    .notice-warn {
-      background: #fff9db; border: 1px solid #ffe066; color: #b25e09;
-      padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; line-height: 1.5;
-    }
-    .notice-error {
-      background: #fff5f5; border: 1px solid #ffc9c9; color: #c92a2a;
-      padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; line-height: 1.5;
-    }
-
-    /* Посты */
-    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .post-author { font-weight: 600; color: var(--vk-blue); cursor: pointer; }
-    .post-date { font-size: 12px; color: var(--text-muted); }
-    .post-text { white-space: pre-wrap; margin-bottom: 12px; font-size: 14px; word-break: break-word; }
-    .post-img { width: 100%; max-height: 450px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
-    .post-actions { display: flex; gap: 12px; border-top: 1px solid #f0f2f5; padding-top: 10px; }
-    .action-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--bg-page); color: var(--text-sec);
-      padding: 5px 12px; border-radius: 16px; font-weight: 600; font-size: 13px;
-      cursor: pointer; border: none; transition: 0.15s;
-    }
-    .action-pill:hover { background: #e1e3e6; }
-    .action-pill.liked { background: #ffebed; color: var(--red-like); }
-
-    /* Комментарии */
-    .comments-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f2f5; }
-    .comment-item { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; }
-    .comment-body { background: var(--bg-hover); padding: 6px 10px; border-radius: 10px; flex: 1; }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-
-    /* Профиль */
-    .profile-cover {
-      height: 140px; border-radius: 12px 12px 0 0;
-      background: linear-gradient(120deg, #0077ff, #5856d6, #00c6ff);
-      margin: -16px -16px 0 -16px;
-    }
-    .profile-top {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      margin-top: -42px; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
-    }
-    .profile-info-left { display: flex; align-items: flex-end; gap: 16px; }
-    .profile-avatar-wrap { border: 4px solid #fff; border-radius: 50%; background: #fff; }
-
-    /* Мессенджер */
-    .chat-layout {
-      display: grid; grid-template-columns: 260px 1fr;
-      height: 540px; padding: 0; overflow: hidden;
-    }
-    .chat-users { border-right: 1px solid var(--border-color); overflow-y: auto; }
-    .chat-user-item {
-      display: flex; align-items: center; gap: 10px; padding: 12px;
-      cursor: pointer; border-bottom: 1px solid #f5f6f8;
-    }
-    .chat-user-item:hover, .chat-user-item.active { background: var(--vk-blue-light); }
-    .chat-window { display: flex; flex-direction: column; height: 540px; }
-    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-weight: 700; }
-    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f9fafb; }
-    .msg-bubble {
-      max-width: 72%; padding: 8px 12px; border-radius: 12px; font-size: 14px; position: relative;
-    }
-    .msg-in { background: #fff; border: 1px solid var(--border-color); align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg-out { background: var(--vk-blue); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .msg-time { font-size: 10px; opacity: 0.7; margin-top: 2px; text-align: right; }
-    .chat-input-box { padding: 12px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; background: #fff; }
-
-    /* Экран входа */
-    .auth-wrapper {
-      max-width: 820px; margin: 40px auto; padding: 0 16px;
-      display: grid; grid-template-columns: 1fr 370px; gap: 32px; align-items: center;
-    }
-    .auth-promo h1 { font-size: 26px; margin-bottom: 12px; color: var(--text-main); }
-    .auth-promo p { color: var(--text-sec); font-size: 15px; margin-bottom: 16px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; color: var(--text-sec); margin-bottom: 4px; }
-
-    /* Модальное окно */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 480px; padding: 20px; }
-
-    /* Адаптивность для мобильных */
+    input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .fg { margin-bottom: 10px; }
+    .fg label { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; font-weight: 600; }
+    .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .p-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; margin: 10px 0; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; color: var(--sec); padding: 5px 12px; border-radius: 16px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; }
+    .pill.liked { background: #ffe4e6; color: var(--like); }
+    .c-item { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
+    .c-body { background: #f8fafc; padding: 6px 10px; border-radius: 10px; flex: 1; }
+    .cover { height: 130px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
+    .chat-box { display: grid; grid-template-columns: 240px 1fr; height: 500px; padding: 0; overflow: hidden; }
+    .chat-list { border-right: 1px solid var(--border); overflow-y: auto; }
+    .chat-u { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .chat-u.act, .chat-u:hover { background: #eef2ff; }
+    .chat-main { display: flex; flex-direction: column; height: 500px; }
+    .chat-msgs { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .msg { max-width: 72%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+    .msg.in { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+    .msg.out { background: var(--grad); color: #fff; align-self: flex-end; }
+    .auth-grid { max-width: 840px; margin: 36px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: center; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal.open { display: flex; }
+    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; padding: 20px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
     @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; }
-      .sidebar {
-        flex-direction: row; overflow-x: auto; background: #fff;
-        padding: 8px; border-radius: 12px; box-shadow: var(--shadow);
-      }
-      .nav-item { white-space: nowrap; }
-      .auth-wrapper { grid-template-columns: 1fr; margin: 16px auto; }
-      .chat-layout { grid-template-columns: 1fr; height: auto; }
-      .chat-users { max-height: 160px; }
-      .header-player { display: none; }
+      .wrap, .auth-grid, .chat-box { grid-template-columns: 1fr; }
+      .side { flex-direction: row; overflow-x: auto; }
+      .nav { white-space: nowrap; }
+      .search { display: none; }
     }
   </style>
 </head>
 <body>
-
-  <!-- ШАПКА -->
   <header>
-    <div class="header-inner">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div class="logo" onclick="navigate('feed')">
-          <span class="logo-badge">tc</span>
-          <span>tc.com</span>
+    <div class="h-in">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
+        <span class="srv" id="srvBadge" onclick="openModal('netModal')"><span class="dot"></span><span id="srvTxt">Локальный</span></span>
+      </div>
+      <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск в tc.com..." oninput="onSearch(this.value)" /></div>
+      <div style="display:flex; align-items:center; gap:10px;" id="hRight" style="display:none;">
+        <span class="xp-pill" id="xpBadge" onclick="nav('quests')" title="Фишка tc.com: копите энергию и открывайте уровни!">⚡ 0 XP • Ур. 1</span>
+        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="nav('profile', state.me.id)">
+          <span id="hName" style="font-weight:700;"></span>
+          <div id="hAv"></div>
         </div>
-        <span class="server-status" id="cloudStatusBadge" onclick="openModal('networkModal')" title="Нажмите для диагностики соединения и синхронизации между устройствами">
-          <span class="server-dot"></span> <span id="cloudStatusText">Подключение...</span>
-        </span>
-      </div>
-
-      <div class="search-box" id="headerSearchBox" style="display:none;">
-        <input type="text" id="globalSearchInput" placeholder="Поиск людей, постов и групп..." oninput="handleSearch(this.value)" />
-      </div>
-
-      <div class="header-player" id="headerPlayer" style="display:none;">
-        <button class="player-btn" id="globalPlayBtn" onclick="toggleAudio()">▶</button>
-        <div class="player-title" id="globalTrackTitle">TC Sound Lab — Midnight Render</div>
-      </div>
-
-      <div class="header-user" id="headerUserBox" style="display:none;" onclick="navigate('profile', state.me.id)">
-        <span id="headerUserName" style="font-weight:600;"></span>
-        <div class="avatar avatar-sm" id="headerUserAvatar"></div>
       </div>
     </div>
   </header>
 
-  <!-- ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ -->
-  <div id="authView" class="auth-wrapper" style="display:none;">
-    <div class="auth-promo">
-      <h1>tc.com — социальная сеть с облачной синхронизацией</h1>
-      <p>Регистрируйте аккаунт с подтверждением Email по одноразовому коду, настраивайте контрольный вопрос для безопасного сброса пароля и общайтесь с разных устройств!</p>
-      <div class="card" style="background:#f5f9ff; border: 1px solid #cce3ff;">
-        <strong>Безопасность и приватность tc.com</strong>
-        <span style="font-size:12px; color:var(--text-sec); display:block; margin-top:6px;">
-          🔒 Код подтверждения никогда не отображается на экране — он отправляется исключительно на указанный адрес электронной почты. Аккаунт Создателя и владельца защищён аппаратной блокировкой сброса пароля.
-        </span>
+  <!-- ВХОД И РЕГИСТРАЦИЯ -->
+  <div id="authView" class="auth-grid" style="display:none;">
+    <div>
+      <h1 style="font-size:30px; font-weight:900; margin-bottom:12px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — твоя яркая соцсеть с живой энергией</h1>
+      <p style="color:var(--sec); font-size:15px; margin-bottom:16px;">Зарабатывай <strong>⚡ Энергию (XP)</strong> за каждый пост, лайк и сообщение, прокачивай уровень профиля и общайся с разных устройств!</p>
+      <div class="card" style="background:rgba(255,255,255,0.75);">
+        <strong>🛡️ Многоуровневая защита tc.com:</strong>
+        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.6;">
+          <li>Криптографическое хеширование <strong>SHA-256 с персональной солью</strong>.</li>
+          <li>Подтверждение Email одноразовым кодом и защита от перебора.</li>
+          <li>Аппаратная блокировка сброса пароля для аккаунта Создателя.</li>
+        </ul>
       </div>
     </div>
 
     <div>
-      <!-- ФОРМА ВХОДА -->
       <div class="card">
-        <div class="card-title">Вход в tc.com</div>
-        <div class="form-group">
-          <label>Электронная почта</label>
-          <input type="email" id="loginEmail" value="" placeholder="Введите ваш Email" autocomplete="username" />
-        </div>
-        <div class="form-group">
-          <label>Пароль</label>
-          <input type="password" id="loginPassword" value="" placeholder="Введите пароль" autocomplete="current-password" />
-        </div>
-        <button class="btn" style="width:100%;" onclick="login()">Войти</button>
-        <div style="text-align:center; margin-top:10px;">
-          <a style="font-size:12px;" onclick="openForgotModal()">Забыли пароль? Восстановить доступ</a>
-        </div>
+        <div class="ctitle">Вход в tc.com</div>
+        <div class="fg"><label>Email</label><input type="email" id="lEmail" placeholder="Введите Email" autocomplete="username" /></div>
+        <div class="fg"><label>Пароль</label><input type="password" id="lPass" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" /></div>
+        <button class="btn" style="width:100%;" onclick="doLogin()">Войти в аккаунт</button>
+        <div style="text-align:center; margin-top:10px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Восстановить доступ</a></div>
       </div>
 
-      <!-- ФОРМА РЕГИСТРАЦИИ С ПРОВЕРКОЙ ПОЧТЫ -->
       <div class="card">
-        <div class="card-title">Регистрация в tc.com</div>
-
-        <!-- Шаг 1: Ввод данных и отправка кода на Email -->
-        <div id="regStep1">
-          <div class="form-group">
-            <input type="text" id="regName" placeholder="Ваше имя и фамилия" autocomplete="name" />
-          </div>
-          <div class="form-group">
-            <input type="text" id="regCity" placeholder="Ваш город (например, Казань)" autocomplete="address-level2" />
-          </div>
-          <div class="form-group">
-            <input type="email" id="regEmail" placeholder="Настоящий Email (придет письмо с кодом)" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <input type="password" id="regPassword" placeholder="Придумайте пароль (от 6 символов)" autocomplete="new-password" />
-          </div>
-          <div class="form-group">
-            <input type="text" id="regSecretAnswer" placeholder="Секретное слово (для сброса пароля, если почта недоступна)" autocomplete="off" />
-          </div>
-          <button class="btn btn-sec" id="sendRegCodeBtn" style="width:100%;" onclick="startRegistrationVerification()">Отправить код на Email</button>
+        <div class="ctitle">Регистрация</div>
+        <div id="reg1">
+          <div class="fg"><input id="rName" placeholder="Имя и фамилия" /></div>
+          <div class="fg"><input id="rCity" placeholder="Город" /></div>
+          <div class="fg"><input type="email" id="rEmail" placeholder="Настоящий Email" autocomplete="off" /></div>
+          <div class="fg"><input type="password" id="rPass" placeholder="Пароль (минимум 6 символов)" autocomplete="new-password" /></div>
+          <div class="fg"><input id="rSecret" placeholder="Секретное слово (резервный сброс)" autocomplete="off" /></div>
+          <button class="btn btn-sec" id="rBtn" style="width:100%;" onclick="startReg()">Получить код на Email</button>
         </div>
-
-        <!-- Шаг 2: Подтверждение 6-значного кода из письма -->
-        <div id="regStep2" style="display:none;">
-          <div id="regCodeStatusBanner"></div>
-          <div class="form-group">
-            <label>6-значный код из письма</label>
-            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="regVerifyCodeInput" name="otp_reg_code_field" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:700;" onkeydown="if(event.key==='Enter') confirmRegistrationCode()" />
-          </div>
-          <button class="btn" style="width:100%; margin-bottom:8px;" onclick="confirmRegistrationCode()">Подтвердить и создать аккаунт</button>
-          <div style="display:flex; justify-content:space-between; font-size:12px;">
-            <a onclick="resendRegCode()">Отправить письмо повторно</a>
-            <a style="color:var(--text-muted);" onclick="cancelRegVerification()">Изменить почту</a>
-          </div>
+        <div id="reg2" style="display:none;">
+          <div id="regBanner" style="font-size:12px; padding:8px; border-radius:8px; background:#eef2ff; margin-bottom:10px;"></div>
+          <div class="fg"><input type="tel" inputmode="numeric" id="rCode" maxlength="6" placeholder="000000" autocomplete="one-time-code" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:800;" /></div>
+          <button class="btn" style="width:100%; margin-bottom:6px;" onclick="finishReg()">Подтвердить и создать</button>
+          <div style="text-align:center;"><a style="font-size:12px;" onclick="cancelReg()">Назад</a></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ ИНТЕРФЕЙС СОЦСЕТИ -->
-  <div id="appView" class="container" style="display:none;">
-    <!-- Левое меню -->
-    <aside class="sidebar">
-      <div class="nav-item" id="nav-profile" onclick="navigate('profile', state.me.id)">
-        <div class="nav-left">👤 Моя страница</div>
-      </div>
-      <div class="nav-item active" id="nav-feed" onclick="navigate('feed')">
-        <div class="nav-left">📰 Новости</div>
-      </div>
-      <div class="nav-item" id="nav-messages" onclick="navigate('messages')">
-        <div class="nav-left">💬 Мессенджер</div>
-        <span class="badge" id="unreadBadge" style="display:none;">0</span>
-      </div>
-      <div class="nav-item" id="nav-friends" onclick="navigate('friends')">
-        <div class="nav-left">👥 Друзья</div>
-        <span class="badge" id="friendReqBadge" style="display:none;">0</span>
-      </div>
-      <div class="nav-item" id="nav-communities" onclick="navigate('communities')">
-        <div class="nav-left">🌐 Сообщества</div>
-      </div>
-      <div class="nav-item" id="nav-music" onclick="navigate('music')">
-        <div class="nav-left">🎵 Музыка</div>
-      </div>
-      <div class="nav-item" onclick="openModal('networkModal')" style="color:var(--vk-blue); margin-top:12px; font-size:12px;">
-        <div class="nav-left">📡 Сервер и синхр.</div>
-      </div>
-      <div class="nav-item" onclick="logout()" style="color:var(--text-muted);">
-        <div class="nav-left">🚪 Выйти</div>
-      </div>
+  <!-- ОСНОВНОЙ КАБИНЕТ -->
+  <div id="appView" class="wrap" style="display:none;">
+    <aside class="side">
+      <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Моя страница</div>
+      <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента</div>
+      <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Энергия и Уровни</div>
+      <div class="nav" id="n-messages" onclick="nav('messages')"><span>💬 Мессенджер</span><span class="bdg" id="msgBdg" style="display:none;">0</span></div>
+      <div class="nav" id="n-friends" onclick="nav('friends')"><span>👥 Друзья</span><span class="bdg" id="frBdg" style="display:none;">0</span></div>
+      <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Сообщества</div>
+      <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
+      <div class="nav" id="n-owner_panel" style="display:none; color:#c2410c; background:#fff7ed;" onclick="nav('owner_panel')">👑 Панель владельца</div>
+      <div class="nav" onclick="openModal('netModal')" style="font-size:12px; color:var(--accent);">📡 Облако</div>
+      <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
-
-    <!-- Рабочая область -->
-    <main id="mainContent"></main>
+    <main id="main"></main>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ВОССТАНОВЛЕНИЯ ПАРОЛЯ -->
-  <div class="modal-backdrop" id="forgotModal">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Восстановление пароля</span>
-        <span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span>
+  <!-- МОДАЛКИ -->
+  <div class="modal" id="forgotModal">
+    <div class="mbox">
+      <div class="ctitle"><span>Восстановление пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
+      <div id="fStep1">
+        <div class="fg"><label>Ваш Email</label><input type="email" id="fEmail" autocomplete="off" /></div>
+        <button class="btn" id="fBtn" style="width:100%;" onclick="sendReset()">Отправить код на Email</button>
       </div>
-
-      <!-- Шаг 1: Выбор способа и отправка запроса -->
-      <div id="forgotStep1">
-        <p style="font-size:13px; color:var(--text-sec); margin-bottom:12px;">
-          Введите электронную почту, привязанную к вашему аккаунту <strong>tc.com</strong>. Мы отправим на неё письмо с одноразовым кодом.
-        </p>
-        <div class="form-group">
-          <label>Ваш Email</label>
-          <input type="email" id="forgotEmailInput" placeholder="user@example.com" autocomplete="off" />
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-          <button class="btn btn-gray" onclick="closeModal('forgotModal')">Отмена</button>
-          <button class="btn" id="sendForgotCodeBtn" onclick="sendPasswordResetCode()">Отправить код на Email</button>
-        </div>
+      <div id="fStep2" style="display:none;">
+        <div id="fBanner" style="font-size:12px; padding:8px; border-radius:8px; background:#fef3c7; margin-bottom:10px;"></div>
+        <div class="fg"><label>Код из письма (6 цифр)</label><input type="tel" inputmode="numeric" id="fCode" maxlength="6" autocomplete="one-time-code" /></div>
+        <div class="fg"><label>Новый пароль</label><input type="password" id="fNewPass" autocomplete="new-password" /></div>
+        <button class="btn" style="width:100%; margin-bottom:8px;" onclick="confirmReset()">Сменить пароль</button>
+        <div style="text-align:center;"><a style="font-size:12px;" onclick="showSecretReset()">Сбросить по секретному слову</a></div>
       </div>
-
-      <!-- Шаг 2А: Подтверждение по коду из Email -->
-      <div id="forgotStep2" style="display:none;">
-        <div id="forgotCodeStatusBanner"></div>
-        <div class="form-group">
-          <label>6-значный код из письма</label>
-          <input type="tel" inputmode="numeric" pattern="[0-9]*" id="forgotCodeInput" name="otp_reset_code_field" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:700;" />
-        </div>
-        <div class="form-group">
-          <label>Новый пароль (от 6 символов)</label>
-          <input type="password" id="forgotNewPasswordInput" name="new_reset_pass_field" autocomplete="new-password" placeholder="Введите новый пароль" />
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-          <a style="font-size:12px;" onclick="switchToSecretWordReset()">Не пришло письмо? Сброс по секретному слову</a>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-gray" onclick="resetForgotUI()">Назад</button>
-            <button class="btn" onclick="confirmPasswordReset()">Сменить пароль</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Шаг 2Б: Подтверждение по секретному слову (если почтовый шлюз недоступен) -->
-      <div id="forgotStepSecret" style="display:none;">
-        <div class="notice-warn">
-          Если письмо не дошло или сетевые запросы к почтовому шлюзу заблокированы, подтвердите личность с помощью секретного слова, указанного при регистрации.
-        </div>
-        <div class="form-group">
-          <label>Ваше секретное слово</label>
-          <input type="text" id="forgotSecretAnswerInput" autocomplete="off" placeholder="Введите секретное слово" />
-        </div>
-        <div class="form-group">
-          <label>Новый пароль (от 6 символов)</label>
-          <input type="password" id="forgotSecretNewPassInput" autocomplete="new-password" placeholder="Введите новый пароль" />
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-          <button class="btn btn-gray" onclick="resetForgotUI()">Назад</button>
-          <button class="btn" onclick="confirmSecretWordReset()">Сменить пароль</button>
-        </div>
+      <div id="fStepSec" style="display:none;">
+        <div class="fg"><label>Секретное слово</label><input id="fSecWord" autocomplete="off" /></div>
+        <div class="fg"><label>Новый пароль</label><input type="password" id="fSecPass" autocomplete="new-password" /></div>
+        <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить пароль</button>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ПРОФИЛЯ -->
-  <div class="modal-backdrop" id="editProfileModal">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Редактирование профиля</span>
-        <span style="cursor:pointer;" onclick="closeModal('editProfileModal')">✕</span>
-      </div>
-      <div class="form-group">
-        <label>Имя и фамилия</label>
-        <input type="text" id="editName" />
-      </div>
-      <div class="form-group">
-        <label>Статус</label>
-        <input type="text" id="editStatus" />
-      </div>
-      <div class="form-group">
-        <label>Город</label>
-        <input type="text" id="editCity" />
-      </div>
-      <div class="form-group" id="editSecretWordGroup">
-        <label>Новое секретное слово для сброса пароля (оставьте пустым, чтобы не менять)</label>
-        <input type="text" id="editSecretWord" placeholder="Например: кличка первого питомца" autocomplete="off" />
-      </div>
-      <div class="form-group">
-        <label>Загрузить новую фотографию профиля</label>
-        <input type="file" id="editAvatarFile" accept="image/*" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button class="btn btn-gray" onclick="closeModal('editProfileModal')">Отмена</button>
-        <button class="btn" onclick="saveProfile()">Сохранить</button>
+  <div class="modal" id="editModal">
+    <div class="mbox">
+      <div class="ctitle"><span>Редактировать профиль</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
+      <div class="fg"><label>Имя</label><input id="eName" /></div>
+      <div class="fg"><label>Статус</label><input id="eStatus" /></div>
+      <div class="fg"><label>Город</label><input id="eCity" /></div>
+      <div class="fg"><label>Аватарка</label><input type="file" id="eFile" accept="image/*" /></div>
+      <button class="btn" style="width:100%;" onclick="saveProfile()">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="modal" id="commModal">
+    <div class="mbox">
+      <div class="ctitle"><span>Новое сообщество</span><span style="cursor:pointer;" onclick="closeModal('commModal')">✕</span></div>
+      <div class="fg"><input id="cName" placeholder="Название" /></div>
+      <div class="fg"><input id="cCat" placeholder="Тематика" /></div>
+      <div class="fg"><textarea id="cDesc" rows="2" placeholder="Описание"></textarea></div>
+      <button class="btn" style="width:100%;" onclick="createComm()">Создать</button>
+    </div>
+  </div>
+
+  <div class="modal" id="netModal">
+    <div class="mbox">
+      <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
+      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах для мгновенного обмена постами, аккаунтами и чатами.</p>
+      <div class="fg"><input id="topicInp" /></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" onclick="saveTopic()">Сохранить топик</button>
+        <button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ СООБЩЕСТВА -->
-  <div class="modal-backdrop" id="createCommModal">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Создать сообщество</span>
-        <span style="cursor:pointer;" onclick="closeModal('createCommModal')">✕</span>
-      </div>
-      <div class="form-group">
-        <label>Название</label>
-        <input type="text" id="commName" placeholder="Например: Любители кофе" />
-      </div>
-      <div class="form-group">
-        <label>Тематика</label>
-        <input type="text" id="commCategory" placeholder="Например: Блог, Технологии, Игры" />
-      </div>
-      <div class="form-group">
-        <label>Описание</label>
-        <textarea id="commDesc" rows="3" placeholder="О чем это сообщество?"></textarea>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button class="btn btn-gray" onclick="closeModal('createCommModal')">Отмена</button>
-        <button class="btn" onclick="createCommunity()">Создать</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО ДИАГНОСТИКИ ОБЛАЧНОГО СЕРВЕРА -->
-  <div class="modal-backdrop" id="networkModal">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Облачный сервер tc.com</span>
-        <span style="cursor:pointer;" onclick="closeModal('networkModal')">✕</span>
-      </div>
-      <div style="background:var(--bg-hover); padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; line-height:1.6;">
-        <div><strong>Облачный сервер (ntfy.sh):</strong> <span id="ntfyStateTag" style="font-weight:700;">⏳ проверка...</span></div>
-        <div><strong>Локальная синхронизация вкладок:</strong> <span style="color:#2b8a3e; font-weight:700;">✅ Активна</span></div>
-        <div><strong>Объектов в базе:</strong> <span id="syncStatsText">0 пользователей, 0 постов, 0 сообщений</span></div>
-      </div>
-
-      <div class="form-group">
-        <label>Топик (комната) облачной сети (должен совпадать на всех устройствах):</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="roomNamespaceInput" />
-          <button class="btn btn-sm" onclick="changeNetworkRoom()">Сохранить</button>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-        <button class="btn btn-sec btn-sm" onclick="forceBroadcastFullState()">🔄 Синхронизировать сейчас</button>
-        <button class="btn btn-gray btn-sm" onclick="closeModal('networkModal')">Закрыть</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- УВЕДОМЛЕНИЯ (TOAST) -->
-  <div id="toastBox" style="position:fixed; bottom:20px; right:20px; z-index:300; display:flex; flex-direction:column; gap:8px;"></div>
+  <div id="toasts" style="position:fixed; bottom:18px; right:18px; z-index:300; display:flex; flex-direction:column; gap:8px;"></div>
 
   <script>
     // ========================================================================
-    // РЕАЛЬНЫЙ ОБЛАЧНЫЙ СЕРВЕР (NTFY.SH) + ЗАЩИТА АККАУНТА ВЛАДЕЛЬЦА
+    // КРИПТОГРАФИЯ (SHA-256 + СОЛЬ), ОБЛАЧНЫЙ СЕРВЕР И ЗАЩИТА ВЛАДЕЛЬЦА
     // ========================================================================
-    const DEFAULT_TOPIC = 'tc_com_social_net_cloud_2026_v6';
-    let CLOUD_TOPIC = safeStorageGet('tc_cloud_topic') || DEFAULT_TOPIC;
-    const LOCAL_DB_KEY = 'tc_com_replicated_db_' + CLOUD_TOPIC;
-
-    // Неизменяемые параметры аккаунта Создателя и владельца
+    const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
+    let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
+    const DB_KEY = 'tc_db_' + TOPIC;
     const OWNER_ID = 'u_owner';
     const OWNER_EMAIL = 'owner@tc.com';
-    const OWNER_PASS_HASH = simpleHash('TC_Owner_2026!#');
+    const OWNER_SALT = 'tc_owner_salt_2026';
+    let OWNER_HASH = '';
 
-    let ntfyConnected = false;
-    let eventSourceRef = null;
-    let pollTimerRef = null;
-    const processedEventIds = new Set();
+    let db = { users: {}, posts: {}, comms: {}, msgs: {} };
+    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatId: null, unread: 0, q: '', img: '', reg: null, rst: null, loginFails: 0, lockUntil: 0 };
+    const seenEvts = new Set();
+    let bus = null;
+    try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
-    const memoryFallbackStorage = {};
-    function safeStorageGet(key) {
-      try { return localStorage.getItem(key); } catch (e) { return memoryFallbackStorage[key] || null; }
+    function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    // Криптостойкий SHA-256 с солью
+    async function hashSecret(str, salt) {
+      const data = new TextEncoder().encode(salt + ':' + str);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    function safeStorageSet(key, val) {
-      try { localStorage.setItem(key, val); } catch (e) { memoryFallbackStorage[key] = val; }
-    }
-    function safeStorageRemove(key) {
-      try { localStorage.removeItem(key); } catch (e) { delete memoryFallbackStorage[key]; }
+    function genSalt() { return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    function genOtp() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); }
+    function gid(p) { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:320px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
+
+    async function fetchT(url, opt = {}, ms = 4500) {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+      try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), timeoutMs);
+    async function sendMail(to, code, subj) {
       try {
-        const res = await fetch(url, { ...options, signal: controller.signal });
-        clearTimeout(id);
-        return res;
-      } catch (err) {
-        clearTimeout(id);
-        throw err;
-      }
+        const r = await fetchT(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ _subject: `tc.com: ${subj}`, _captcha: 'false', Код: code })
+        }, 5000);
+        const j = await r.json();
+        return r.ok && (j.success === 'true' || j.success === true);
+      } catch (e) { return false; }
     }
 
-    let localBus = null;
-    try {
-      if ('BroadcastChannel' in window) {
-        localBus = new BroadcastChannel('tc_local_bus_' + CLOUD_TOPIC);
-        localBus.onmessage = (e) => {
-          if (e.data && e.data.evtId) {
-            applyCloudEvent(e.data, false);
-          }
-        };
-      }
-    } catch (e) {}
-
-    // Отправка письма с кодом через FormSubmit.co
-    async function sendVerificationEmail(toEmail, code, purposeText) {
-      try {
-        const res = await fetchWithTimeout(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            _subject: `tc.com — Код подтверждения: ${code}`,
-            _captcha: 'false',
-            _template: 'box',
-            Сервис: 'Социальная сеть tc.com',
-            Операция: purposeText,
-            Ваш_код: code,
-            Важно: 'Никому не передавайте этот код. Срок действия кода — 15 минут.'
-          })
-        }, 6000);
-
-        if (!res.ok) return { sent: false, reason: 'http_error' };
-        const data = await res.json();
-        const isOk = data && (data.success === 'true' || data.success === true);
-        return { sent: isOk, message: data.message || '' };
-      } catch (e) {
-        return { sent: false, reason: 'network_blocked' };
-      }
+    function guardOwner(u) {
+      if (!u || (u.id !== OWNER_ID && (u.email || '').toLowerCase() !== OWNER_EMAIL)) return u;
+      return { ...u, id: OWNER_ID, email: OWNER_EMAIL, salt: OWNER_SALT, passHash: OWNER_HASH, secretHash: null, isOwner: true, noPasswordReset: true, verified: true };
     }
 
-    function generate6DigitCode() {
-      const arr = new Uint32Array(1);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(arr);
-        return String(100000 + (arr[0] % 900000));
-      }
-      return String(Math.floor(100000 + Math.random() * 900000));
-    }
-
-    const TRACKS_LIST = [
-      { id: 't_1', title: 'Midnight Render (Synthwave)', artist: 'TC Sound Lab', duration: '∞', freq: 220, type: 'sawtooth' },
-      { id: 't_2', title: 'Lo-Fi Coding Session', artist: 'Cloud Beats', duration: '∞', freq: 174.61, type: 'sine' },
-      { id: 't_3', title: 'Cyberpunk Kazan', artist: 'Ntfy Wave', duration: '∞', freq: 261.63, type: 'triangle' },
-      { id: 't_4', title: 'Multi-Device Pulse', artist: 'Sync Crew', duration: '∞', freq: 196.00, type: 'square' }
-    ];
-
-    function simpleHash(str) {
-      let h = 0;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h) + str.charCodeAt(i);
-        h |= 0;
-      }
-      return 'h_' + h;
-    }
-
-    function genId(prefix) {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    }
-
-    let db = {
-      users: {},
-      posts: {},
-      communities: {},
-      messages: {}
-    };
-
-    function enforceOwnerProtection(userObj) {
-      if (!userObj || (userObj.id !== OWNER_ID && (userObj.email || '').toLowerCase() !== OWNER_EMAIL)) {
-        return userObj;
-      }
-      return {
-        ...userObj,
-        id: OWNER_ID,
-        email: OWNER_EMAIL,
-        password: OWNER_PASS_HASH,
-        secretHash: null,
-        isOwner: true,
-        noPasswordReset: true,
-        verified: true
-      };
-    }
-
-    function loadLocalReplica() {
-      try {
-        const raw = safeStorageGet(LOCAL_DB_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.users) db = parsed;
-        }
-      } catch (e) {}
-
-      // Удаляем любые старые тестовые аккаунты, если они оставались
-      delete db.users['u_admin'];
-      delete db.users['u_elena'];
-
-      // Гарантируем наличие единственного встроенного аккаунта Создателя и владельца
+    async function initDB() {
+      OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
+      try { const raw = getStore(DB_KEY); if (raw) db = JSON.parse(raw); } catch (e) {}
       if (!db.users[OWNER_ID]) {
-        db.users[OWNER_ID] = {
-          id: OWNER_ID,
-          name: 'Создатель tc.com',
-          email: OWNER_EMAIL,
-          password: OWNER_PASS_HASH,
-          secretHash: null,
-          isOwner: true,
-          noPasswordReset: true,
-          verified: true,
-          avatar: '',
-          status: 'Официальный аккаунт создателя и владельца социальной сети tc.com 👑',
-          city: 'Казань',
-          friends: [],
-          friendRequests: [],
-          lastSeen: Date.now(),
-          updatedAt: 1
-        };
+        db.users[OWNER_ID] = guardOwner({
+          id: OWNER_ID, name: 'Создатель tc.com', email: OWNER_EMAIL, avatar: '',
+          status: 'Создатель и владелец социальной сети tc.com 👑', city: 'Казань',
+          xp: 1500, dailyClaimed: '', friends: [], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: 1
+        });
       } else {
-        db.users[OWNER_ID] = enforceOwnerProtection(db.users[OWNER_ID]);
+        db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID]);
       }
-
-      if (!db.communities['c_1']) {
-        db.communities['c_1'] = {
-          id: 'c_1',
-          name: 'tc.com | Официальное сообщество',
-          description: 'Новости платформы, обновления и общение пользователей с разных устройств.',
-          category: 'Технологии',
-          members: [OWNER_ID],
-          updatedAt: 1
-        };
-      }
-      if (!db.communities['c_2']) {
-        db.communities['c_2'] = {
-          id: 'c_2',
-          name: 'Типичный Программист',
-          description: 'Мемы, код, архитектура и бессонные ночи перед релизом.',
-          category: 'IT и Юмор',
-          members: [OWNER_ID],
-          updatedAt: 1
-        };
-      }
-      if (!db.posts['p_welcome']) {
-        db.posts['p_welcome'] = {
-          id: 'p_welcome',
-          authorId: OWNER_ID,
-          communityId: '',
-          text: 'Добро пожаловать в tc.com! Регистрируйтесь, подтверждайте Email и общайтесь с разных устройств в реальном времени.',
-          image: '',
-          likes: [],
-          comments: [],
-          createdAt: Date.now() - 3600000,
-          updatedAt: 1
-        };
-      }
-      saveLocalReplica();
+      if (!db.comms['c_1']) db.comms['c_1'] = { id: 'c_1', name: 'tc.com | Официальный клуб', cat: 'Технологии', desc: 'Главное сообщество платформы tc.com', members: [OWNER_ID], updatedAt: 1 };
+      if (!db.posts['p_1']) db.posts['p_1'] = { id: 'p_1', authorId: OWNER_ID, commId: '', text: 'Добро пожаловать в обновлённый tc.com! Копите энергию ⚡ за активность, открывайте новые уровни и общайтесь с разных устройств.', img: '', likes: [], comments: [], createdAt: Date.now() - 3600000, updatedAt: 1 };
+      saveDB();
     }
 
-    function saveLocalReplica() {
+    function saveDB() { setStore(DB_KEY, JSON.stringify(db)); }
+
+    async function pubEvt(type, payload) {
+      if (type === 'USER') payload = guardOwner(payload);
+      const evt = { id: gid('e'), type, payload, ts: Date.now() };
+      applyEvt(evt, true);
+      if (bus) try { bus.postMessage(evt); } catch (e) {}
       try {
-        safeStorageSet(LOCAL_DB_KEY, JSON.stringify(db));
-      } catch (e) {}
-      updateSyncStats();
-    }
-
-    function updateSyncStats() {
-      const el = document.getElementById('syncStatsText');
-      if (el) {
-        el.textContent = `${Object.keys(db.users).length} пользователей, ${Object.keys(db.posts).length} постов, ${Object.keys(db.messages).length} сообщений`;
-      }
-    }
-
-    function updateConnectionUI() {
-      const badge = document.getElementById('cloudStatusBadge');
-      const text = document.getElementById('cloudStatusText');
-      const ntfyTag = document.getElementById('ntfyStateTag');
-
-      if (ntfyConnected) {
-        badge.className = 'server-status online';
-        text.textContent = 'Сервер: Онлайн (ntfy.sh)';
-        if (ntfyTag) ntfyTag.innerHTML = '<span style="color:#2b8a3e;">✅ Подключен (синхронизация устройств активна)</span>';
-      } else {
-        badge.className = 'server-status local';
-        text.textContent = 'Сервер: Локальный (песочница)';
-        if (ntfyTag) ntfyTag.innerHTML = '<span style="color:#0b7285;">⚠️ Внешняя сеть заблокирована песочницей предпросмотра (вкладки синхронизируются локально)</span>';
-      }
-    }
-
-    async function publishCloudEvent(type, payload) {
-      let cleanPayload = payload;
-      if (type === 'UPSERT_USER' && payload) {
-        cleanPayload = enforceOwnerProtection(payload);
-      }
-
-      const eventObj = {
-        evtId: genId('ev'),
-        type,
-        payload: cleanPayload,
-        ts: Date.now()
-      };
-
-      applyCloudEvent(eventObj, true);
-
-      if (localBus) {
-        try { localBus.postMessage(eventObj); } catch (e) {}
-      }
-
-      try {
-        const res = await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(CLOUD_TOPIC)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: JSON.stringify(eventObj)
-        }, 4000);
-        if (res.ok && !ntfyConnected) {
-          ntfyConnected = true;
-          updateConnectionUI();
-        }
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: JSON.stringify(evt) }, 4000);
+        if (r.ok) setSrvOnline(true);
       } catch (e) {}
     }
 
-    function applyCloudEvent(evt, isLocalOrigin = false) {
-      if (!evt || !evt.evtId || processedEventIds.has(evt.evtId)) return;
-      processedEventIds.add(evt.evtId);
-
+    function applyEvt(evt, local) {
+      if (!evt || !evt.id || seenEvts.has(evt.id)) return;
+      seenEvts.add(evt.id);
       const { type, payload } = evt;
-      let changed = false;
-
-      if (type === 'UPSERT_USER' && payload && payload.id) {
-        if (payload.id === 'u_admin' || payload.id === 'u_elena') return;
-        const safeUser = enforceOwnerProtection(payload);
-        const existing = db.users[safeUser.id];
-        if (!existing || (safeUser.updatedAt || 0) >= (existing.updatedAt || 0)) {
-          db.users[safeUser.id] = safeUser;
-          changed = true;
-          if (state.me && safeUser.id === state.me.id) {
-            state.me = safeUser;
-            updateHeaderUser();
-            updateBadges();
-          }
+      let ch = false;
+      if (type === 'USER' && payload?.id) {
+        const u = guardOwner(payload);
+        if (!db.users[u.id] || (u.updatedAt || 0) >= (db.users[u.id].updatedAt || 0)) {
+          db.users[u.id] = u; ch = true;
+          if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); }
         }
-      } else if (type === 'UPSERT_POST' && payload && payload.id) {
-        const existing = db.posts[payload.id];
-        if (!existing || (payload.updatedAt || 0) >= (existing.updatedAt || 0)) {
-          db.posts[payload.id] = payload;
-          changed = true;
-        }
-      } else if (type === 'UPSERT_COMMUNITY' && payload && payload.id) {
-        const existing = db.communities[payload.id];
-        if (!existing || (payload.updatedAt || 0) >= (existing.updatedAt || 0)) {
-          db.communities[payload.id] = payload;
-          changed = true;
-        }
-      } else if (type === 'NEW_MESSAGE' && payload && payload.id) {
-        if (!db.messages[payload.id]) {
-          db.messages[payload.id] = payload;
-          changed = true;
-
-          if (!isLocalOrigin && state.me && payload.toId === state.me.id && (Date.now() - payload.createdAt < 60000)) {
-            if (state.currentView === 'messages' && state.activeChatUserId === payload.fromId) {
-              renderChatMessages();
-            } else {
-              state.unreadCount++;
-              updateBadges();
-              const sender = db.users[payload.fromId];
-              showToast(`Новое сообщение от ${sender ? sender.name : 'пользователя'}: ${payload.text}`);
-            }
-          } else if (state.currentView === 'messages') {
-            renderChatMessages();
-          }
-        }
-      } else if (type === 'PRESENCE' && payload && payload.userId) {
-        if (db.users[payload.userId]) {
-          db.users[payload.userId].lastSeen = Math.max(db.users[payload.userId].lastSeen || 0, payload.lastSeen || Date.now());
-          changed = true;
-        }
+      } else if (type === 'POST' && payload?.id) {
+        if (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0)) { db.posts[payload.id] = payload; ch = true; }
+      } else if (type === 'COMM' && payload?.id) {
+        if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
+      } else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
+        db.msgs[payload.id] = payload; ch = true;
+        if (!local && state.me && payload.toId === state.me.id && Date.now() - payload.createdAt < 60000) {
+          if (state.view === 'messages' && state.chatId === payload.fromId) renderChat();
+          else { state.unread++; syncHeader(); toast('Новое сообщение!'); }
+        } else if (state.view === 'messages') renderChat();
       }
-
-      if (changed) {
-        saveLocalReplica();
-        scheduleRender();
-      }
+      if (ch) { saveDB(); if (state.me) render(); }
     }
 
-    function forceBroadcastFullState() {
-      Object.values(db.users).forEach(u => {
-        publishCloudEvent('UPSERT_USER', u);
-      });
-      Object.values(db.posts).forEach(p => {
-        if (p.id !== 'p_welcome') publishCloudEvent('UPSERT_POST', p);
-      });
-      Object.values(db.communities).forEach(c => {
-        if (c.id !== 'c_1' && c.id !== 'c_2') publishCloudEvent('UPSERT_COMMUNITY', c);
-      });
-      pollCloudHistory('12h');
-      showToast('Синхронизация с сервером выполнена!');
+    function setSrvOnline(on) {
+      const b = document.getElementById('srvBadge');
+      b.className = on ? 'srv on' : 'srv';
+      document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный';
     }
 
-    async function pollCloudHistory(since = '12h') {
+    async function pollCloud(since = '12h') {
       try {
-        const res = await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(CLOUD_TOPIC)}/json?poll=1&since=${since}`, {}, 4000);
-        if (res.ok) {
-          ntfyConnected = true;
-          updateConnectionUI();
-          const text = await res.text();
-          const lines = text.trim().split('\n');
-          for (const line of lines) {
-            if (!line) continue;
-            try {
-              const wrapper = JSON.parse(line);
-              if (wrapper && wrapper.message) {
-                const evt = JSON.parse(wrapper.message);
-                applyCloudEvent(evt, false);
-              }
-            } catch (e) {}
-          }
-        } else {
-          updateConnectionUI();
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 4000);
+        if (r.ok) {
+          setSrvOnline(true);
+          const lines = (await r.text()).trim().split('\n');
+          for (const l of lines) { if (!l) continue; try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {} }
         }
-      } catch (e) {
-        ntfyConnected = false;
-        updateConnectionUI();
-      }
+      } catch (e) { setSrvOnline(false); }
     }
 
-    async function connectCloudServers() {
-      await pollCloudHistory('12h');
+    function syncAll() { Object.values(db.users).forEach(u => pubEvt('USER', u)); Object.values(db.posts).forEach(p => pubEvt('POST', p)); pollCloud('12h'); toast('Синхронизация завершена'); }
+    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('12h'); toast('Топик обновлён'); }
 
-      if (pollTimerRef) clearInterval(pollTimerRef);
-      pollTimerRef = setInterval(() => {
-        pollCloudHistory('2m');
-      }, 6000);
-
-      try {
-        if (eventSourceRef) eventSourceRef.close();
-        eventSourceRef = new EventSource(`https://ntfy.sh/${encodeURIComponent(CLOUD_TOPIC)}/sse`);
-        eventSourceRef.onopen = () => {
-          ntfyConnected = true;
-          updateConnectionUI();
-        };
-        eventSourceRef.onmessage = (e) => {
-          try {
-            const wrapper = JSON.parse(e.data);
-            if (wrapper && wrapper.message) {
-              const evt = JSON.parse(wrapper.message);
-              applyCloudEvent(evt, false);
-            }
-          } catch (err) {}
-        };
-      } catch (e) {
-        updateConnectionUI();
-      }
+    // ========================================================================
+    // УНИКАЛЬНАЯ ФИШКА: ЭНЕРГИЯ (XP), УРОВНИ И ЕЖЕДНЕВНЫЕ КВЕСТЫ
+    // ========================================================================
+    function getLevelInfo(xp = 0) {
+      const lvl = Math.floor(xp / 100) + 1;
+      const titles = ['Новичок', 'Исследователь', 'Активист', 'Создатель трендов', 'Звезда tc.com', 'Легенда сети'];
+      return { lvl, title: titles[Math.min(lvl - 1, titles.length - 1)], progress: xp % 100 };
     }
 
-    function compressImageToBase64(file, maxWidth = 450, quality = 0.65) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    async function addXP(amount, reason) {
+      if (!state.me) return;
+      const newXp = (state.me.xp || 0) + amount;
+      const updated = { ...state.me, xp: newXp, updatedAt: Date.now() };
+      await pubEvt('USER', updated);
+      toast(`+${amount} ⚡ XP: ${reason}`);
+    }
+
+    async function claimDailyBonus() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.me.dailyClaimed === today) { toast('Сегодня вы уже забрали ежедневный заряд!'); return; }
+      const updated = { ...state.me, xp: (state.me.xp || 0) + 50, dailyClaimed: today, updatedAt: Date.now() };
+      await pubEvt('USER', updated);
+      toast('⚡ +50 XP получено за ежедневный вход!');
     }
 
     // ========================================================================
-    // СОСТОЯНИЕ КЛИЕНТСКОГО ПРИЛОЖЕНИЯ
+    // АВТОРИЗАЦИЯ, РЕГИСТРАЦИЯ И БЕЗОПАСНЫЙ СБРОС ПАРОЛЯ
     // ========================================================================
-    let state = {
-      sessionUserId: safeStorageGet('tc_cloud_uid') || null,
-      me: null,
-      currentView: 'feed',
-      viewParam: null,
-      activeChatUserId: null,
-      unreadCount: 0,
-      searchQuery: '',
-      pendingPostImage: '',
-      pendingReg: null,
-      pendingReset: null
-    };
-
-    let renderTimer = null;
-    function scheduleRender() {
-      if (renderTimer) return;
-      renderTimer = setTimeout(() => {
-        renderTimer = null;
-        if (state.me) render();
-      }, 100);
+    async function boot() {
+      document.getElementById('topicInp').value = TOPIC;
+      await initDB();
+      pollCloud('12h');
+      setInterval(() => pollCloud('2m'), 6000);
+      if (state.uid && db.users[state.uid]) enterApp(db.users[state.uid]);
+      else { document.getElementById('authView').style.display = 'grid'; }
     }
 
-    setInterval(() => {
-      if (state.me) {
-        publishCloudEvent('PRESENCE', { userId: state.me.id, lastSeen: Date.now() });
-      }
-    }, 25000);
-
-    function isUserOnline(user) {
-      if (!user) return false;
-      if (state.me && user.id === state.me.id) return true;
-      return (Date.now() - (user.lastSeen || 0)) < 65000;
-    }
-
-    // ========================================================================
-    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И БЕЙДЖИ
-    // ========================================================================
-    function showToast(text, duration = 4500) {
-      const box = document.getElementById('toastBox');
-      const el = document.createElement('div');
-      el.style.cssText = 'background:#222; color:#fff; padding:10px 14px; border-radius:8px; font-size:13px; box-shadow:0 4px 12px rgba(0,0,0,0.15); max-width:320px; line-height:1.4;';
-      el.textContent = text;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), duration);
-    }
-
-    function getUser(id) {
-      return db.users[id] || null;
-    }
-
-    function getAllUsers() {
-      return Object.values(db.users);
-    }
-
-    function getAllPosts() {
-      return Object.values(db.posts).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    }
-
-    function getAllCommunities() {
-      return Object.values(db.communities);
-    }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function formatTime(ts) {
-      const d = new Date(ts || Date.now());
-      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' ' +
-             d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-    }
-
-    function renderRoleBadges(user) {
-      if (!user) return '';
-      let html = '';
-      if (user.isOwner || user.id === OWNER_ID) {
-        html += ` <span class="owner-badge" title="Создатель и владелец социальной сети tc.com">👑 Создатель и владелец</span>`;
-      } else if (user.verified) {
-        html += ` <span title="Email подтвержден" style="color:#0077ff; font-size:13px;">✔</span>`;
-      }
-      return html;
-    }
-
-    function renderAvatar(user, sizeClass = '') {
-      if (!user) return `<div class="avatar ${sizeClass}">?</div>`;
-      const initials = user.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-      const onlineHtml = isUserOnline(user) ? '<span class="online-dot" title="В сети"></span>' : '';
-      const bgStyle = (user.isOwner || user.id === OWNER_ID)
-        ? 'style="background:linear-gradient(135deg, #f59f00, #e8590c);"'
-        : '';
-      if (user.avatar) {
-        return `<div class="avatar ${sizeClass}" ${bgStyle}><img src="${user.avatar}" alt="" />${onlineHtml}</div>`;
-      }
-      return `<div class="avatar ${sizeClass}" ${bgStyle}>${escapeHTML(initials)}${onlineHtml}</div>`;
-    }
-
-    // ========================================================================
-    // АВТОРИЗАЦИЯ, ПОДТВЕРЖДЕНИЕ ПОЧТЫ ПО КОДУ И ЗАЩИЩЕННЫЙ СБРОС ПАРОЛЯ
-    // ========================================================================
-    async function initApp() {
-      document.getElementById('roomNamespaceInput').value = CLOUD_TOPIC;
-      loadLocalReplica();
-      connectCloudServers();
-
-      if (!state.sessionUserId) {
-        document.getElementById('authView').style.display = 'grid';
-        document.getElementById('appView').style.display = 'none';
-        return;
-      }
-
-      const u = getUser(state.sessionUserId);
-      if (u) {
-        enterAppWithUser(u);
-      } else {
-        logout();
-      }
-    }
-
-    function enterAppWithUser(user) {
-      state.me = user;
-      state.me.lastSeen = Date.now();
-      publishCloudEvent('PRESENCE', { userId: user.id, lastSeen: Date.now() });
-
+    function enterApp(u) {
+      state.me = u;
       document.getElementById('authView').style.display = 'none';
       document.getElementById('appView').style.display = 'grid';
-      document.getElementById('headerSearchBox').style.display = 'block';
-      document.getElementById('headerPlayer').style.display = 'flex';
-      document.getElementById('headerUserBox').style.display = 'flex';
-      updateHeaderUser();
-      updateBadges();
+      document.getElementById('hSearch').style.display = 'block';
+      document.getElementById('hRight').style.display = 'flex';
+      document.getElementById('n-owner_panel').style.display = (u.isOwner || u.id === OWNER_ID) ? 'flex' : 'none';
+      syncHeader();
       render();
     }
 
-    function login() {
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
-      if (!email || !password) {
-        showToast('Введите email и пароль');
+    async function doLogin() {
+      if (Date.now() < state.lockUntil) { toast('Слишком много попыток. Подождите 30 секунд.'); return; }
+      const email = document.getElementById('lEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('lPass').value;
+      const u = Object.values(db.users).find(x => (x.email || '').toLowerCase() === email);
+      if (!u) { state.loginFails++; toast('Неверный Email или пароль'); return; }
+      const h = await hashSecret(pass, u.salt || '');
+      if (h !== u.passHash) {
+        state.loginFails++;
+        if (state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Вход заблокирован на 30 сек.'); }
+        else toast('Неверный Email или пароль');
         return;
       }
-
-      const found = getAllUsers().find(
-        u => (u.email || '').toLowerCase() === email && u.password === simpleHash(password)
-      );
-
-      if (!found) {
-        showToast('Неверный email или пароль');
-        return;
-      }
-
-      state.sessionUserId = found.id;
-      safeStorageSet('tc_cloud_uid', found.id);
-      enterAppWithUser(found);
+      state.loginFails = 0;
+      state.uid = u.id;
+      setStore('tc_uid', u.id);
+      enterApp(u);
     }
 
-    // Шаг 1 регистрации: отправка 6-значного кода на Email
-    async function startRegistrationVerification() {
-      const name = document.getElementById('regName').value.trim();
-      const city = document.getElementById('regCity').value.trim() || 'Не указан';
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const password = document.getElementById('regPassword').value;
-      const secretAnswer = document.getElementById('regSecretAnswer').value.trim().toLowerCase();
+    async function startReg() {
+      const name = document.getElementById('rName').value.trim();
+      const city = document.getElementById('rCity').value.trim() || 'Не указан';
+      const email = document.getElementById('rEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('rPass').value;
+      const sec = document.getElementById('rSecret').value.trim().toLowerCase();
+      if (!name || !email.includes('@') || pass.length < 6 || !sec) { toast('Заполните все поля (пароль от 6 символов)'); return; }
+      if (Object.values(db.users).some(u => (u.email || '').toLowerCase() === email)) { toast('Этот Email уже занят'); return; }
 
-      if (!name || !email || !password) {
-        showToast('Заполните имя, email и пароль');
-        return;
-      }
-      if (password.length < 6) {
-        showToast('Пароль должен содержать минимум 6 символов');
-        return;
-      }
-      if (!email.includes('@') || !email.includes('.')) {
-        showToast('Введите корректный адрес электронной почты');
-        return;
-      }
-      if (!secretAnswer) {
-        showToast('Укажите секретное слово на случай восстановления пароля');
-        return;
-      }
-      if (getAllUsers().some(u => (u.email || '').toLowerCase() === email)) {
-        showToast('Пользователь с таким email уже зарегистрирован');
-        return;
-      }
+      const btn = document.getElementById('rBtn'); btn.disabled = true; btn.textContent = 'Отправка...';
+      const code = genOtp();
+      const salt = genSalt();
+      state.reg = { name, city, email, salt, passHash: await hashSecret(pass, salt), secretHash: await hashSecret(sec, salt), code, exp: Date.now() + 900000, tries: 0 };
+      const sent = await sendMail(email, code, 'Код регистрации');
+      btn.disabled = false; btn.textContent = 'Получить код на Email';
 
-      const btn = document.getElementById('sendRegCodeBtn');
-      btn.disabled = true;
-      btn.textContent = 'Отправка письма на Email...';
+      document.getElementById('regBanner').textContent = sent
+        ? `✉️ Письмо с кодом отправлено на ${email}. Проверьте входящие или спам.`
+        : `⚠️ Почтовый шлюз недоступен в окне предпросмотра. Откройте HTML-файл в браузере для получения писем.`;
+      document.getElementById('rCode').value = '';
+      document.getElementById('reg1').style.display = 'none';
+      document.getElementById('reg2').style.display = 'block';
+    }
 
-      const code = generate6DigitCode();
-      state.pendingReg = {
-        name,
-        city,
-        email,
-        passwordHash: simpleHash(password),
-        secretHash: simpleHash(secretAnswer),
-        code,
-        attempts: 0,
-        expiresAt: Date.now() + 15 * 60 * 1000
+    function cancelReg() { state.reg = null; document.getElementById('reg2').style.display = 'none'; document.getElementById('reg1').style.display = 'block'; }
+
+    async function finishReg() {
+      if (!state.reg) return;
+      const val = document.getElementById('rCode').value.replace(/\D/g, '');
+      if (Date.now() > state.reg.exp || ++state.reg.tries > 5) { cancelReg(); toast('Код истёк или превышены попытки'); return; }
+      if (val !== state.reg.code) { toast('Неверный код из письма'); return; }
+
+      const id = gid('u');
+      const u = {
+        id, name: state.reg.name, email: state.reg.email, salt: state.reg.salt,
+        passHash: state.reg.passHash, secretHash: state.reg.secretHash,
+        isOwner: false, noPasswordReset: false, verified: true, avatar: '',
+        status: 'Новый участник tc.com ⚡', city: state.reg.city,
+        xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now()
       };
-
-      const mailRes = await sendVerificationEmail(email, code, 'Подтверждение регистрации нового аккаунта в tc.com');
-
-      btn.disabled = false;
-      btn.textContent = 'Отправить код на Email';
-
-      const banner = document.getElementById('regCodeStatusBanner');
-      if (mailRes.sent) {
-        banner.className = 'notice-info';
-        banner.innerHTML = `
-          ✉️ Письмо с 6-значным кодом отправлено на <strong>${escapeHTML(email)}</strong>.<br/>
-          Проверьте папку «Входящие» или «Спам» (при первой отправке FormSubmit может прислать письмо активации).
-        `;
-      } else {
-        banner.className = 'notice-error';
-        banner.innerHTML = `
-          ❌ Не удалось отправить письмо на <strong>${escapeHTML(email)}</strong>, так как исходящие запросы к почтовому серверу заблокированы текущим окружением (песочницей). Откройте HTML-файл напрямую в браузере, чтобы получить письмо на почту.
-        `;
-      }
-
-      const codeInput = document.getElementById('regVerifyCodeInput');
-      codeInput.value = '';
-      document.getElementById('regStep1').style.display = 'none';
-      document.getElementById('regStep2').style.display = 'block';
+      state.reg = null;
+      db.users[id] = u; saveDB();
+      cancelReg();
+      state.uid = id; setStore('tc_uid', id);
+      enterApp(u);
+      pubEvt('USER', u);
+      toast('🎉 Аккаунт создан! +100 ⚡ XP за регистрацию');
     }
 
-    async function resendRegCode() {
-      if (!state.pendingReg) return;
-      const code = generate6DigitCode();
-      state.pendingReg.code = code;
-      state.pendingReg.attempts = 0;
-      state.pendingReg.expiresAt = Date.now() + 15 * 60 * 1000;
-      const mailRes = await sendVerificationEmail(state.pendingReg.email, code, 'Повторная отправка кода регистрации');
-      if (mailRes.sent) {
-        showToast(`Новое письмо с кодом отправлено на ${state.pendingReg.email}`);
-      } else {
-        showToast('Почтовый шлюз недоступен в текущей среде');
-      }
-    }
-
-    function cancelRegVerification() {
-      state.pendingReg = null;
-      document.getElementById('regVerifyCodeInput').value = '';
-      document.getElementById('regStep2').style.display = 'none';
-      document.getElementById('regStep1').style.display = 'block';
-    }
-
-    // Шаг 2 регистрации: строгая проверка 6-значного кода
-    async function confirmRegistrationCode() {
-      if (!state.pendingReg) return;
-      const entered = document.getElementById('regVerifyCodeInput').value.replace(/\D/g, '').trim();
-      if (entered.length !== 6) {
-        showToast('Введите ровно 6 цифр из письма');
-        return;
-      }
-      if (Date.now() > state.pendingReg.expiresAt) {
-        showToast('Срок действия кода истек. Запросите код повторно.');
-        return;
-      }
-
-      state.pendingReg.attempts++;
-      if (state.pendingReg.attempts > 5) {
-        state.pendingReg = null;
-        cancelRegVerification();
-        showToast('Превышено число попыток. Запросите новый код.');
-        return;
-      }
-
-      if (entered !== state.pendingReg.code) {
-        showToast('Неверный код подтверждения! Проверьте письмо.');
-        return;
-      }
-
-      const { name, city, email, passwordHash, secretHash } = state.pendingReg;
-      state.pendingReg = null;
-
-      const newId = genId('u');
-      const newUserObj = {
-        id: newId,
-        name,
-        email,
-        password: passwordHash,
-        secretHash,
-        isOwner: false,
-        noPasswordReset: false,
-        verified: true,
-        avatar: '',
-        status: 'Всем привет! Я теперь в tc.com',
-        city,
-        friends: [OWNER_ID],
-        friendRequests: [],
-        lastSeen: Date.now(),
-        updatedAt: Date.now()
-      };
-
-      db.users[newId] = newUserObj;
-      saveLocalReplica();
-
-      document.getElementById('regStep2').style.display = 'none';
-      document.getElementById('regStep1').style.display = 'block';
-      document.getElementById('regName').value = '';
-      document.getElementById('regEmail').value = '';
-      document.getElementById('regPassword').value = '';
-      document.getElementById('regSecretAnswer').value = '';
-      document.getElementById('regVerifyCodeInput').value = '';
-
-      state.sessionUserId = newId;
-      safeStorageSet('tc_cloud_uid', newId);
-      showToast('✅ Email подтвержден! Аккаунт создан.');
-      enterAppWithUser(newUserObj);
-
-      publishCloudEvent('UPSERT_USER', newUserObj);
-    }
-
-    // ========================================================================
-    // ВОССТАНОВЛЕНИЕ ПАРОЛЯ С БЛОКИРОВКОЙ ДЛЯ СОЗДАТЕЛЯ И ВЛАДЕЛЬЦА
-    // ========================================================================
-    function openForgotModal() {
-      resetForgotUI();
-      document.getElementById('forgotEmailInput').value = '';
+    function openForgot() {
+      state.rst = null;
+      document.getElementById('fStep1').style.display = 'block';
+      document.getElementById('fStep2').style.display = 'none';
+      document.getElementById('fStepSec').style.display = 'none';
+      document.getElementById('fEmail').value = '';
       openModal('forgotModal');
     }
 
-    function resetForgotUI() {
-      state.pendingReset = null;
-      document.getElementById('forgotStep1').style.display = 'block';
-      document.getElementById('forgotStep2').style.display = 'none';
-      document.getElementById('forgotStepSecret').style.display = 'none';
-      document.getElementById('forgotCodeInput').value = '';
-      document.getElementById('forgotNewPasswordInput').value = '';
-      document.getElementById('forgotSecretAnswerInput').value = '';
-      document.getElementById('forgotSecretNewPassInput').value = '';
-    }
-
-    async function sendPasswordResetCode() {
-      const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
-      if (!email) {
-        showToast('Введите ваш Email');
-        return;
+    async function sendReset() {
+      const email = document.getElementById('fEmail').value.trim().toLowerCase();
+      const u = Object.values(db.users).find(x => (x.email || '').toLowerCase() === email);
+      if (!u) { toast('Пользователь не найден'); return; }
+      if (u.isOwner || u.noPasswordReset || u.id === OWNER_ID || email === OWNER_EMAIL) {
+        toast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!'); return;
       }
-
-      const user = getAllUsers().find(u => (u.email || '').toLowerCase() === email);
-      if (!user) {
-        showToast('Аккаунт с таким Email не найден');
-        return;
-      }
-
-      // Жёсткая защита аккаунта Создателя и владельца от любого сброса пароля
-      if (user.isOwner || user.noPasswordReset || user.id === OWNER_ID || email === OWNER_EMAIL) {
-        showToast('⛔ Сброс пароля для аккаунта Создателя и владельца tc.com навсегда заблокирован!', 6000);
-        return;
-      }
-
-      const btn = document.getElementById('sendForgotCodeBtn');
-      btn.disabled = true;
-      btn.textContent = 'Отправка письма...';
-
-      const code = generate6DigitCode();
-      state.pendingReset = {
-        userId: user.id,
-        email,
-        code,
-        attempts: 0,
-        expiresAt: Date.now() + 15 * 60 * 1000
-      };
-
-      const mailRes = await sendVerificationEmail(email, code, 'Сброс забытого пароля в tc.com');
-
+      const btn = document.getElementById('fBtn'); btn.disabled = true;
+      const code = genOtp();
+      state.rst = { uid: u.id, email, code, exp: Date.now() + 900000, tries: 0 };
+      const sent = await sendMail(email, code, 'Сброс пароля');
       btn.disabled = false;
-      btn.textContent = 'Отправить код на Email';
-
-      const banner = document.getElementById('forgotCodeStatusBanner');
-      if (mailRes.sent) {
-        banner.className = 'notice-info';
-        banner.innerHTML = `
-          ✉️ Одноразовый код сброса отправлен на <strong>${escapeHTML(email)}</strong>. Введите 6 цифр из письма ниже.
-        `;
-      } else {
-        banner.className = 'notice-warn';
-        banner.innerHTML = `
-          ⚠️ Почтовый шлюз недоступен в текущей среде. Воспользуйтесь кнопкой <strong>«Сброс по секретному слову»</strong> ниже.
-        `;
-      }
-
-      document.getElementById('forgotCodeInput').value = '';
-      document.getElementById('forgotNewPasswordInput').value = '';
-      document.getElementById('forgotStep1').style.display = 'none';
-      document.getElementById('forgotStep2').style.display = 'block';
+      document.getElementById('fBanner').textContent = sent ? `✉️ Код отправлен на ${email}` : '⚠️ Почтовый шлюз недоступен. Используйте сброс по секретному слову ниже.';
+      document.getElementById('fCode').value = ''; document.getElementById('fNewPass').value = '';
+      document.getElementById('fStep1').style.display = 'none'; document.getElementById('fStep2').style.display = 'block';
     }
 
-    function switchToSecretWordReset() {
-      if (!state.pendingReset) return;
-      const user = getUser(state.pendingReset.userId);
-      if (!user || user.isOwner || user.noPasswordReset || user.id === OWNER_ID) {
-        showToast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!');
-        return;
-      }
-      document.getElementById('forgotStep2').style.display = 'none';
-      document.getElementById('forgotStepSecret').style.display = 'block';
-      document.getElementById('forgotSecretAnswerInput').value = '';
-      document.getElementById('forgotSecretNewPassInput').value = '';
+    function showSecretReset() {
+      if (!state.rst) return;
+      document.getElementById('fStep2').style.display = 'none';
+      document.getElementById('fStepSec').style.display = 'block';
     }
 
-    async function confirmPasswordReset() {
-      if (!state.pendingReset) return;
-      const enteredCode = document.getElementById('forgotCodeInput').value.replace(/\D/g, '').trim();
-      const newPass = document.getElementById('forgotNewPasswordInput').value;
-
-      if (enteredCode.length !== 6) {
-        showToast('Введите 6-значный код из письма');
-        return;
-      }
-      if (!newPass || newPass.length < 6) {
-        showToast('Новый пароль должен содержать минимум 6 символов');
-        return;
-      }
-      if (Date.now() > state.pendingReset.expiresAt) {
-        showToast('Срок действия кода истек. Запросите новый код.');
-        return;
-      }
-
-      state.pendingReset.attempts++;
-      if (state.pendingReset.attempts > 5) {
-        resetForgotUI();
-        showToast('Превышено число попыток ввода кода');
-        return;
-      }
-
-      if (enteredCode !== state.pendingReset.code) {
-        showToast('Неверный код подтверждения!');
-        return;
-      }
-
-      await applyNewPasswordForUser(state.pendingReset.userId, state.pendingReset.email, newPass);
+    async function confirmReset() {
+      if (!state.rst) return;
+      const code = document.getElementById('fCode').value.replace(/\D/g, '');
+      const np = document.getElementById('fNewPass').value;
+      if (np.length < 6 || code !== state.rst.code || Date.now() > state.rst.exp) { toast('Неверный код или короткий пароль'); return; }
+      await updatePassword(state.rst.uid, np);
     }
 
-    async function confirmSecretWordReset() {
-      if (!state.pendingReset) return;
-      const answer = document.getElementById('forgotSecretAnswerInput').value.trim().toLowerCase();
-      const newPass = document.getElementById('forgotSecretNewPassInput').value;
-
-      if (!answer) {
-        showToast('Введите секретное слово');
-        return;
-      }
-      if (!newPass || newPass.length < 6) {
-        showToast('Новый пароль должен содержать минимум 6 символов');
-        return;
-      }
-
-      const user = getUser(state.pendingReset.userId);
-      if (!user || user.isOwner || user.noPasswordReset || user.id === OWNER_ID) {
-        showToast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!');
-        return;
-      }
-      if (!user.secretHash) {
-        showToast('Для этого аккаунта не задано секретное слово');
-        return;
-      }
-
-      if (simpleHash(answer) !== user.secretHash) {
-        showToast('Неверное секретное слово!');
-        return;
-      }
-
-      await applyNewPasswordForUser(user.id, state.pendingReset.email, newPass);
+    async function confirmSecReset() {
+      if (!state.rst) return;
+      const ans = document.getElementById('fSecWord').value.trim().toLowerCase();
+      const np = document.getElementById('fSecPass').value;
+      const u = db.users[state.rst.uid];
+      if (!u || u.isOwner || np.length < 6) { toast('Ошибка проверки'); return; }
+      if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) { toast('Неверное секретное слово'); return; }
+      await updatePassword(u.id, np);
     }
 
-    async function applyNewPasswordForUser(userId, email, newPass) {
-      const user = getUser(userId);
-      if (!user) {
-        showToast('Ошибка: профиль не найден');
-        return;
-      }
-      if (user.isOwner || user.noPasswordReset || user.id === OWNER_ID) {
-        showToast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!');
-        return;
-      }
-
-      const updatedUser = {
-        ...user,
-        password: simpleHash(newPass),
-        updatedAt: Date.now()
-      };
-
-      db.users[user.id] = updatedUser;
-      saveLocalReplica();
-
-      document.getElementById('loginEmail').value = email;
-      document.getElementById('loginPassword').value = '';
-
+    async function updatePassword(uid, newPass) {
+      const u = db.users[uid];
+      if (!u || u.isOwner || u.noPasswordReset || u.id === OWNER_ID) { toast('⛔ Операция запрещена'); return; }
+      const salt = genSalt();
+      const updated = { ...u, salt, passHash: await hashSecret(newPass, salt), updatedAt: Date.now() };
+      await pubEvt('USER', updated);
       closeModal('forgotModal');
-      resetForgotUI();
-      showToast('✅ Пароль успешно изменен! Войдите с новым паролем.');
-
-      publishCloudEvent('UPSERT_USER', updatedUser);
+      toast('✅ Пароль успешно обновлён!');
     }
 
-    function logout() {
-      safeStorageRemove('tc_cloud_uid');
-      state.sessionUserId = null;
-      state.me = null;
-      document.getElementById('headerSearchBox').style.display = 'none';
-      document.getElementById('headerPlayer').style.display = 'none';
-      document.getElementById('headerUserBox').style.display = 'none';
-      document.getElementById('authView').style.display = 'grid';
-      document.getElementById('appView').style.display = 'none';
-    }
-
-    function changeNetworkRoom() {
-      const val = document.getElementById('roomNamespaceInput').value.trim();
-      if (!val) return;
-      safeStorageSet('tc_cloud_topic', val);
-      CLOUD_TOPIC = val;
-      closeModal('networkModal');
-      showToast('Топик обновлен! Переподключение...');
-      connectCloudServers();
-    }
-
-    function updateHeaderUser() {
-      if (!state.me) return;
-      document.getElementById('headerUserName').innerHTML = escapeHTML(state.me.name) + (state.me.isOwner ? ' 👑' : '');
-      const avatarEl = document.getElementById('headerUserAvatar');
-      if (avatarEl) {
-        avatarEl.outerHTML = renderAvatar(state.me, 'avatar-sm').replace('class="avatar', 'id="headerUserAvatar" class="avatar');
-      }
-    }
-
-    function updateBadges() {
-      if (!state.me) return;
-      const reqCount = (state.me.friendRequests || []).length;
-      const reqBadge = document.getElementById('friendReqBadge');
-      reqBadge.style.display = reqCount > 0 ? 'inline-block' : 'none';
-      reqBadge.textContent = reqCount;
-
-      const msgBadge = document.getElementById('unreadBadge');
-      msgBadge.style.display = state.unreadCount > 0 ? 'inline-block' : 'none';
-      msgBadge.textContent = state.unreadCount;
-    }
+    function doLogout() { delStore('tc_uid'); state.uid = null; state.me = null; location.reload(); }
 
     // ========================================================================
-    // НАВИГАЦИЯ И РЕНДЕРИНГ РАЗДЕЛОВ
+    // ИНТЕРФЕЙС, ЛЕНТА, ПРОФИЛЬ, ПАНЕЛЬ ВЛАДЕЛЬЦА И ЧАТЫ
     // ========================================================================
-    function navigate(view, param = null) {
-      state.currentView = view;
-      state.viewParam = param;
-      state.searchQuery = '';
-      document.getElementById('globalSearchInput').value = '';
+    function syncHeader() {
+      if (!state.me) return;
+      const info = getLevelInfo(state.me.xp || 0);
+      document.getElementById('xpBadge').textContent = `⚡ ${state.me.xp || 0} XP • Ур. ${info.lvl}`;
+      document.getElementById('hName').innerHTML = esc(state.me.name) + (state.me.isOwner ? ' 👑' : '');
+      document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
+      const rb = document.getElementById('frBdg'); const rc = (state.me.reqs || []).length;
+      rb.style.display = rc ? 'inline-block' : 'none'; rb.textContent = rc;
+      const mb = document.getElementById('msgBdg');
+      mb.style.display = state.unread ? 'inline-block' : 'none'; mb.textContent = state.unread;
+    }
 
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const activeNav = document.getElementById(`nav-${view}`);
-      if (activeNav) activeNav.classList.add('active');
+    function badgesHtml(u) {
+      if (!u) return '';
+      const info = getLevelInfo(u.xp || 0);
+      const own = (u.isOwner || u.id === OWNER_ID) ? ` <span class="owner-tag">👑 Создатель и владелец</span>` : '';
+      return `${own}<span class="lvl-tag">⚡ Ур. ${info.lvl}</span>`;
+    }
 
-      if (view === 'messages') {
-        state.unreadCount = 0;
-        updateBadges();
-        if (!state.activeChatUserId) {
-          const other = getAllUsers().find(u => u.id !== state.me.id);
-          if (other) {
-            openChat(other.id);
-            return;
-          }
-        }
-      }
+    function avHtml(u, cls = '') {
+      if (!u) return `<div class="av ${cls}">?</div>`;
+      const ini = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const st = (u.isOwner || u.id === OWNER_ID) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
+      return u.avatar ? `<div class="av ${cls}" ${st}><img src="${u.avatar}"/><span class="on-dot"></span></div>` : `<div class="av ${cls}" ${st}>${esc(ini)}<span class="on-dot"></span></div>`;
+    }
 
+    function nav(v, p = null) {
+      state.view = v; state.param = p; state.q = ''; document.getElementById('qInput').value = '';
+      document.querySelectorAll('.nav').forEach(x => x.classList.remove('act'));
+      const el = document.getElementById('n-' + v); if (el) el.classList.add('act');
+      if (v === 'messages') { state.unread = 0; syncHeader(); if (!state.chatId) { const o = Object.values(db.users).find(x => x.id !== state.me.id); if (o) state.chatId = o.id; } }
       render();
     }
 
-    function handleSearch(val) {
-      state.searchQuery = val.trim().toLowerCase();
-      render();
-    }
+    function onSearch(v) { state.q = v.trim().toLowerCase(); render(); }
 
     function render() {
-      const main = document.getElementById('mainContent');
-      if (!main || !state.me) return;
-
-      if (state.searchQuery) {
-        main.innerHTML = renderSearchResults();
+      const m = document.getElementById('main'); if (!m || !state.me) return;
+      if (state.q) {
+        const us = Object.values(db.users).filter(u => u.name.toLowerCase().includes(state.q));
+        const ps = Object.values(db.posts).filter(p => p.text.toLowerCase().includes(state.q));
+        m.innerHTML = `<div class="card"><div class="ctitle">Поиск: «${esc(state.q)}»</div>${us.map(u => userRow(u)).join('') || 'Люди не найдены'}</div>` + postsHtml(ps);
         return;
       }
-
-      switch (state.currentView) {
-        case 'feed':
-          main.innerHTML = renderPostCreator() + renderPostsList(getAllPosts());
-          break;
-        case 'profile':
-          main.innerHTML = renderProfileView(state.viewParam || state.me.id);
-          break;
-        case 'messages':
-          main.innerHTML = renderMessagesView();
-          setTimeout(scrollChatBottom, 50);
-          break;
-        case 'friends':
-          main.innerHTML = renderFriendsView();
-          break;
-        case 'communities':
-          main.innerHTML = renderCommunitiesView();
-          break;
-        case 'community_detail':
-          main.innerHTML = renderCommunityDetailView(state.viewParam);
-          break;
-        case 'music':
-          main.innerHTML = renderMusicView();
-          break;
-      }
+      if (state.view === 'feed') m.innerHTML = postBox() + postsHtml(Object.values(db.posts).sort((a,b) => b.createdAt - a.createdAt));
+      else if (state.view === 'profile') m.innerHTML = profileHtml(state.param || state.me.id);
+      else if (state.view === 'quests') m.innerHTML = questsHtml();
+      else if (state.view === 'messages') { m.innerHTML = chatLayout(); setTimeout(() => { const l = document.getElementById('cList'); if (l) l.scrollTop = l.scrollHeight; }, 30); }
+      else if (state.view === 'friends') m.innerHTML = friendsHtml();
+      else if (state.view === 'communities') m.innerHTML = commsHtml();
+      else if (state.view === 'music') m.innerHTML = musicHtml();
+      else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
 
-    // ========================================================================
-    // КОМПОНЕНТЫ: ЛЕНТА, ПОСТЫ, ЛАЙКИ, КОММЕНТАРИИ
-    // ========================================================================
-    function renderPostCreator(communityId = null) {
+    // Уникальный раздел: Энергия, уровни и ежедневные задания
+    function questsHtml() {
+      const xp = state.me.xp || 0;
+      const info = getLevelInfo(xp);
+      const today = new Date().toISOString().slice(0, 10);
+      const claimed = state.me.dailyClaimed === today;
+      return `
+        <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1px solid #fcd34d;">
+          <div class="ctitle"><span>⚡ Центр Энергии tc.com — Уровень ${info.lvl} (${info.title})</span><span>${xp} XP</span></div>
+          <div style="background:#fde68a; height:12px; border-radius:8px; overflow:hidden; margin-bottom:10px;">
+            <div style="background:linear-gradient(90deg,#f59e0b,#ea580c); width:${info.progress}%; height:100%;"></div>
+          </div>
+          <p style="font-size:13px; color:#78350f; margin-bottom:12px;">До следующего уровня осталось <strong>${100 - info.progress} XP</strong>. Ваш уровень отображается рядом с именем во всей соцсети!</p>
+          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Ежедневный бонус получен' : '🎁 Забрать +50 XP за вход сегодня'}</button>
+        </div>
+        <div class="card">
+          <div class="ctitle">Как зарабатывать энергию ⚡</div>
+          <div style="display:grid; gap:10px;">
+            <div style="padding:10px; background:#f8fafc; border-radius:10px;">📝 <strong>Опубликовать пост в ленте</strong> — +25 XP</div>
+            <div style="padding:10px; background:#f8fafc; border-radius:10px;">💬 <strong>Написать комментарий или сообщение</strong> — +10 XP</div>
+            <div style="padding:10px; background:#f8fafc; border-radius:10px;">❤️ <strong>Поставить лайк записи</strong> — +5 XP</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Панель Создателя и владельца (просмотр всех аккаунтов без конфиденциальных паролей)
+    function ownerPanelHtml() {
+      if (!state.me.isOwner && state.me.id !== OWNER_ID) return '<div class="card">Доступ запрещён</div>';
+      const allUsers = Object.values(db.users);
+      return `
+        <div class="card" style="border:1px solid #fdba74;">
+          <div class="ctitle"><span>👑 Панель Создателя и владельца — Реестр аккаунтов (${allUsers.length})</span></div>
+          <p style="font-size:12px; color:var(--sec); margin-bottom:12px;">Здесь отображаются все зарегистрированные пользователи платформы tc.com, их статус верификации, уровень энергии и дата создания.</p>
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead><tr><th>Пользователь</th><th>Email</th><th>Город</th><th>Роль / Статус</th><th>Энергия</th><th>Действие</th></tr></thead>
+              <tbody>
+                ${allUsers.map(u => `
+                  <tr>
+                    <td><strong>${esc(u.name)}</strong></td>
+                    <td>${esc(u.email)}</td>
+                    <td>${esc(u.city || '-')}</td>
+                    <td>${(u.isOwner || u.id === OWNER_ID) ? '<span class="owner-tag">👑 Владелец</span>' : (u.verified ? '✔ Подтверждён' : 'Ожидает')}</td>
+                    <td>⚡ ${u.xp || 0} XP</td>
+                    <td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function postBox() {
       return `
         <div class="card">
-          <div style="display:flex; gap:10px; align-items:flex-start;">
-            ${renderAvatar(state.me)}
+          <div style="display:flex; gap:10px;">
+            ${avHtml(state.me)}
             <div style="flex:1;">
-              <textarea id="newPostText" rows="2" placeholder="Что у вас нового?" style="border:none; resize:none; padding:6px 0;"></textarea>
-              <div id="postImgPreview" style="margin-bottom:8px;"></div>
-              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f0f2f5; padding-top:8px;">
-                <label class="btn btn-gray btn-sm" style="cursor:pointer;">
-                  📷 Прикрепить фото
-                  <input type="file" accept="image/*" style="display:none;" onchange="handlePostImageSelect(this)" />
-                </label>
-                <button class="btn btn-sm" onclick="submitPost('${communityId || ''}')">Опубликовать</button>
+              <textarea id="pTxt" rows="2" placeholder="Поделитесь новостью и получите +25 ⚡ XP..." style="border:none; resize:none;"></textarea>
+              <div id="pPrev"></div>
+              <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
+                <label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label>
+                <button class="btn btn-sm" onclick="addPost()">Опубликовать (+25 ⚡)</button>
               </div>
             </div>
           </div>
@@ -1637,686 +657,203 @@
       `;
     }
 
-    async function handlePostImageSelect(input) {
-      if (input.files && input.files[0]) {
-        state.pendingPostImage = await compressImageToBase64(input.files[0], 450, 0.65);
-        document.getElementById('postImgPreview').innerHTML = `
-          <div style="position:relative; display:inline-block;">
-            <img src="${state.pendingPostImage}" style="max-height:120px; border-radius:8px;" />
-            <button onclick="clearPostImg()" style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:50%; width:20px; height:20px; cursor:pointer;">✕</button>
-          </div>
-        `;
-      }
+    function pickImg(inp) {
+      if (!inp.files?.[0]) return;
+      const r = new FileReader();
+      r.onload = e => { state.img = e.target.result; document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:100px;border-radius:8px;margin-top:6px;"/>`; };
+      r.readAsDataURL(inp.files[0]);
     }
 
-    function clearPostImg() {
-      state.pendingPostImage = '';
-      document.getElementById('postImgPreview').innerHTML = '';
+    async function addPost() {
+      const text = document.getElementById('pTxt').value.trim();
+      if (!text && !state.img) return;
+      const p = { id: gid('p'), authorId: state.me.id, commId: '', text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+      state.img = '';
+      await pubEvt('POST', p);
+      await addXP(25, 'Новая запись');
     }
 
-    async function submitPost(communityId) {
-      const text = document.getElementById('newPostText').value.trim();
-      if (!text && !state.pendingPostImage) {
-        showToast('Пост не может быть пустым');
-        return;
-      }
-
-      const postData = {
-        id: genId('p'),
-        authorId: state.me.id,
-        communityId: communityId || '',
-        text,
-        image: state.pendingPostImage || '',
-        likes: [],
-        comments: [],
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-
-      state.pendingPostImage = '';
-      document.getElementById('newPostText').value = '';
-      clearPostImg();
-
-      await publishCloudEvent('UPSERT_POST', postData);
-    }
-
-    function renderPostsList(posts) {
-      if (!posts.length) {
-        return '<div class="card" style="text-align:center; color:var(--text-muted); padding:32px;">Здесь пока нет записей</div>';
-      }
-      return posts.map(post => {
-        const author = getUser(post.authorId);
-        const comm = post.communityId ? db.communities[post.communityId] : null;
-        const likes = post.likes || [];
-        const comments = post.comments || [];
-        const isLiked = likes.includes(state.me.id);
-
-        const commentsHtml = comments.map(c => {
-          const cAuthor = getUser(c.authorId);
-          return `
-            <div class="comment-item">
-              ${renderAvatar(cAuthor, 'avatar-sm')}
-              <div class="comment-body">
-                <div style="font-weight:600; color:var(--vk-blue); cursor:pointer;" onclick="navigate('profile', '${c.authorId}')">
-                  ${escapeHTML(cAuthor ? cAuthor.name : 'Пользователь')}${renderRoleBadges(cAuthor)}
-                </div>
-                <div>${escapeHTML(c.text)}</div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${formatTime(c.createdAt)}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
+    function postsHtml(list) {
+      if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей пока нет</div>';
+      return list.map(p => {
+        const a = db.users[p.authorId];
+        const liked = (p.likes || []).includes(state.me.id);
         return `
           <div class="card">
-            <div class="post-header">
-              <div onclick="navigate('profile', '${post.authorId}')" style="cursor:pointer;">${renderAvatar(author)}</div>
+            <div class="p-head">
+              <div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div>
               <div>
-                <div>
-                  <span class="post-author" onclick="navigate('profile', '${post.authorId}')">${escapeHTML(author ? author.name : 'Пользователь')}</span>${renderRoleBadges(author)}
-                  ${comm ? ` <span style="color:var(--text-muted);">в сообществе</span> <a onclick="navigate('community_detail', '${comm.id}')">${escapeHTML(comm.name)}</a>` : ''}
-                </div>
-                <div class="post-date">${formatTime(post.createdAt)}</div>
+                <div><strong style="color:var(--accent);cursor:pointer;" onclick="nav('profile','${p.authorId}')">${esc(a?.name || 'Пользователь')}</strong>${badgesHtml(a)}</div>
+                <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
               </div>
             </div>
-
-            ${post.text ? `<div class="post-text">${escapeHTML(post.text)}</div>` : ''}
-            ${post.image ? `<img src="${post.image}" class="post-img" alt="Фото" />` : ''}
-
-            <div class="post-actions">
-              <button class="action-pill ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
-                ❤️ ${likes.length}
-              </button>
-              <button class="action-pill" onclick="document.getElementById('cinput-${post.id}').focus()">
-                💬 ${comments.length}
-              </button>
+            <div style="white-space:pre-wrap;">${esc(p.text)}</div>
+            ${p.img ? `<img src="${p.img}" class="p-img"/>` : ''}
+            <div style="display:flex; gap:10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+              <button class="pill ${liked ? 'liked' : ''}" onclick="likePost('${p.id}')">❤️ ${(p.likes || []).length}</button>
+              <button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
             </div>
-
-            <div class="comments-section">
-              ${commentsHtml}
-              <div class="comment-form">
-                ${renderAvatar(state.me, 'avatar-sm')}
-                <input type="text" id="cinput-${post.id}" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter') sendComment('${post.id}')" />
-                <button class="btn btn-sec btn-sm" onclick="sendComment('${post.id}')">➤</button>
-              </div>
+            ${(p.comments || []).map(c => { const ca = db.users[c.authorId]; return `<div class="c-item">${avHtml(ca, 'av-sm')}<div class="c-body"><strong>${esc(ca?.name || '')}</strong>${badgesHtml(ca)}<div>${esc(c.text)}</div></div></div>`; }).join('')}
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" />
+              <button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function toggleLike(postId) {
-      const post = db.posts[postId];
-      if (!post) return;
-      const likes = [...(post.likes || [])];
-      const idx = likes.indexOf(state.me.id);
-      if (idx === -1) likes.push(state.me.id);
-      else likes.splice(idx, 1);
-
-      const updatedPost = { ...post, likes, updatedAt: Date.now() };
-      await publishCloudEvent('UPSERT_POST', updatedPost);
+    async function likePost(id) {
+      const p = db.posts[id]; if (!p) return;
+      const likes = [...(p.likes || [])];
+      const i = likes.indexOf(state.me.id);
+      if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк'); } else likes.splice(i, 1);
+      await pubEvt('POST', { ...p, likes, updatedAt: Date.now() });
     }
 
-    async function sendComment(postId) {
-      const input = document.getElementById(`cinput-${postId}`);
-      const text = input.value.trim();
-      if (!text) return;
-      const post = db.posts[postId];
-      if (!post) return;
-
-      input.value = '';
-      const comments = [...(post.comments || [])];
-      comments.push({
-        id: genId('cm'),
-        authorId: state.me.id,
-        text,
-        createdAt: Date.now()
-      });
-
-      const updatedPost = { ...post, comments, updatedAt: Date.now() };
-      await publishCloudEvent('UPSERT_POST', updatedPost);
+    async function addComm(id) {
+      const inp = document.getElementById('ci-' + id); const text = inp.value.trim(); if (!text) return;
+      const p = db.posts[id]; if (!p) return;
+      inp.value = '';
+      const comments = [...(p.comments || []), { id: gid('cm'), authorId: state.me.id, text, createdAt: Date.now() }];
+      await pubEvt('POST', { ...p, comments, updatedAt: Date.now() });
+      await addXP(10, 'Комментарий');
     }
 
-    // ========================================================================
-    // КОМПОНЕНТ: СТРАНИЦА ПРОФИЛЯ
-    // ========================================================================
-    function renderProfileView(userId) {
-      const user = getUser(userId) || state.me;
-      const isMe = user.id === state.me.id;
-      const myFriends = state.me.friends || [];
-      const userReqs = user.friendRequests || [];
-      const myReqs = state.me.friendRequests || [];
-
-      const isFriend = myFriends.includes(user.id);
-      const isOutgoing = userReqs.includes(state.me.id);
-      const isIncoming = myReqs.includes(user.id);
-
-      let actionButtons = '';
-      if (isMe) {
-        actionButtons = `<button class="btn btn-sec" onclick="openEditProfile()">Редактировать профиль</button>`;
-      } else {
-        let friendBtn = '';
-        if (isFriend) {
-          friendBtn = `<button class="btn btn-gray" onclick="friendAction('${user.id}', 'remove')">✓ В друзьях</button>`;
-        } else if (isIncoming) {
-          friendBtn = `<button class="btn" onclick="friendAction('${user.id}', 'accept')">Принять заявку</button>`;
-        } else if (isOutgoing) {
-          friendBtn = `<button class="btn btn-gray" disabled>Заявка отправлена</button>`;
-        } else {
-          friendBtn = `<button class="btn" onclick="friendAction('${user.id}', 'add')">+ Добавить в друзья</button>`;
-        }
-        actionButtons = `
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-sec" onclick="startChatWith('${user.id}')">Написать сообщение</button>
-            ${friendBtn}
-          </div>
-        `;
-      }
-
-      const userPosts = getAllPosts().filter(p => p.authorId === user.id && !p.communityId);
-      const userFriends = (user.friends || []).map(id => getUser(id)).filter(Boolean);
-      const isOwnerAcc = user.isOwner || user.id === OWNER_ID;
-
+    function profileHtml(uid) {
+      const u = db.users[uid] || state.me;
+      const isMe = u.id === state.me.id;
+      const isFr = (state.me.friends || []).includes(u.id);
+      const info = getLevelInfo(u.xp || 0);
       return `
         <div class="card">
-          <div class="profile-cover" ${isOwnerAcc ? 'style="background:linear-gradient(120deg, #1a1b1e, #f59f00, #e8590c);"' : ''}></div>
-          <div class="profile-top">
-            <div class="profile-info-left">
-              <div class="profile-avatar-wrap">${renderAvatar(user, 'avatar-lg')}</div>
-              <div style="padding-bottom:6px;">
-                <h2 style="font-size:20px; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-                  <span>${escapeHTML(user.name)}</span>
-                  ${renderRoleBadges(user)}
-                </h2>
-                <div style="color:var(--text-sec); font-size:13px;">${escapeHTML(user.status || '')}</div>
-                <div style="color:var(--text-muted); font-size:12px; margin-top:4px;">
-                  📍 Город: ${escapeHTML(user.city || 'Не указан')} • ${isUserOnline(user) ? '<span style="color:var(--green-online); font-weight:600;">В сети</span>' : 'Не в сети'}
-                  ${isOwnerAcc ? ' • <span style="color:#d9480f; font-weight:600;">🛡️ Сброс пароля отключён</span>' : ''}
-                </div>
+          <div class="cover" ${(u.isOwner || u.id === OWNER_ID) ? 'style="background:linear-gradient(135deg,#0f172a,#f59e0b,#ea580c);"' : ''}></div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:-40px; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:flex-end; gap:14px;">
+              <div style="border:4px solid #fff; border-radius:50%; background:#fff;">${avHtml(u, 'av-lg')}</div>
+              <div>
+                <h2 style="font-size:20px;">${esc(u.name)}${badgesHtml(u)}</h2>
+                <div style="color:var(--sec);">${esc(u.status || '')}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">📍 ${esc(u.city || 'Не указан')} • ⚡ ${u.xp || 0} XP (${info.title})</div>
               </div>
             </div>
-            <div>${actionButtons}</div>
+            <div>
+              ${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `
+                <button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button>
+                <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ В друзьях' : '+ В друзья'}</button>
+              `}
+            </div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-title">Друзья <span style="color:var(--text-muted); font-weight:400;">${userFriends.length}</span></div>
-          <div style="display:flex; gap:14px; overflow-x:auto; padding-bottom:4px;">
-            ${userFriends.map(f => `
-              <div style="text-align:center; cursor:pointer; width:64px;" onclick="navigate('profile', '${f.id}')">
-                <div style="display:flex; justify-content:center;">${renderAvatar(f, 'avatar-md')}</div>
-                <div style="font-size:12px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(f.name.split(' ')[0])}</div>
-              </div>
-            `).join('') || '<span style="color:var(--text-muted);">Список друзей пуст</span>'}
-          </div>
-        </div>
-
-        ${isMe ? renderPostCreator() : ''}
-        ${renderPostsList(userPosts)}
+        ${isMe ? postBox() : ''}
+        ${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id).sort((a,b) => b.createdAt - a.createdAt))}
       `;
     }
 
-    function openEditProfile() {
-      document.getElementById('editName').value = state.me.name;
-      document.getElementById('editStatus').value = state.me.status || '';
-      document.getElementById('editCity').value = state.me.city || '';
-      document.getElementById('editSecretWord').value = '';
-      document.getElementById('editAvatarFile').value = '';
-
-      const isOwnerAcc = state.me.isOwner || state.me.id === OWNER_ID;
-      document.getElementById('editSecretWordGroup').style.display = isOwnerAcc ? 'none' : 'block';
-
-      document.getElementById('editProfileModal').classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+    function openEdit() {
+      document.getElementById('eName').value = state.me.name;
+      document.getElementById('eStatus').value = state.me.status || '';
+      document.getElementById('eCity').value = state.me.city || '';
+      openModal('editModal');
     }
 
     async function saveProfile() {
-      const name = document.getElementById('editName').value.trim();
-      const status = document.getElementById('editStatus').value.trim();
-      const city = document.getElementById('editCity').value.trim();
-      const newSecret = document.getElementById('editSecretWord').value.trim().toLowerCase();
-      const fileInput = document.getElementById('editAvatarFile');
+      const f = document.getElementById('eFile').files?.[0];
       let avatar = state.me.avatar || '';
-
-      if (fileInput.files && fileInput.files[0]) {
-        avatar = await compressImageToBase64(fileInput.files[0], 200, 0.7);
-      }
-
-      const isOwnerAcc = state.me.isOwner || state.me.id === OWNER_ID;
-      const updatedUser = enforceOwnerProtection({
-        ...state.me,
-        name: name || state.me.name,
-        status,
-        city,
-        secretHash: (!isOwnerAcc && newSecret) ? simpleHash(newSecret) : state.me.secretHash,
-        avatar,
-        updatedAt: Date.now()
-      });
-
-      await publishCloudEvent('UPSERT_USER', updatedUser);
-      closeModal('editProfileModal');
-      showToast('Профиль обновлен');
+      if (f) avatar = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); });
+      const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), avatar, updatedAt: Date.now() };
+      await pubEvt('USER', u);
+      closeModal('editModal');
+      toast('Профиль сохранён');
     }
 
-    // ========================================================================
-    // КОМПОНЕНТ: МЕССЕНДЖЕР
-    // ========================================================================
-    function startChatWith(userId) {
-      state.currentView = 'messages';
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const activeNav = document.getElementById('nav-messages');
-      if (activeNav) activeNav.classList.add('active');
-      openChat(userId);
-    }
-
-    function openChat(userId) {
-      state.activeChatUserId = userId;
-      render();
-      setTimeout(scrollChatBottom, 50);
-    }
-
-    function renderMessagesView() {
-      const peers = getAllUsers().filter(u => u.id !== state.me.id);
-      const activePeer = getUser(state.activeChatUserId);
-
+    function openChatWith(id) { state.chatId = id; nav('messages'); }
+    function chatLayout() {
+      const peers = Object.values(db.users).filter(u => u.id !== state.me.id);
+      const act = db.users[state.chatId];
       return `
-        <div class="card chat-layout">
-          <div class="chat-users">
-            <div style="padding:12px; font-weight:700; border-bottom:1px solid var(--border-color);">Диалоги</div>
-            ${peers.map(u => `
-              <div class="chat-user-item ${u.id === state.activeChatUserId ? 'active' : ''}" onclick="openChat('${u.id}')">
-                ${renderAvatar(u)}
-                <div style="overflow:hidden;">
-                  <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(u.name)}${u.isOwner ? ' 👑' : ''}</div>
-                  <div style="font-size:12px; color:var(--text-muted);">${isUserOnline(u) ? 'В сети' : 'Офлайн'}</div>
-                </div>
-              </div>
-            `).join('') || '<div style="padding:16px; font-size:12px; color:var(--text-muted);">Пока нет других пользователей</div>'}
+        <div class="card chat-box">
+          <div class="chat-list">
+            <div style="padding:12px; font-weight:800; border-bottom:1px solid var(--border);">Диалоги</div>
+            ${peers.map(u => `<div class="chat-u ${u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}</div></div>`).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
           </div>
-
-          <div class="chat-window">
-            ${activePeer ? `
-              <div class="chat-header" style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="cursor:pointer;" onclick="navigate('profile', '${activePeer.id}')">${escapeHTML(activePeer.name)}${renderRoleBadges(activePeer)}</span>
-                <span style="font-size:12px; color:var(--text-muted); font-weight:400;">${isUserOnline(activePeer) ? 'В сети' : 'Был(а) недавно'}</span>
+          <div class="chat-main">
+            ${act ? `
+              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${esc(act.name)}${badgesHtml(act)}</div>
+              <div class="chat-msgs" id="cList">${chatBubbles()}</div>
+              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
+                <input id="mInp" placeholder="Сообщение (+10 ⚡)..." onkeydown="if(event.key==='Enter') sendMsg()" />
+                <button class="btn" onclick="sendMsg()">➤</button>
               </div>
-              <div class="chat-messages" id="chatMessagesList">
-                ${buildChatBubblesHTML()}
-              </div>
-              <div class="chat-input-box">
-                <input type="text" id="chatInput" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter') sendPrivateMessage()" />
-                <button class="btn" onclick="sendPrivateMessage()">Отправить</button>
-              </div>
-            ` : '<div style="padding:40px; text-align:center; color:var(--text-muted);">Выберите собеседника слева</div>'}
+            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог</div>'}
           </div>
         </div>
       `;
     }
 
-    function buildChatBubblesHTML() {
-      const peerId = state.activeChatUserId;
-      const myId = state.me.id;
-      const dialog = Object.values(db.messages)
-        .filter(m => (m.fromId === myId && m.toId === peerId) || (m.fromId === peerId && m.toId === myId))
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-      if (!dialog.length) {
-        return '<div style="text-align:center; color:var(--text-muted); margin-top:40px;">История сообщений пуста. Напишите первым!</div>';
-      }
-      return dialog.map(m => {
-        const isMine = m.fromId === myId;
-        return `
-          <div class="msg-bubble ${isMine ? 'msg-out' : 'msg-in'}">
-            <div>${escapeHTML(m.text)}</div>
-            <div class="msg-time">${formatTime(m.createdAt)}</div>
-          </div>
-        `;
-      }).join('');
+    function chatBubbles() {
+      const d = Object.values(db.msgs).filter(m => (m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)).sort((a,b) => a.createdAt - b.createdAt);
+      return d.map(m => `<div class="msg ${m.fromId === state.me.id ? 'out' : 'in'}">${esc(m.text)}</div>`).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Начните общение!</div>';
     }
 
-    function renderChatMessages() {
-      const list = document.getElementById('chatMessagesList');
-      if (list) {
-        list.innerHTML = buildChatBubblesHTML();
-        scrollChatBottom();
-      }
+    function renderChat() { const l = document.getElementById('cList'); if (l) { l.innerHTML = chatBubbles(); l.scrollTop = l.scrollHeight; } }
+
+    async function sendMsg() {
+      const inp = document.getElementById('mInp'); const text = inp.value.trim(); if (!text || !state.chatId) return;
+      inp.value = '';
+      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: state.chatId, text, createdAt: Date.now() });
+      await addXP(10, 'Сообщение');
     }
 
-    function scrollChatBottom() {
-      const list = document.getElementById('chatMessagesList');
-      if (list) list.scrollTop = list.scrollHeight;
+    function friendsHtml() {
+      const all = Object.values(db.users).filter(u => u.id !== state.me.id);
+      return `<div class="card"><div class="ctitle">Пользователи tc.com (${all.length})</div>${all.map(u => userRow(u)).join('') || 'Пока никого нет'}</div>`;
     }
 
-    async function sendPrivateMessage() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text || !state.activeChatUserId) return;
-      input.value = '';
-
-      const msgObj = {
-        id: genId('m'),
-        fromId: state.me.id,
-        toId: state.activeChatUserId,
-        text,
-        createdAt: Date.now()
-      };
-
-      await publishCloudEvent('NEW_MESSAGE', msgObj);
-      renderChatMessages();
-    }
-
-    // ========================================================================
-    // КОМПОНЕНТ: ДРУЗЬЯ И ПОИСК ЛЮДЕЙ
-    // ========================================================================
-    function renderFriendsView() {
-      const myReqs = state.me.friendRequests || [];
-      const myFriendsIds = state.me.friends || [];
-
-      const incoming = myReqs.map(id => getUser(id)).filter(Boolean);
-      const myFriends = myFriendsIds.map(id => getUser(id)).filter(Boolean);
-      const others = getAllUsers().filter(
-        u => u.id !== state.me.id && !myFriendsIds.includes(u.id) && !myReqs.includes(u.id)
-      );
-
+    function userRow(u) {
+      const isFr = (state.me.friends || []).includes(u.id);
       return `
-        ${incoming.length ? `
-          <div class="card">
-            <div class="card-title">Заявки в друзья (${incoming.length})</div>
-            ${incoming.map(u => renderUserRow(u, 'incoming')).join('')}
-          </div>
-        ` : ''}
-
-        <div class="card">
-          <div class="card-title">Мои друзья (${myFriends.length})</div>
-          ${myFriends.length ? myFriends.map(u => renderUserRow(u, 'friend')).join('') : '<div style="color:var(--text-muted);">У вас пока нет друзей</div>'}
-        </div>
-
-        <div class="card">
-          <div class="card-title">Все пользователи tc.com (${others.length})</div>
-          ${others.length ? others.map(u => renderUserRow(u, 'other')).join('') : '<div style="color:var(--text-muted);">Новых пользователей пока нет</div>'}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${esc(u.name)}</strong>${badgesHtml(u)}<div style="font-size:12px;color:var(--sec);">${esc(u.city || '')}</div></div></div>
+          <div style="display:flex; gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ Добавить'}</button></div>
         </div>
       `;
     }
 
-    function renderUserRow(u, relation) {
-      const isOutgoing = (u.friendRequests || []).includes(state.me.id);
-      let btn = '';
-      if (relation === 'incoming') {
-        btn = `<button class="btn btn-sm" onclick="friendAction('${u.id}', 'accept')">Принять</button>`;
-      } else if (relation === 'friend') {
-        btn = `<button class="btn btn-sec btn-sm" onclick="startChatWith('${u.id}')">Написать</button>`;
-      } else if (isOutgoing) {
-        btn = `<button class="btn btn-gray btn-sm" disabled>Заявка отправлена</button>`;
-      } else {
-        btn = `<button class="btn btn-sec btn-sm" onclick="friendAction('${u.id}', 'add')">+ Добавить</button>`;
-      }
-
-      return `
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f0f2f5;">
-          <div style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="navigate('profile', '${u.id}')">
-            ${renderAvatar(u, 'avatar-md')}
-            <div>
-              <div style="font-weight:600; color:var(--vk-blue);">${escapeHTML(u.name)}${renderRoleBadges(u)}</div>
-              <div style="font-size:12px; color:var(--text-sec);">${escapeHTML(u.city || '')}</div>
-            </div>
-          </div>
-          <div>${btn}</div>
-        </div>
-      `;
+    async function toggleFriend(id) {
+      const fr = [...(state.me.friends || [])];
+      const i = fr.indexOf(id);
+      if (i === -1) fr.push(id); else fr.splice(i, 1);
+      await pubEvt('USER', { ...state.me, friends: fr, updatedAt: Date.now() });
     }
 
-    async function friendAction(targetId, action) {
-      const target = getUser(targetId);
-      if (!target) return;
-
-      let myFriends = [...(state.me.friends || [])];
-      let myReqs = [...(state.me.friendRequests || [])];
-      let targetFriends = [...(target.friends || [])];
-      let targetReqs = [...(target.friendRequests || [])];
-
-      if (action === 'add') {
-        if (!myFriends.includes(target.id) && !targetReqs.includes(state.me.id)) {
-          if (myReqs.includes(target.id)) {
-            myReqs = myReqs.filter(id => id !== target.id);
-            myFriends.push(target.id);
-            targetFriends.push(state.me.id);
-          } else {
-            targetReqs.push(state.me.id);
-          }
-        }
-      } else if (action === 'accept') {
-        myReqs = myReqs.filter(id => id !== target.id);
-        if (!myFriends.includes(target.id)) myFriends.push(target.id);
-        if (!targetFriends.includes(state.me.id)) targetFriends.push(state.me.id);
-      } else if (action === 'remove') {
-        myFriends = myFriends.filter(id => id !== target.id);
-        targetFriends = targetFriends.filter(id => id !== state.me.id);
-        myReqs = myReqs.filter(id => id !== target.id);
-        targetReqs = targetReqs.filter(id => id !== state.me.id);
-      }
-
-      const now = Date.now();
-      await publishCloudEvent('UPSERT_USER', { ...state.me, friends: myFriends, friendRequests: myReqs, updatedAt: now });
-      await publishCloudEvent('UPSERT_USER', { ...target, friends: targetFriends, friendRequests: targetReqs, updatedAt: now });
-    }
-
-    // ========================================================================
-    // КОМПОНЕНТ: СООБЩЕСТВА
-    // ========================================================================
-    function renderCommunitiesView() {
-      const comms = getAllCommunities();
+    function commsHtml() {
+      const cs = Object.values(db.comms);
       return `
         <div class="card">
-          <div class="card-title">
-            <span>Сообщества (${comms.length})</span>
-            <button class="btn btn-sm" onclick="document.getElementById('createCommModal').classList.add('open')">+ Создать сообщество</button>
-          </div>
-          ${comms.map(c => {
-            const members = c.members || [];
-            const isMember = members.includes(state.me.id);
-            return `
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #f0f2f5; gap:12px;">
-                <div style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="navigate('community_detail', '${c.id}')">
-                  <div class="avatar avatar-md" style="background:linear-gradient(135deg, #5856d6, #ff2d55);">${escapeHTML(c.name[0].toUpperCase())}</div>
-                  <div>
-                    <div style="font-weight:700; color:var(--vk-blue);">${escapeHTML(c.name)}</div>
-                    <div style="font-size:12px; color:var(--text-sec);">${escapeHTML(c.category)} • ${members.length} уч.</div>
-                    <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">${escapeHTML(c.description)}</div>
-                  </div>
-                </div>
-                <button class="btn ${isMember ? 'btn-gray' : 'btn-sec'} btn-sm" onclick="toggleCommunity('${c.id}')">
-                  ${isMember ? 'Вы подписаны' : 'Подписаться'}
-                </button>
-              </div>
-            `;
-          }).join('')}
+          <div class="ctitle"><span>Сообщества (${cs.length})</span><button class="btn btn-sm" onclick="openModal('commModal')">+ Создать</button></div>
+          ${cs.map(c => `<div style="padding:10px 0; border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • <span style="font-size:12px;color:var(--sec);">${esc(c.cat)}</span><div style="font-size:13px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}
         </div>
       `;
     }
 
-    function renderCommunityDetailView(commId) {
-      const comm = db.communities[commId];
-      if (!comm) return '<div class="card">Сообщество не найдено</div>';
-      const members = comm.members || [];
-      const isMember = members.includes(state.me.id);
-      const commPosts = getAllPosts().filter(p => p.communityId === comm.id);
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div style="display:flex; align-items:center; gap:14px;">
-              <div class="avatar avatar-lg" style="background:linear-gradient(135deg, #5856d6, #ff2d55);">${escapeHTML(comm.name[0].toUpperCase())}</div>
-              <div>
-                <h2>${escapeHTML(comm.name)}</h2>
-                <div style="color:var(--text-sec); margin-top:4px;">${escapeHTML(comm.description)}</div>
-                <div style="color:var(--text-muted); font-size:12px; margin-top:4px;">Тематика: ${escapeHTML(comm.category)} • Подписчиков: ${members.length}</div>
-              </div>
-            </div>
-            <button class="btn ${isMember ? 'btn-gray' : ''}" onclick="toggleCommunity('${comm.id}')">
-              ${isMember ? 'Вы подписаны' : 'Подписаться'}
-            </button>
-          </div>
-        </div>
-        ${isMember ? renderPostCreator(comm.id) : ''}
-        ${renderPostsList(commPosts)}
-      `;
+    async function createComm() {
+      const name = document.getElementById('cName').value.trim(); if (!name) return;
+      await pubEvt('COMM', { id: gid('c'), name, cat: document.getElementById('cCat').value.trim() || 'Клуб', desc: document.getElementById('cDesc').value.trim(), members: [state.me.id], updatedAt: Date.now() });
+      closeModal('commModal');
     }
 
-    async function createCommunity() {
-      const name = document.getElementById('commName').value.trim();
-      const category = document.getElementById('commCategory').value.trim() || 'Общее';
-      const description = document.getElementById('commDesc').value.trim() || 'Новое сообщество в tc.com';
-      if (!name) {
-        showToast('Введите название сообщества');
-        return;
-      }
-
-      const commObj = {
-        id: genId('c'),
-        name,
-        category,
-        description,
-        members: [state.me.id],
-        updatedAt: Date.now()
-      };
-
-      await publishCloudEvent('UPSERT_COMMUNITY', commObj);
-      closeModal('createCommModal');
-      showToast('Сообщество создано!');
+    let actx = null, osc = null;
+    function musicHtml() {
+      const tracks = [['Midnight Synth', 220], ['Neon Kazan', 261.63], ['Deep Focus', 174.61]];
+      return `<div class="card"><div class="ctitle">🎵 Аудиостудия tc.com</div>${tracks.map(([t, f]) => `<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);"><strong>${t}</strong><button class="btn btn-sm" onclick="playTone(${f})">▶ Играть</button></div>`).join('')}<button class="btn btn-gray btn-sm" style="margin-top:10px;" onclick="stopTone()">⏹ Стоп</button></div>`;
     }
+    function playTone(f) { stopTone(); actx = new (window.AudioContext || window.webkitAudioContext)(); osc = actx.createOscillator(); const g = actx.createGain(); g.gain.value = 0.04; osc.frequency.value = f; osc.connect(g); g.connect(actx.destination); osc.start(); }
+    function stopTone() { if (osc) { try { osc.stop(); } catch (e) {} osc = null; } }
 
-    async function toggleCommunity(commId) {
-      const comm = db.communities[commId];
-      if (!comm) return;
-      const members = [...(comm.members || [])];
-      const idx = members.indexOf(state.me.id);
-      if (idx === -1) members.push(state.me.id);
-      else members.splice(idx, 1);
-
-      await publishCloudEvent('UPSERT_COMMUNITY', { ...comm, members, updatedAt: Date.now() });
-    }
-
-    // ========================================================================
-    // КОМПОНЕНТ: МУЗЫКА И ВСТРОЕННЫЙ СИНТЕЗАТОР-ПЛЕЕР (WEB AUDIO API)
-    // ========================================================================
-    let audioCtx = null;
-    let osc = null;
-    let gainNode = null;
-    let isPlaying = false;
-    let currentTrackIndex = 0;
-    let noteTimer = null;
-
-    function renderMusicView() {
-      return `
-        <div class="card">
-          <div class="card-title">Моя музыка в tc.com</div>
-          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-            Встроенный аудиодвижок Web Audio API воспроизводит мелодии прямо в браузере любого устройства.
-          </p>
-          ${TRACKS_LIST.map((t, idx) => {
-            const active = isPlaying && currentTrackIndex === idx;
-            return `
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px; border-radius:8px; background:${active ? 'var(--vk-blue-light)' : 'transparent'}; cursor:pointer;" onclick="playTrack(${idx})">
-                <div style="display:flex; align-items:center; gap:12px;">
-                  <button class="player-btn">${active ? '❚❚' : '▶'}</button>
-                  <div>
-                    <div style="font-weight:600;">${escapeHTML(t.title)}</div>
-                    <div style="font-size:12px; color:var(--text-sec);">${escapeHTML(t.artist)}</div>
-                  </div>
-                </div>
-                <span style="color:var(--text-muted); font-size:12px;">${t.duration}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function playTrack(idx) {
-      if (isPlaying && currentTrackIndex === idx) {
-        stopAudio();
-        return;
-      }
-      stopAudio();
-      currentTrackIndex = idx;
-      const track = TRACKS_LIST[idx];
-      if (!track) return;
-
-      document.getElementById('globalTrackTitle').textContent = `${track.artist} — ${track.title}`;
-      document.getElementById('globalPlayBtn').textContent = '❚❚';
-
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      osc = audioCtx.createOscillator();
-      gainNode = audioCtx.createGain();
-      osc.type = track.type || 'sine';
-      osc.frequency.setValueAtTime(track.freq, audioCtx.currentTime);
-      gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      osc.start();
-
-      const ratios = [1, 1.25, 1.5, 1.875, 1.5, 1.25];
-      let step = 0;
-      noteTimer = setInterval(() => {
-        if (osc && audioCtx) {
-          const nextFreq = track.freq * ratios[step % ratios.length];
-          osc.frequency.setTargetAtTime(nextFreq, audioCtx.currentTime, 0.05);
-          step++;
-        }
-      }, 350);
-
-      isPlaying = true;
-      if (state.currentView === 'music') render();
-    }
-
-    function stopAudio() {
-      if (noteTimer) clearInterval(noteTimer);
-      if (osc) {
-        try { osc.stop(); osc.disconnect(); } catch (e) {}
-        osc = null;
-      }
-      isPlaying = false;
-      document.getElementById('globalPlayBtn').textContent = '▶';
-      if (state.currentView === 'music') render();
-    }
-
-    function toggleAudio() {
-      if (isPlaying) stopAudio();
-      else playTrack(currentTrackIndex);
-    }
-
-    // ========================================================================
-    // ГЛОБАЛЬНЫЙ ПОИСК
-    // ========================================================================
-    function renderSearchResults() {
-      const q = state.searchQuery;
-      const foundUsers = getAllUsers().filter(u => u.name.toLowerCase().includes(q) || (u.city && u.city.toLowerCase().includes(q)));
-      const foundComms = getAllCommunities().filter(c => c.name.toLowerCase().includes(q));
-      const foundPosts = getAllPosts().filter(p => p.text.toLowerCase().includes(q));
-
-      return `
-        <div class="card">
-          <div class="card-title">Результаты поиска по запросу «${escapeHTML(q)}»</div>
-          <h4 style="margin:10px 0 6px;">Люди (${foundUsers.length})</h4>
-          ${foundUsers.map(u => renderUserRow(u, (state.me.friends || []).includes(u.id) ? 'friend' : 'other')).join('') || '<div style="color:var(--text-muted);">Никого не найдено</div>'}
-          
-          <h4 style="margin:16px 0 6px;">Сообщества (${foundComms.length})</h4>
-          ${foundComms.map(c => `<div style="padding:6px 0;"><a onclick="navigate('community_detail', '${c.id}')">${escapeHTML(c.name)}</a></div>`).join('') || '<div style="color:var(--text-muted);">Ничего не найдено</div>'}
-        </div>
-        ${renderPostsList(foundPosts)}
-      `;
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-
-    // Запуск при загрузке страницы
-    window.onload = initApp;
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    window.onload = boot;
   </script>
 </body>
 </html>
