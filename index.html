@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Вход по логину и уровни с привилегиями)
+# Социальная сеть tc.com (Видео до 30 мин, закрытые группы в чате и магазин)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -42,14 +42,14 @@
     .bdg { background: var(--accent2); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
     .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
     .card.pinned-post { border: 2px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%); }
-    .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn { background: var(--grad); color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-sec { background: #ede9fe; color: #5b21b6; }
     .btn-gray { background: #f1f5f9; color: var(--sec); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
-    input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
+    input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
     input:focus, textarea:focus { border-color: var(--accent); }
     .fg { margin-bottom: 10px; }
     .fg label { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; font-weight: 600; }
@@ -60,25 +60,29 @@
     .c-item { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
     .c-body { background: #f8fafc; padding: 6px 10px; border-radius: 10px; flex: 1; }
     .cover { height: 130px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
-    .chat-box { display: grid; grid-template-columns: 240px 1fr; height: 500px; padding: 0; overflow: hidden; }
+    .chat-box { display: grid; grid-template-columns: 255px 1fr; height: 520px; padding: 0; overflow: hidden; }
     .chat-list { border-right: 1px solid var(--border); overflow-y: auto; }
     .chat-u { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
     .chat-u.act, .chat-u:hover { background: #eef2ff; }
-    .chat-main { display: flex; flex-direction: column; height: 500px; }
+    .chat-main { display: flex; flex-direction: column; height: 520px; }
     .chat-msgs { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
-    .msg { max-width: 72%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+    .msg { max-width: 74%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
     .msg.in { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
     .msg.out { background: var(--grad); color: #fff; align-self: flex-end; }
     .auth-grid { max-width: 840px; margin: 36px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: center; }
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
     .modal.open { display: flex; }
-    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; padding: 20px; }
+    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
     .tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
     .perk-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; gap: 10px; }
     .perk-card.unlocked { border-color: #86efac; background: #f0fdf4; }
     .perk-card.locked { opacity: 0.72; background: #f8fafc; }
     .theme-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .prod-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .prod-img { width: 100%; height: 170px; object-fit: cover; background: linear-gradient(135deg, #e0e7ff, #f3e8ff); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .vid-player { width: 100%; max-height: 360px; border-radius: 10px; background: #000; margin: 8px 0; }
     @media (max-width: 768px) {
       .wrap, .auth-grid, .chat-box { grid-template-columns: 1fr; }
       .side { flex-direction: row; overflow-x: auto; }
@@ -149,6 +153,8 @@
       <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента</div>
       <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Уровни и Бонусы</div>
       <div class="nav" id="n-messages" onclick="nav('messages')"><span>💬 Мессенджер</span><span class="bdg" id="msgBdg" style="display:none;">0</span></div>
+      <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
+      <div class="nav" id="n-market" onclick="nav('market')">🛍️ Магазин</div>
       <div class="nav" id="n-friends" onclick="nav('friends')"><span>👥 Друзья</span><span class="bdg" id="frBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Сообщества</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
@@ -159,7 +165,7 @@
     <main id="main"></main>
   </div>
 
-  <!-- МОДАЛКА СБРОСА ПАРОЛЯ ПО СЕКРЕТНОМУ СЛОВУ -->
+  <!-- МОДАЛКИ -->
   <div class="modal" id="forgotModal">
     <div class="mbox">
       <div class="ctitle"><span>Восстановление пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
@@ -196,6 +202,48 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ЗАГРУЗКИ ВИДЕО ДО 30 МИНУТ -->
+  <div class="modal" id="vidModal">
+    <div class="mbox">
+      <div class="ctitle"><span>🎬 Загрузить видео (до 30 минут)</span><span style="cursor:pointer;" onclick="closeModal('vidModal')">✕</span></div>
+      <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Например: Обзор Казани или мой влог" /></div>
+      <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2" placeholder="О чём это видео?"></textarea></div>
+      <div class="fg">
+        <label>Выберите видеофайл (MP4, WebM, MOV — длительность до 30:00)</label>
+        <input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" />
+        <div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:5px;"></div>
+      </div>
+      <div class="fg"><label>Или прямая ссылка на видео (если файл большой для облака)</label><input id="vUrl" placeholder="https://..." /></div>
+      <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ЗАКРЫТОЙ ГРУППЫ В МЕССЕНДЖЕРЕ -->
+  <div class="modal" id="grpModal">
+    <div class="mbox">
+      <div class="ctitle"><span>🔒 Создать закрытую группу в мессенджере</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
+      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Закрытую группу видят только приглашённые участники. Переписка скрыта от остальных пользователей.</p>
+      <div class="fg"><label>Название закрытой группы</label><input id="gName" placeholder="Например: Секретный штаб или Команда" /></div>
+      <div class="fg">
+        <label>Выберите участников группы:</label>
+        <div id="gMembersList" style="max-height:180px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:8px;"></div>
+      </div>
+      <button class="btn" style="width:100%;" onclick="createPrivateGroup()">Создать закрытый чат</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ ТОВАРА В МАГАЗИН -->
+  <div class="modal" id="prodModal">
+    <div class="mbox">
+      <div class="ctitle"><span>🛍️ Выставить товар на продажу</span><span style="cursor:pointer;" onclick="closeModal('prodModal')">✕</span></div>
+      <div class="fg"><label>Название товара или услуги</label><input id="prTitle" placeholder="Например: Игровые наушники или Дизайн аватарки" /></div>
+      <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="Например: 1500" /></div>
+      <div class="fg"><label>Описание товара</label><textarea id="prDesc" rows="2" placeholder="Состояние, город, условия передачи..."></textarea></div>
+      <div class="fg"><label>Фотография товара</label><input type="file" id="prFile" accept="image/*" /></div>
+      <button class="btn" style="width:100%;" onclick="publishProduct()">Разместить в магазине (+20 ⚡)</button>
+    </div>
+  </div>
+
   <div class="modal" id="netModal">
     <div class="mbox">
       <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
@@ -214,7 +262,7 @@
     // ========================================================================
     // КРИПТОГРАФИЯ (SHA-256 + СОЛЬ), ОБЛАЧНЫЙ СЕРВЕР И ЗАЩИТА ВЛАДЕЛЬЦА
     // ========================================================================
-    const DEFAULT_TOPIC = 'tc_com_login_xp_cloud_2026_v8';
+    const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
     const DB_KEY = 'tc_db_' + TOPIC;
     const OWNER_ID = 'u_owner';
@@ -230,9 +278,10 @@
       { id: 'gold', name: 'Империя', css: 'linear-gradient(135deg, #0f172a, #f59e0b, #ea580c)' }
     ];
 
-    let db = { users: {}, posts: {}, comms: {}, msgs: {} };
-    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatId: null, unread: 0, q: '', img: '', loginFails: 0, lockUntil: 0 };
+    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {} };
+    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
+    const localVideoUrls = {}; // Временные ObjectURL для длинных видео до 30 мин в текущей сессии
     let bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
@@ -249,7 +298,8 @@
     function gid(p) { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function normUser(s) { return String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, ''); }
-    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:320px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
+    function fmtDur(sec) { const m = Math.floor(sec / 60); const s = Math.floor(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
 
     async function fetchT(url, opt = {}, ms = 4500) {
       const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -263,7 +313,11 @@
 
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
-      try { const raw = getStore(DB_KEY); if (raw) db = JSON.parse(raw); } catch (e) {}
+      try { const raw = getStore(DB_KEY); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
+      if (!db.groups) db.groups = {};
+      if (!db.videos) db.videos = {};
+      if (!db.products) db.products = {};
+
       if (!db.users[OWNER_ID]) {
         db.users[OWNER_ID] = guardOwner({
           id: OWNER_ID, name: 'Создатель tc.com', username: OWNER_USERNAME, avatar: '', theme: 'gold',
@@ -284,7 +338,9 @@
       saveDB();
     }
 
-    function saveDB() { setStore(DB_KEY, JSON.stringify(db)); }
+    function saveDB() {
+      try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) { toast('Локальное хранилище переполнено, очистите старые медиафайлы'); }
+    }
 
     async function pubEvt(type, payload) {
       if (type === 'USER') payload = guardOwner(payload);
@@ -292,8 +348,11 @@
       applyEvt(evt, true);
       if (bus) try { bus.postMessage(evt); } catch (e) {}
       try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: JSON.stringify(evt) }, 4000);
-        if (r.ok) setSrvOnline(true);
+        const bodyStr = JSON.stringify(evt);
+        if (bodyStr.length < 3500000) {
+          const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: bodyStr }, 4500);
+          if (r.ok) setSrvOnline(true);
+        }
       } catch (e) {}
     }
 
@@ -312,11 +371,21 @@
         if (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0)) { db.posts[payload.id] = payload; ch = true; }
       } else if (type === 'COMM' && payload?.id) {
         if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
+      } else if (type === 'VIDEO' && payload?.id) {
+        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = payload; ch = true; }
+      } else if (type === 'PRODUCT' && payload?.id) {
+        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = payload; ch = true; }
+      } else if (type === 'GROUP' && payload?.id) {
+        if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; }
       } else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
         db.msgs[payload.id] = payload; ch = true;
-        if (!local && state.me && payload.toId === state.me.id && Date.now() - payload.createdAt < 60000) {
-          if (state.view === 'messages' && state.chatId === payload.fromId) renderChat();
-          else { state.unread++; syncHeader(); toast('Новое сообщение!'); }
+        const isForMe = payload.groupId
+          ? (db.groups[payload.groupId]?.members || []).includes(state.me?.id) && payload.fromId !== state.me?.id
+          : (state.me && payload.toId === state.me.id);
+        if (!local && isForMe && Date.now() - payload.createdAt < 60000) {
+          const activeTarget = payload.groupId ? (state.chatType === 'group' && state.chatId === payload.groupId) : (state.chatType === 'user' && state.chatId === payload.fromId);
+          if (state.view === 'messages' && activeTarget) renderChat();
+          else { state.unread++; syncHeader(); toast(payload.groupId ? 'Новое сообщение в закрытой группе!' : 'Новое сообщение!'); }
         } else if (state.view === 'messages') renderChat();
       }
       if (ch) { saveDB(); if (state.me) render(); }
@@ -339,7 +408,14 @@
       } catch (e) { setSrvOnline(false); }
     }
 
-    function syncAll() { Object.values(db.users).forEach(u => pubEvt('USER', u)); Object.values(db.posts).forEach(p => pubEvt('POST', p)); pollCloud('12h'); toast('Синхронизация завершена'); }
+    function syncAll() {
+      Object.values(db.users).forEach(u => pubEvt('USER', u));
+      Object.values(db.posts).forEach(p => pubEvt('POST', p));
+      Object.values(db.products).forEach(pr => pubEvt('PRODUCT', pr));
+      Object.values(db.groups).forEach(g => pubEvt('GROUP', g));
+      pollCloud('12h');
+      toast('Синхронизация завершена');
+    }
     function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('12h'); toast('Топик обновлён'); }
 
     // ========================================================================
@@ -487,7 +563,7 @@
     function doLogout() { delStore('tc_uid'); state.uid = null; state.me = null; location.reload(); }
 
     // ========================================================================
-    // ИНТЕРФЕЙС, ПРИВИЛЕГИИ УРОВНЕЙ, ЛЕНТА, ПРОФИЛЬ И ПАНЕЛЬ ВЛАДЕЛЬЦА
+    // ИНТЕРФЕЙС, ВИДЕО ДО 30 МИН, ЗАКРЫТЫЕ ГРУППЫ, МАГАЗИН И ПРОФИЛЬ
     // ========================================================================
     function syncHeader() {
       if (!state.me) return;
@@ -526,7 +602,10 @@
       state.view = v; state.param = p; state.q = ''; document.getElementById('qInput').value = '';
       document.querySelectorAll('.nav').forEach(x => x.classList.remove('act'));
       const el = document.getElementById('n-' + v); if (el) el.classList.add('act');
-      if (v === 'messages') { state.unread = 0; syncHeader(); if (!state.chatId) { const o = Object.values(db.users).find(x => x.id !== state.me.id); if (o) state.chatId = o.id; } }
+      if (v === 'messages') {
+        state.unread = 0; syncHeader();
+        if (!state.chatId) { const o = Object.values(db.users).find(x => x.id !== state.me.id); if (o) { state.chatType = 'user'; state.chatId = o.id; } }
+      }
       render();
     }
 
@@ -547,12 +626,321 @@
       else if (state.view === 'profile') m.innerHTML = profileHtml(state.param || state.me.id);
       else if (state.view === 'quests') m.innerHTML = questsHtml();
       else if (state.view === 'messages') { m.innerHTML = chatLayout(); setTimeout(() => { const l = document.getElementById('cList'); if (l) l.scrollTop = l.scrollHeight; }, 30); }
+      else if (state.view === 'videos') m.innerHTML = videosHtml();
+      else if (state.view === 'market') m.innerHTML = marketHtml();
       else if (state.view === 'friends') m.innerHTML = friendsHtml();
       else if (state.view === 'communities') m.innerHTML = commsHtml();
       else if (state.view === 'music') m.innerHTML = musicHtml();
       else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
 
+    // ========================================================================
+    // РАЗДЕЛ ВИДЕО (ЗАГРУЗКА ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ ДО 30 МИНУТ)
+    // ========================================================================
+    function openVideoUpload() {
+      state.vidMeta = null;
+      document.getElementById('vTitle').value = '';
+      document.getElementById('vDesc').value = '';
+      document.getElementById('vFile').value = '';
+      document.getElementById('vUrl').value = '';
+      document.getElementById('vInfo').textContent = '';
+      openModal('vidModal');
+    }
+
+    function checkVideoFile(inp) {
+      const f = inp.files?.[0];
+      const infoEl = document.getElementById('vInfo');
+      if (!f) { state.vidMeta = null; infoEl.textContent = ''; return; }
+      const objUrl = URL.createObjectURL(f);
+      const probe = document.createElement('video');
+      probe.preload = 'metadata';
+      probe.onloadedmetadata = () => {
+        const dur = probe.duration || 0;
+        if (dur > 1800) {
+          toast('⛔ Длительность видео превышает лимит в 30 минут!');
+          inp.value = '';
+          state.vidMeta = null;
+          infoEl.textContent = 'Ошибка: видео длиннее 30 минут.';
+          URL.revokeObjectURL(objUrl);
+          return;
+        }
+        state.vidMeta = { file: f, objUrl, duration: dur };
+        infoEl.textContent = `✅ Файл готов: ${f.name} (Длительность: ${fmtDur(dur)} / макс. 30:00)`;
+      };
+      probe.src = objUrl;
+    }
+
+    async function publishVideo() {
+      const title = document.getElementById('vTitle').value.trim();
+      const desc = document.getElementById('vDesc').value.trim();
+      const urlInp = document.getElementById('vUrl').value.trim();
+      if (!title) { toast('Введите название видео'); return; }
+      if (!state.vidMeta && !urlInp) { toast('Выберите видеофайл (до 30 мин) или укажите ссылку'); return; }
+
+      const btn = document.getElementById('vSubBtn');
+      btn.disabled = true; btn.textContent = 'Публикация...';
+
+      const id = gid('v');
+      let src = urlInp;
+      let durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : 'Видео по ссылке';
+
+      if (state.vidMeta) {
+        localVideoUrls[id] = state.vidMeta.objUrl;
+        if (state.vidMeta.file.size <= 2.2 * 1024 * 1024) {
+          src = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
+        } else {
+          src = ''; // Крупный файл воспроизводится через localVideoUrls[id] без переполнения памяти
+        }
+      }
+
+      const vObj = {
+        id, authorId: state.me.id, title, desc, src, duration: durText,
+        likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now()
+      };
+
+      btn.disabled = false; btn.textContent = 'Опубликовать видео (+30 ⚡)';
+      closeModal('vidModal');
+      await pubEvt('VIDEO', vObj);
+      await addXP(30, 'Публикация видео');
+    }
+
+    function videosHtml() {
+      const vids = Object.values(db.videos).sort((a, b) => b.createdAt - a.createdAt);
+      return `
+        <div class="card">
+          <div class="ctitle">
+            <span>🎬 Видео tc.com — Общая лента (${vids.length})</span>
+            <button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button>
+          </div>
+          <p style="font-size:12px; color:var(--sec);">Любой пользователь tc.com может загрузить видеоролик длительностью до 30 минут для просмотра всеми участниками сети.</p>
+        </div>
+        ${vids.map(v => {
+          const a = db.users[v.authorId];
+          const playSrc = localVideoUrls[v.id] || v.src;
+          const liked = (v.likes || []).includes(state.me.id);
+          return `
+            <div class="card">
+              <div class="p-head">
+                <div style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${avHtml(a)}</div>
+                <div>
+                  <div style="font-weight:800; font-size:15px;">${esc(v.title)} <span class="lvl-tag">⏱ ${esc(v.duration || 'до 30:00')}</span></div>
+                  <div style="font-size:12px; color:var(--sec);">Автор: <strong style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${nameHtml(a)}</strong>${badgesHtml(a)}</div>
+                </div>
+              </div>
+              ${playSrc
+                ? `<video class="vid-player" controls preload="metadata" src="${playSrc}"></video>`
+                : `<div style="padding:24px; background:#0f172a; color:#fff; border-radius:10px; text-align:center; margin:8px 0;">🎬 Видео загружено с другого устройства (${esc(v.duration)})</div>`
+              }
+              ${v.desc ? `<div style="font-size:13px; color:var(--sec); margin-top:6px;">${esc(v.desc)}</div>` : ''}
+              <div style="display:flex; gap:10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+                <button class="pill ${liked ? 'liked' : ''}" onclick="likeVideo('${v.id}')">❤️ ${(v.likes || []).length}</button>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — загрузите первый ролик до 30 минут!</div>'}
+      `;
+    }
+
+    async function likeVideo(id) {
+      const v = db.videos[id]; if (!v) return;
+      const likes = [...(v.likes || [])];
+      const i = likes.indexOf(state.me.id);
+      if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк видео'); } else likes.splice(i, 1);
+      await pubEvt('VIDEO', { ...v, likes, updatedAt: Date.now() });
+    }
+
+    // ========================================================================
+    // МАГАЗИН ТОВАРОВ (С ПЕРЕХОДОМ В МЕССЕНДЖЕР С ПРОДАВЦОМ ПРИ ПОКУПКЕ)
+    // ========================================================================
+    function openProductModal() {
+      document.getElementById('prTitle').value = '';
+      document.getElementById('prPrice').value = '';
+      document.getElementById('prDesc').value = '';
+      document.getElementById('prFile').value = '';
+      openModal('prodModal');
+    }
+
+    async function publishProduct() {
+      const title = document.getElementById('prTitle').value.trim();
+      const price = Number(document.getElementById('prPrice').value);
+      const desc = document.getElementById('prDesc').value.trim();
+      if (!title || isNaN(price) || price < 0) { toast('Укажите название товара и корректную цену'); return; }
+
+      const f = document.getElementById('prFile').files?.[0];
+      let img = '';
+      if (f) img = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); });
+
+      const pr = {
+        id: gid('pr'), sellerId: state.me.id, title, price, desc, img,
+        createdAt: Date.now(), updatedAt: Date.now()
+      };
+      closeModal('prodModal');
+      await pubEvt('PRODUCT', pr);
+      await addXP(20, 'Новый товар в магазине');
+    }
+
+    function marketHtml() {
+      const items = Object.values(db.products).sort((a, b) => b.createdAt - a.createdAt);
+      return `
+        <div class="card">
+          <div class="ctitle">
+            <span>🛍️ Магазин tc.com (${items.length})</span>
+            <button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button>
+          </div>
+          <p style="font-size:12px; color:var(--sec);">Любой пользователь может разместить свой товар и указать цену. Нажмите <strong>«Купить»</strong>, чтобы сразу перейти в личный чат с продавцом и обсудить сделку.</p>
+        </div>
+        <div class="grid-2">
+          ${items.map(pr => {
+            const s = db.users[pr.sellerId];
+            const isMine = pr.sellerId === state.me.id;
+            return `
+              <div class="prod-card">
+                ${pr.img ? `<img src="${pr.img}" class="prod-img"/>` : `<div class="prod-img">📦</div>`}
+                <div style="padding:12px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <div style="font-size:18px; font-weight:900; color:var(--accent);">${Number(pr.price).toLocaleString('ru-RU')} ₽</div>
+                    <div style="font-weight:800; font-size:15px; margin:4px 0;">${esc(pr.title)}</div>
+                    <div style="font-size:12px; color:var(--sec); margin-bottom:8px;">${esc(pr.desc || 'Без описания')}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px; cursor:pointer;" onclick="nav('profile','${pr.sellerId}')">Продавец: <strong>${esc(s?.name || 'Пользователь')}</strong> (@${esc(s?.username || '')})</div>
+                    ${isMine
+                      ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар в продаже</button>`
+                      : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать продавцу</button>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${!items.length ? '<div class="card" style="text-align:center; color:var(--muted);">В магазине пока нет товаров — станьте первым продавцом!</div>' : ''}
+      `;
+    }
+
+    async function buyProduct(prodId) {
+      const pr = db.products[prodId];
+      if (!pr || pr.sellerId === state.me.id) return;
+      state.chatType = 'user';
+      state.chatId = pr.sellerId;
+      nav('messages');
+      const autoMsg = `🛒 Здравствуйте! Хочу купить ваш товар «${pr.title}» за ${Number(pr.price).toLocaleString('ru-RU')} ₽. Давайте обсудим детали!`;
+      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: pr.sellerId, groupId: '', text: autoMsg, createdAt: Date.now() });
+      toast('Открыт чат с продавцом для обсуждения покупки!');
+    }
+
+    // ========================================================================
+    // МЕССЕНДЖЕР: ЛИЧНЫЕ ДИАЛОГИ И ЗАКРЫТЫЕ ГРУППЫ
+    // ========================================================================
+    function openGroupModal() {
+      document.getElementById('gName').value = '';
+      const others = Object.values(db.users).filter(u => u.id !== state.me.id);
+      document.getElementById('gMembersList').innerHTML = others.length
+        ? others.map(u => `
+            <label style="display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid #f1f5f9; cursor:pointer;">
+              <input type="checkbox" class="g-mem-chk" value="${u.id}" style="width:auto;" />
+              <span><strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username || '')}</span></span>
+            </label>
+          `).join('')
+        : '<div style="font-size:12px; color:var(--muted);">Пока нет других пользователей для приглашения</div>';
+      openModal('grpModal');
+    }
+
+    async function createPrivateGroup() {
+      const name = document.getElementById('gName').value.trim();
+      if (!name) { toast('Введите название закрытой группы'); return; }
+      const picked = Array.from(document.querySelectorAll('.g-mem-chk:checked')).map(el => el.value);
+      const members = Array.from(new Set([state.me.id, ...picked]));
+      const grp = {
+        id: gid('grp'), name, ownerId: state.me.id, isPrivate: true, members,
+        createdAt: Date.now(), updatedAt: Date.now()
+      };
+      closeModal('grpModal');
+      await pubEvt('GROUP', grp);
+      openGroupChat(grp.id);
+      toast(`🔒 Закрытая группа «${name}» создана (${members.length} уч.)`);
+    }
+
+    function openChatWith(id) { state.chatType = 'user'; state.chatId = id; nav('messages'); }
+    function openGroupChat(id) { state.chatType = 'group'; state.chatId = id; nav('messages'); }
+
+    function chatLayout() {
+      const peers = Object.values(db.users).filter(u => u.id !== state.me.id);
+      const myGroups = Object.values(db.groups).filter(g => (g.members || []).includes(state.me.id));
+      const isGrp = state.chatType === 'group';
+      const actUser = !isGrp ? db.users[state.chatId] : null;
+      const actGrp = isGrp ? db.groups[state.chatId] : null;
+
+      return `
+        <div class="card chat-box">
+          <div class="chat-list">
+            <div style="padding:10px 12px; font-weight:800; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <span>Мессенджер</span>
+              <button class="btn btn-sec btn-sm" onclick="openGroupModal()" title="Создать закрытую группу">🔒 + Группа</button>
+            </div>
+            ${myGroups.length ? `<div style="padding:6px 12px; font-size:11px; font-weight:800; color:var(--sec); background:#f8fafc;">🔒 ЗАКРЫТЫЕ ГРУППЫ</div>` : ''}
+            ${myGroups.map(g => `
+              <div class="chat-u ${isGrp && g.id === state.chatId ? 'act' : ''}" onclick="openGroupChat('${g.id}')">
+                <div class="av" style="background:linear-gradient(135deg,#0f172a,#4f46e5);">🔒</div>
+                <div><strong>${esc(g.name)}</strong><div style="font-size:11px;color:var(--muted);">Участников: ${(g.members || []).length}</div></div>
+              </div>
+            `).join('')}
+            <div style="padding:6px 12px; font-size:11px; font-weight:800; color:var(--sec); background:#f8fafc;">💬 ЛИЧНЫЕ ЧАТЫ</div>
+            ${peers.map(u => `
+              <div class="chat-u ${!isGrp && u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">
+                ${avHtml(u)}
+                <div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div>
+              </div>
+            `).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
+          </div>
+          <div class="chat-main">
+            ${(actUser || actGrp) ? `
+              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800; display:flex; justify-content:space-between; align-items:center;">
+                ${actGrp
+                  ? `<span>🔒 ${esc(actGrp.name)} <span style="font-size:12px;font-weight:500;color:var(--sec);">(Закрытая группа • ${(actGrp.members || []).length} уч.)</span></span>`
+                  : `<span>${nameHtml(actUser)} <span style="font-size:12px;color:var(--muted);">@${esc(actUser.username || '')}</span>${badgesHtml(actUser)}</span>`
+                }
+              </div>
+              <div class="chat-msgs" id="cList">${chatBubbles()}</div>
+              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
+                <input id="mInp" placeholder="${actGrp ? 'Сообщение в закрытую группу (+10 ⚡)...' : 'Личное сообщение (+10 ⚡)...'}" onkeydown="if(event.key==='Enter') sendMsg()" />
+                <button class="btn" onclick="sendMsg()">➤</button>
+              </div>
+            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог или создайте закрытую группу</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function chatBubbles() {
+      const isGrp = state.chatType === 'group';
+      const d = isGrp
+        ? Object.values(db.msgs).filter(m => m.groupId === state.chatId).sort((a, b) => a.createdAt - b.createdAt)
+        : Object.values(db.msgs).filter(m => !m.groupId && ((m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id))).sort((a, b) => a.createdAt - b.createdAt);
+
+      return d.map(m => {
+        const mine = m.fromId === state.me.id;
+        const sender = db.users[m.fromId];
+        const senderTag = (isGrp && !mine) ? `<div style="font-size:11px;font-weight:800;color:var(--accent);margin-bottom:2px;">${esc(sender?.name || 'Участник')}</div>` : '';
+        return `<div class="msg ${mine ? 'out' : 'in'}">${senderTag}${esc(m.text)}</div>`;
+      }).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Сообщений пока нет — напишите первым!</div>';
+    }
+
+    function renderChat() { const l = document.getElementById('cList'); if (l) { l.innerHTML = chatBubbles(); l.scrollTop = l.scrollHeight; } }
+
+    async function sendMsg() {
+      const inp = document.getElementById('mInp'); const text = inp.value.trim(); if (!text || !state.chatId) return;
+      inp.value = '';
+      const payload = state.chatType === 'group'
+        ? { id: gid('m'), fromId: state.me.id, toId: '', groupId: state.chatId, text, createdAt: Date.now() }
+        : { id: gid('m'), fromId: state.me.id, toId: state.chatId, groupId: '', text, createdAt: Date.now() };
+      await pubEvt('MSG', payload);
+      await addXP(10, 'Сообщение');
+    }
+
+    // ========================================================================
+    // ОСТАЛЬНЫЕ РАЗДЕЛЫ (УРОВНИ, ЛЕНТА, ПРОФИЛЬ, ДРУЗЬЯ, СООБЩЕСТВА, ПАНЕЛЬ)
+    // ========================================================================
     function questsHtml() {
       const xp = state.me.xp || 0;
       const info = getLevelInfo(xp);
@@ -560,7 +948,7 @@
       const claimed = state.me.dailyClaimed === today;
 
       const perks = [
-        { lvl: 1, icon: '💬', name: 'Базовый доступ к сети', desc: 'Публикация постов, фото, лайки и личный мессенджер.' },
+        { lvl: 1, icon: '💬', name: 'Базовый доступ к сети', desc: 'Публикация постов, видео до 30 мин, магазин и закрытые чаты.' },
         { lvl: 2, icon: '🎨', name: 'Кастомные темы профиля', desc: 'Разблокировка цветных градиентных обложек в настройках профиля.' },
         { lvl: 3, icon: '📌', name: 'Закрепление постов в топе ленты', desc: 'Возможность закрепить свой лучший пост над остальными записями.' },
         { lvl: 4, icon: '✨', name: 'VIP-свечение имени в ленте', desc: 'Ваше имя подсвечивается золотисто-розовым градиентом во всех разделах.' },
@@ -600,9 +988,11 @@
         <div class="card">
           <div class="ctitle">Как быстро копить энергию ⚡</div>
           <div style="display:grid; gap:8px; font-size:13px;">
+            <div>🎬 <strong>Загрузить видео (до 30 мин)</strong> — +30 XP</div>
             <div>📝 <strong>Опубликовать пост</strong> — +25 XP</div>
+            <div>🛍️ <strong>Выставить товар в магазин</strong> — +20 XP</div>
             <div>💬 <strong>Написать комментарий или сообщение</strong> — +10 XP</div>
-            <div>❤️ <strong>Оценить запись лайком</strong> — +5 XP</div>
+            <div>❤️ <strong>Оценить запись или видео лайком</strong> — +5 XP</div>
           </div>
         </div>
       `;
@@ -775,10 +1165,7 @@
       openModal('editModal');
     }
 
-    function selectTheme(id) {
-      selectedThemeId = id;
-      openEdit();
-    }
+    function selectTheme(id) { selectedThemeId = id; openEdit(); }
 
     async function saveProfile() {
       const f = document.getElementById('eFile').files?.[0];
@@ -788,44 +1175,6 @@
       await pubEvt('USER', u);
       closeModal('editModal');
       toast('Профиль сохранён');
-    }
-
-    function openChatWith(id) { state.chatId = id; nav('messages'); }
-    function chatLayout() {
-      const peers = Object.values(db.users).filter(u => u.id !== state.me.id);
-      const act = db.users[state.chatId];
-      return `
-        <div class="card chat-box">
-          <div class="chat-list">
-            <div style="padding:12px; font-weight:800; border-bottom:1px solid var(--border);">Диалоги</div>
-            ${peers.map(u => `<div class="chat-u ${u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div></div>`).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
-          </div>
-          <div class="chat-main">
-            ${act ? `
-              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${nameHtml(act)} <span style="font-size:12px;color:var(--muted);">@${esc(act.username || '')}</span>${badgesHtml(act)}</div>
-              <div class="chat-msgs" id="cList">${chatBubbles()}</div>
-              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
-                <input id="mInp" placeholder="Сообщение (+10 ⚡)..." onkeydown="if(event.key==='Enter') sendMsg()" />
-                <button class="btn" onclick="sendMsg()">➤</button>
-              </div>
-            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог</div>'}
-          </div>
-        </div>
-      `;
-    }
-
-    function chatBubbles() {
-      const d = Object.values(db.msgs).filter(m => (m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)).sort((a,b) => a.createdAt - b.createdAt);
-      return d.map(m => `<div class="msg ${m.fromId === state.me.id ? 'out' : 'in'}">${esc(m.text)}</div>`).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Начните общение!</div>';
-    }
-
-    function renderChat() { const l = document.getElementById('cList'); if (l) { l.innerHTML = chatBubbles(); l.scrollTop = l.scrollHeight; } }
-
-    async function sendMsg() {
-      const inp = document.getElementById('mInp'); const text = inp.value.trim(); if (!text || !state.chatId) return;
-      inp.value = '';
-      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: state.chatId, text, createdAt: Date.now() });
-      await addXP(10, 'Сообщение');
     }
 
     function friendsHtml() {
