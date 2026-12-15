@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Модерация постов и комментариев и панель владельца)
+# Социальная сеть tc.com (Поддержка VK Видео, YouTube и облачных видео)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -215,7 +215,7 @@
         <input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" />
         <div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:5px;"></div>
       </div>
-      <div class="fg"><label>Или прямая ссылка на видео (если файл большой для облака)</label><input id="vUrl" placeholder="https://..." /></div>
+      <div class="fg"><label>Или ссылка на VK Видео / YouTube / прямой MP4-файл</label><input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." /></div>
       <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
     </div>
   </div>
@@ -239,15 +239,15 @@
       <div class="fg"><label>Название товара или услуги</label><input id="prTitle" placeholder="Например: Игровые наушники или Дизайн аватарки" /></div>
       <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="Например: 1500" /></div>
       <div class="fg"><label>Описание товара</label><textarea id="prDesc" rows="2" placeholder="Состояние, город, условия передачи..."></textarea></div>
-      <div class="fg"><label>Фотография товара</label><input type="file" id="prFile" accept="image/*" /></div>
-      <button class="btn" style="width:100%;" onclick="publishProduct()">Разместить в магазине (+20 ⚡)</button>
+      <div class="fg"><label>Фотография товара (автоматически оптимизируется для облака)</label><input type="file" id="prFile" accept="image/*" /></div>
+      <button class="btn" id="prSubBtn" style="width:100%;" onclick="publishProduct()">Разместить в магазине (+20 ⚡)</button>
     </div>
   </div>
 
   <div class="modal" id="netModal">
     <div class="mbox">
       <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
-      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах для мгновенного обмена постами, аккаунтами и чатами.</p>
+      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах для мгновенного обмена постами, товарами, видео и чатами.</p>
       <div class="fg"><input id="topicInp" /></div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-sm" onclick="saveTopic()">Сохранить топик</button>
@@ -282,6 +282,7 @@
     let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
     const localVideoUrls = {};
+    const videoChunkStore = {};
     let bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
@@ -302,9 +303,31 @@
     function isOwnerUser(u) { return Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME)); }
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
 
-    async function fetchT(url, opt = {}, ms = 4500) {
+    async function fetchT(url, opt = {}, ms = 6000) {
       const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
       try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
+    }
+
+    function compressImageFile(file, maxW = 480, quality = 0.68) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve('');
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
     }
 
     function guardOwner(u) {
@@ -344,18 +367,21 @@
       try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) { toast('Локальное хранилище переполнено, очистите старые медиафайлы'); }
     }
 
+    async function sendRawCloud(evt) {
+      if (bus) try { bus.postMessage(evt); } catch (e) {}
+      try {
+        const bodyStr = JSON.stringify(evt);
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: bodyStr }, 6000);
+        if (r.ok) { setSrvOnline(true); return true; }
+      } catch (e) {}
+      return false;
+    }
+
     async function pubEvt(type, payload) {
       if (type === 'USER') payload = guardOwner(payload);
       const evt = { id: gid('e'), type, payload, ts: Date.now() };
       applyEvt(evt, true);
-      if (bus) try { bus.postMessage(evt); } catch (e) {}
-      try {
-        const bodyStr = JSON.stringify(evt);
-        if (bodyStr.length < 3500000) {
-          const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: bodyStr }, 4500);
-          if (r.ok) setSrvOnline(true);
-        }
-      } catch (e) {}
+      await sendRawCloud(evt);
     }
 
     function applyEvt(evt, local) {
@@ -379,7 +405,26 @@
       } else if (type === 'COMM' && payload?.id) {
         if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
       } else if (type === 'VIDEO' && payload?.id) {
-        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = payload; ch = true; }
+        const prevSrc = db.videos[payload.id]?.src || '';
+        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) {
+          db.videos[payload.id] = { ...payload, src: payload.src || prevSrc };
+          ch = true;
+        }
+      } else if (type === 'VID_CHUNK' && payload?.vidId) {
+        const { vidId, idx, total, data, mime } = payload;
+        if (!videoChunkStore[vidId]) videoChunkStore[vidId] = { total, mime: mime || 'video/mp4', parts: {} };
+        videoChunkStore[vidId].parts[idx] = data;
+        const collected = Object.keys(videoChunkStore[vidId].parts).length;
+        if (collected === total) {
+          let fullB64 = '';
+          for (let i = 0; i < total; i++) fullB64 += (videoChunkStore[vidId].parts[i] || '');
+          const dataUrl = `data:${videoChunkStore[vidId].mime};base64,${fullB64}`;
+          localVideoUrls[vidId] = dataUrl;
+          if (db.videos[vidId]) {
+            db.videos[vidId].src = dataUrl;
+            ch = true;
+          }
+        }
       } else if (type === 'PRODUCT' && payload?.id) {
         if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = payload; ch = true; }
       } else if (type === 'GROUP' && payload?.id) {
@@ -404,26 +449,34 @@
       document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный';
     }
 
-    async function pollCloud(since = '12h') {
+    async function pollCloud(since = '24h') {
       try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 4000);
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 5000);
         if (r.ok) {
           setSrvOnline(true);
           const lines = (await r.text()).trim().split('\n');
-          for (const l of lines) { if (!l) continue; try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {} }
+          for (const l of lines) {
+            if (!l) continue;
+            try {
+              const w = JSON.parse(l);
+              if (w.message) applyEvt(JSON.parse(w.message), false);
+            } catch (e) {}
+          }
         }
       } catch (e) { setSrvOnline(false); }
     }
 
-    function syncAll() {
-      Object.values(db.users).forEach(u => pubEvt('USER', u));
-      Object.values(db.posts).forEach(p => pubEvt('POST', p));
-      Object.values(db.products).forEach(pr => pubEvt('PRODUCT', pr));
-      Object.values(db.groups).forEach(g => pubEvt('GROUP', g));
-      pollCloud('12h');
-      toast('Синхронизация завершена');
+    async function syncAll() {
+      toast('Синхронизация данных с облаком...');
+      for (const u of Object.values(db.users)) await pubEvt('USER', u);
+      for (const p of Object.values(db.posts)) await pubEvt('POST', p);
+      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', pr);
+      for (const g of Object.values(db.groups)) await pubEvt('GROUP', g);
+      for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src: (v.src && !v.src.startsWith('data:')) ? v.src : '' });
+      await pollCloud('24h');
+      toast('✅ Синхронизация завершена!');
     }
-    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('12h'); toast('Топик обновлён'); }
+    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('24h'); toast('Топик обновлён'); }
 
     // ========================================================================
     // СИСТЕМА УРОВНЕЙ И РЕАЛЬНЫХ ПРИВИЛЕГИЙ TC.COM
@@ -465,8 +518,8 @@
     async function boot() {
       document.getElementById('topicInp').value = TOPIC;
       await initDB();
-      pollCloud('12h');
-      setInterval(() => pollCloud('2m'), 6000);
+      pollCloud('24h');
+      setInterval(() => pollCloud('3m'), 5000);
       if (state.uid && db.users[state.uid]) enterApp(db.users[state.uid]);
       else { document.getElementById('authView').style.display = 'grid'; }
     }
@@ -642,7 +695,7 @@
     }
 
     // ========================================================================
-    // РАЗДЕЛ ВИДЕО (ЗАГРУЗКА ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ ДО 30 МИНУТ)
+    // РАЗДЕЛ ВИДЕО (VK ВИДЕО, YOUTUBE, ЗАГРУЗКА ДО 30 МИН И ОБЛАЧНЫЕ ЧАНКИ)
     // ========================================================================
     function openVideoUpload() {
       state.vidMeta = null;
@@ -672,9 +725,22 @@
           return;
         }
         state.vidMeta = { file: f, objUrl, duration: dur };
-        infoEl.textContent = `✅ Файл готов: ${f.name} (Длительность: ${fmtDur(dur)} / макс. 30:00)`;
+        const sizeMb = (f.size / (1024 * 1024)).toFixed(1);
+        infoEl.textContent = `✅ Файл готов: ${f.name} (${fmtDur(dur)} / 30:00, ${sizeMb} МБ)`;
       };
       probe.src = objUrl;
+    }
+
+    function extractEmbedUrl(url) {
+      if (!url) return '';
+      // Поддержка YouTube
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+      // Поддержка VK Видео (vk.com/video-123_456, vkvideo.ru/video-123_456, vk.com/clip-123_456, video_ext.php)
+      if (/vk\.com\/video_ext\.php|vkvideo\.ru\/video_ext\.php/i.test(url)) return url;
+      const vk = url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/i);
+      if (vk) return `https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`;
+      return '';
     }
 
     async function publishVideo() {
@@ -682,32 +748,51 @@
       const desc = document.getElementById('vDesc').value.trim();
       const urlInp = document.getElementById('vUrl').value.trim();
       if (!title) { toast('Введите название видео'); return; }
-      if (!state.vidMeta && !urlInp) { toast('Выберите видеофайл (до 30 мин) или укажите ссылку'); return; }
+      if (!state.vidMeta && !urlInp) { toast('Выберите видеофайл (до 30 мин) или укажите ссылку на VK Видео / YouTube'); return; }
 
       const btn = document.getElementById('vSubBtn');
-      btn.disabled = true; btn.textContent = 'Публикация...';
+      btn.disabled = true; btn.textContent = 'Загрузка в облако...';
 
       const id = gid('v');
       let src = urlInp;
-      let durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : 'Видео по ссылке';
+      let durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
+      let hasCloudChunks = false;
 
       if (state.vidMeta) {
         localVideoUrls[id] = state.vidMeta.objUrl;
-        if (state.vidMeta.file.size <= 2.2 * 1024 * 1024) {
-          src = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
+        if (state.vidMeta.file.size <= 1.5 * 1024 * 1024) {
+          const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
+          src = dataUrl;
+          const commaIdx = dataUrl.indexOf(',');
+          const mime = dataUrl.slice(5, dataUrl.indexOf(';'));
+          const rawB64 = dataUrl.slice(commaIdx + 1);
+          const CHUNK_SIZE = 28000;
+          const total = Math.ceil(rawB64.length / CHUNK_SIZE);
+          hasCloudChunks = true;
+
+          const metaObj = { id, authorId: state.me.id, title, desc, src: '', hasCloudChunks: true, duration: durText, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+          db.videos[id] = { ...metaObj, src: dataUrl };
+          saveDB();
+          await sendRawCloud({ id: gid('e'), type: 'VIDEO', payload: metaObj, ts: Date.now() });
+
+          for (let i = 0; i < total; i++) {
+            const chunkData = rawB64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+            await sendRawCloud({ id: gid('e'), type: 'VID_CHUNK', payload: { vidId: id, idx: i, total, data: chunkData, mime }, ts: Date.now() });
+          }
         } else {
           src = '';
+          toast('Видео > 1.5 МБ сохранено локально; для просмотра с других устройств вставьте ссылку из VK Видео или YouTube.');
         }
       }
 
-      const vObj = {
-        id, authorId: state.me.id, title, desc, src, duration: durText,
-        likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now()
-      };
+      if (!hasCloudChunks) {
+        const vObj = { id, authorId: state.me.id, title, desc, src, hasCloudChunks: false, duration: durText, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+        await pubEvt('VIDEO', vObj);
+      }
 
       btn.disabled = false; btn.textContent = 'Опубликовать видео (+30 ⚡)';
       closeModal('vidModal');
-      await pubEvt('VIDEO', vObj);
+      render();
       await addXP(30, 'Публикация видео');
     }
 
@@ -719,11 +804,12 @@
             <span>🎬 Видео tc.com — Общая лента (${vids.length})</span>
             <button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button>
           </div>
-          <p style="font-size:12px; color:var(--sec);">Любой пользователь tc.com может загрузить видеоролик длительностью до 30 минут для просмотра всеми участниками сети.</p>
+          <p style="font-size:12px; color:var(--sec);">Загружайте ролики до 30 минут с устройства или вставляйте ссылки из <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/...</code>) и YouTube — они воспроизводятся прямо внутри сайта на всех устройствах.</p>
         </div>
         ${vids.map(v => {
           const a = db.users[v.authorId];
           const playSrc = localVideoUrls[v.id] || v.src;
+          const embedUrl = extractEmbedUrl(playSrc);
           const liked = (v.likes || []).includes(state.me.id);
           return `
             <div class="card">
@@ -734,9 +820,15 @@
                   <div style="font-size:12px; color:var(--sec);">Автор: <strong style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${nameHtml(a)}</strong>${badgesHtml(a)}</div>
                 </div>
               </div>
-              ${playSrc
-                ? `<video class="vid-player" controls preload="metadata" src="${playSrc}"></video>`
-                : `<div style="padding:24px; background:#0f172a; color:#fff; border-radius:10px; text-align:center; margin:8px 0;">🎬 Видео загружено с другого устройства (${esc(v.duration)})</div>`
+              ${embedUrl
+                ? `<iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+                : (playSrc
+                    ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>`
+                    : `<div style="padding:20px; background:#0f172a; color:#fff; border-radius:10px; text-align:center; margin:8px 0;">
+                        <div>⏳ Загрузка видеопотока с другого устройства (${esc(v.duration)})...</div>
+                        <button class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="pollCloud('24h')">🔄 Обновить поток</button>
+                       </div>`
+                  )
               }
               ${v.desc ? `<div style="font-size:13px; color:var(--sec); margin-top:6px;">${esc(v.desc)}</div>` : ''}
               <div style="display:flex; gap:10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
@@ -744,7 +836,7 @@
               </div>
             </div>
           `;
-        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — загрузите первый ролик до 30 минут!</div>'}
+        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — загрузите первый ролик или вставьте ссылку из VK Видео!</div>'}
       `;
     }
 
@@ -757,7 +849,7 @@
     }
 
     // ========================================================================
-    // МАГАЗИН ТОВАРОВ (С ПЕРЕХОДОМ В МЕССЕНДЖЕР С ПРОДАВЦОМ ПРИ ПОКУПКЕ)
+    // МАГАЗИН ТОВАРОВ (СЖАТИЕ ФОТО ДЛЯ 100% СИНХРОНИЗАЦИИ МЕЖДУ УСТРОЙСТВАМИ)
     // ========================================================================
     function openProductModal() {
       document.getElementById('prTitle').value = '';
@@ -773,14 +865,21 @@
       const desc = document.getElementById('prDesc').value.trim();
       if (!title || isNaN(price) || price < 0) { toast('Укажите название товара и корректную цену'); return; }
 
+      const btn = document.getElementById('prSubBtn');
+      btn.disabled = true; btn.textContent = 'Публикация в облако...';
+
       const f = document.getElementById('prFile').files?.[0];
       let img = '';
-      if (f) img = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); });
+      if (f) {
+        img = await compressImageFile(f, 460, 0.65);
+      }
 
       const pr = {
-        id: gid('pr'), sellerId: state.me.id, title, price, desc, img,
+        id: gid('pr'), sellerId: state.me.id, sellerName: state.me.name, sellerUser: state.me.username || '',
+        title, price, desc, img,
         createdAt: Date.now(), updatedAt: Date.now()
       };
+      btn.disabled = false; btn.textContent = 'Разместить в магазине (+20 ⚡)';
       closeModal('prodModal');
       await pubEvt('PRODUCT', pr);
       await addXP(20, 'Новый товар в магазине');
@@ -792,13 +891,18 @@
         <div class="card">
           <div class="ctitle">
             <span>🛍️ Магазин tc.com (${items.length})</span>
-            <button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sec btn-sm" onclick="pollCloud('24h')">🔄 Обновить</button>
+              <button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button>
+            </div>
           </div>
           <p style="font-size:12px; color:var(--sec);">Любой пользователь может разместить свой товар и указать цену. Нажмите <strong>«Купить»</strong>, чтобы сразу перейти в личный чат с продавцом и обсудить сделку.</p>
         </div>
         <div class="grid-2">
           ${items.map(pr => {
             const s = db.users[pr.sellerId];
+            const sName = s?.name || pr.sellerName || 'Пользователь';
+            const sUser = s?.username || pr.sellerUser || '';
             const isMine = pr.sellerId === state.me.id;
             return `
               <div class="prod-card">
@@ -810,7 +914,7 @@
                     <div style="font-size:12px; color:var(--sec); margin-bottom:8px;">${esc(pr.desc || 'Без описания')}</div>
                   </div>
                   <div>
-                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px; cursor:pointer;" onclick="nav('profile','${pr.sellerId}')">Продавец: <strong>${esc(s?.name || 'Пользователь')}</strong> (@${esc(s?.username || '')})</div>
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px; cursor:pointer;" onclick="nav('profile','${pr.sellerId}')">Продавец: <strong>${esc(sName)}</strong> ${sUser ? `(@${esc(sUser)})` : ''}</div>
                     ${isMine
                       ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар в продаже</button>`
                       : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать продавцу</button>`
@@ -828,6 +932,10 @@
     async function buyProduct(prodId) {
       const pr = db.products[prodId];
       if (!pr || pr.sellerId === state.me.id) return;
+      if (!db.users[pr.sellerId] && pr.sellerName) {
+        db.users[pr.sellerId] = { id: pr.sellerId, name: pr.sellerName, username: pr.sellerUser || 'seller', xp: 100, updatedAt: 1 };
+        saveDB();
+      }
       state.chatType = 'user';
       state.chatId = pr.sellerId;
       nav('messages');
@@ -1051,11 +1159,10 @@
       `;
     }
 
-    function pickImg(inp) {
+    async function pickImg(inp) {
       if (!inp.files?.[0]) return;
-      const r = new FileReader();
-      r.onload = e => { state.img = e.target.result; document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:100px;border-radius:8px;margin-top:6px;"/>`; };
-      r.readAsDataURL(inp.files[0]);
+      state.img = await compressImageFile(inp.files[0], 640, 0.72);
+      document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:100px;border-radius:8px;margin-top:6px;"/>`;
     }
 
     async function addPost() {
@@ -1221,7 +1328,7 @@
     async function saveProfile() {
       const f = document.getElementById('eFile').files?.[0];
       let avatar = state.me.avatar || '';
-      if (f) avatar = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); });
+      if (f) avatar = await compressImageFile(f, 200, 0.75);
       const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() };
       await pubEvt('USER', u);
       closeModal('editModal');
