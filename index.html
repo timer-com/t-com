@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Яркий дизайн, SHA-256 защита, уровни и панель владельца)
+# Социальная сеть tc.com (Вход по логину и уровни с привилегиями)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -41,6 +41,7 @@
     .nav.act { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(79,70,229,0.12); }
     .bdg { background: var(--accent2); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
     .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
+    .card.pinned-post { border: 2px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%); }
     .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .btn { background: var(--grad); color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
@@ -74,6 +75,10 @@
     .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; padding: 20px; }
     .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
     .tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .perk-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; gap: 10px; }
+    .perk-card.unlocked { border-color: #86efac; background: #f0fdf4; }
+    .perk-card.locked { opacity: 0.72; background: #f8fafc; }
+    .theme-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
     @media (max-width: 768px) {
       .wrap, .auth-grid, .chat-box { grid-template-columns: 1fr; }
       .side { flex-direction: row; overflow-x: auto; }
@@ -89,9 +94,9 @@
         <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
         <span class="srv" id="srvBadge" onclick="openModal('netModal')"><span class="dot"></span><span id="srvTxt">Локальный</span></span>
       </div>
-      <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск в tc.com..." oninput="onSearch(this.value)" /></div>
-      <div style="display:flex; align-items:center; gap:10px;" id="hRight" style="display:none;">
-        <span class="xp-pill" id="xpBadge" onclick="nav('quests')" title="Фишка tc.com: копите энергию и открывайте уровни!">⚡ 0 XP • Ур. 1</span>
+      <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск по имени или @логину..." oninput="onSearch(this.value)" /></div>
+      <div style="display:none; align-items:center; gap:10px;" id="hRight">
+        <span class="xp-pill" id="xpBadge" onclick="nav('quests')" title="Уровни и привилегии tc.com">⚡ 0 XP • Ур. 1</span>
         <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="nav('profile', state.me.id)">
           <span id="hName" style="font-weight:700;"></span>
           <div id="hAv"></div>
@@ -100,17 +105,18 @@
     </div>
   </header>
 
-  <!-- ВХОД И РЕГИСТРАЦИЯ -->
+  <!-- ВХОД И РЕГИСТРАЦИЯ ПО ЛОГИНУ (БЕЗ ПОЧТЫ) -->
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
-      <h1 style="font-size:30px; font-weight:900; margin-bottom:12px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — твоя яркая соцсеть с живой энергией</h1>
-      <p style="color:var(--sec); font-size:15px; margin-bottom:16px;">Зарабатывай <strong>⚡ Энергию (XP)</strong> за каждый пост, лайк и сообщение, прокачивай уровень профиля и общайся с разных устройств!</p>
+      <h1 style="font-size:30px; font-weight:900; margin-bottom:12px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — вход по @логину и система уровней</h1>
+      <p style="color:var(--sec); font-size:15px; margin-bottom:16px;">Никаких писем и спама — придумывай уникальный <strong>@логин</strong> и сразу входи в сеть! Прокачивай уровень и открывай реальные возможности платформы.</p>
       <div class="card" style="background:rgba(255,255,255,0.75);">
-        <strong>🛡️ Многоуровневая защита tc.com:</strong>
-        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.6;">
-          <li>Криптографическое хеширование <strong>SHA-256 с персональной солью</strong>.</li>
-          <li>Подтверждение Email одноразовым кодом и защита от перебора.</li>
-          <li>Аппаратная блокировка сброса пароля для аккаунта Создателя.</li>
+        <strong>🎁 Зачем качать уровни в tc.com:</strong>
+        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.7;">
+          <li><strong>Уровень 2 (100 XP):</strong> 🎨 Выбор цветных тем и обложек профиля.</li>
+          <li><strong>Уровень 3 (200 XP):</strong> 📌 Закрепление важного поста в самом верху ленты.</li>
+          <li><strong>Уровень 4 (300 XP):</strong> ✨ Золотое неоновое свечение имени и VIP-статус.</li>
+          <li><strong>Уровень 5 (400 XP):</strong> 🚀 Создание собственных сообществ и клубов.</li>
         </ul>
       </div>
     </div>
@@ -118,28 +124,20 @@
     <div>
       <div class="card">
         <div class="ctitle">Вход в tc.com</div>
-        <div class="fg"><label>Email</label><input type="email" id="lEmail" placeholder="Введите Email" autocomplete="username" /></div>
+        <div class="fg"><label>Ваш @логин</label><input type="text" id="lUser" placeholder="Например: alex" autocomplete="username" /></div>
         <div class="fg"><label>Пароль</label><input type="password" id="lPass" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" /></div>
         <button class="btn" style="width:100%;" onclick="doLogin()">Войти в аккаунт</button>
-        <div style="text-align:center; margin-top:10px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Восстановить доступ</a></div>
+        <div style="text-align:center; margin-top:10px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Сброс по секретному слову</a></div>
       </div>
 
       <div class="card">
-        <div class="ctitle">Регистрация</div>
-        <div id="reg1">
-          <div class="fg"><input id="rName" placeholder="Имя и фамилия" /></div>
-          <div class="fg"><input id="rCity" placeholder="Город" /></div>
-          <div class="fg"><input type="email" id="rEmail" placeholder="Настоящий Email" autocomplete="off" /></div>
-          <div class="fg"><input type="password" id="rPass" placeholder="Пароль (минимум 6 символов)" autocomplete="new-password" /></div>
-          <div class="fg"><input id="rSecret" placeholder="Секретное слово (резервный сброс)" autocomplete="off" /></div>
-          <button class="btn btn-sec" id="rBtn" style="width:100%;" onclick="startReg()">Получить код на Email</button>
-        </div>
-        <div id="reg2" style="display:none;">
-          <div id="regBanner" style="font-size:12px; padding:8px; border-radius:8px; background:#eef2ff; margin-bottom:10px;"></div>
-          <div class="fg"><input type="tel" inputmode="numeric" id="rCode" maxlength="6" placeholder="000000" autocomplete="one-time-code" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:800;" /></div>
-          <button class="btn" style="width:100%; margin-bottom:6px;" onclick="finishReg()">Подтвердить и создать</button>
-          <div style="text-align:center;"><a style="font-size:12px;" onclick="cancelReg()">Назад</a></div>
-        </div>
+        <div class="ctitle">Быстрая регистрация</div>
+        <div class="fg"><input id="rName" placeholder="Имя и фамилия" /></div>
+        <div class="fg"><input id="rUser" placeholder="Придумайте @логин (латиница, от 3 букв)" autocomplete="off" /></div>
+        <div class="fg"><input id="rCity" placeholder="Город" /></div>
+        <div class="fg"><input type="password" id="rPass" placeholder="Пароль (минимум 6 символов)" autocomplete="new-password" /></div>
+        <div class="fg"><input id="rSecret" placeholder="Секретное слово (для восстановления пароля)" autocomplete="off" /></div>
+        <button class="btn btn-sec" style="width:100%;" onclick="registerNow()">Создать аккаунт и получить +100 ⚡</button>
       </div>
     </div>
   </div>
@@ -149,7 +147,7 @@
     <aside class="side">
       <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Моя страница</div>
       <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента</div>
-      <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Энергия и Уровни</div>
+      <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Уровни и Бонусы</div>
       <div class="nav" id="n-messages" onclick="nav('messages')"><span>💬 Мессенджер</span><span class="bdg" id="msgBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-friends" onclick="nav('friends')"><span>👥 Друзья</span><span class="bdg" id="frBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Сообщества</div>
@@ -161,26 +159,15 @@
     <main id="main"></main>
   </div>
 
-  <!-- МОДАЛКИ -->
+  <!-- МОДАЛКА СБРОСА ПАРОЛЯ ПО СЕКРЕТНОМУ СЛОВУ -->
   <div class="modal" id="forgotModal">
     <div class="mbox">
       <div class="ctitle"><span>Восстановление пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
-      <div id="fStep1">
-        <div class="fg"><label>Ваш Email</label><input type="email" id="fEmail" autocomplete="off" /></div>
-        <button class="btn" id="fBtn" style="width:100%;" onclick="sendReset()">Отправить код на Email</button>
-      </div>
-      <div id="fStep2" style="display:none;">
-        <div id="fBanner" style="font-size:12px; padding:8px; border-radius:8px; background:#fef3c7; margin-bottom:10px;"></div>
-        <div class="fg"><label>Код из письма (6 цифр)</label><input type="tel" inputmode="numeric" id="fCode" maxlength="6" autocomplete="one-time-code" /></div>
-        <div class="fg"><label>Новый пароль</label><input type="password" id="fNewPass" autocomplete="new-password" /></div>
-        <button class="btn" style="width:100%; margin-bottom:8px;" onclick="confirmReset()">Сменить пароль</button>
-        <div style="text-align:center;"><a style="font-size:12px;" onclick="showSecretReset()">Сбросить по секретному слову</a></div>
-      </div>
-      <div id="fStepSec" style="display:none;">
-        <div class="fg"><label>Секретное слово</label><input id="fSecWord" autocomplete="off" /></div>
-        <div class="fg"><label>Новый пароль</label><input type="password" id="fSecPass" autocomplete="new-password" /></div>
-        <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить пароль</button>
-      </div>
+      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Введите ваш <strong>@логин</strong> и <strong>секретное слово</strong>, которое вы задали при регистрации.</p>
+      <div class="fg"><label>Ваш @логин</label><input id="fUser" placeholder="Например: alex" autocomplete="off" /></div>
+      <div class="fg"><label>Секретное слово</label><input id="fSecWord" placeholder="Введите секретное слово" autocomplete="off" /></div>
+      <div class="fg"><label>Новый пароль (от 6 символов)</label><input type="password" id="fSecPass" autocomplete="new-password" /></div>
+      <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить новый пароль</button>
     </div>
   </div>
 
@@ -190,6 +177,10 @@
       <div class="fg"><label>Имя</label><input id="eName" /></div>
       <div class="fg"><label>Статус</label><input id="eStatus" /></div>
       <div class="fg"><label>Город</label><input id="eCity" /></div>
+      <div class="fg" id="themePickerGroup">
+        <label>🎨 Цвет обложки профиля (открывается со 2-го уровня)</label>
+        <div style="display:flex; gap:10px; margin-top:4px;" id="themeSwatches"></div>
+      </div>
       <div class="fg"><label>Аватарка</label><input type="file" id="eFile" accept="image/*" /></div>
       <button class="btn" style="width:100%;" onclick="saveProfile()">Сохранить</button>
     </div>
@@ -223,16 +214,24 @@
     // ========================================================================
     // КРИПТОГРАФИЯ (SHA-256 + СОЛЬ), ОБЛАЧНЫЙ СЕРВЕР И ЗАЩИТА ВЛАДЕЛЬЦА
     // ========================================================================
-    const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
+    const DEFAULT_TOPIC = 'tc_com_login_xp_cloud_2026_v8';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
     const DB_KEY = 'tc_db_' + TOPIC;
     const OWNER_ID = 'u_owner';
-    const OWNER_EMAIL = 'owner@tc.com';
+    const OWNER_USERNAME = 'owner';
     const OWNER_SALT = 'tc_owner_salt_2026';
     let OWNER_HASH = '';
 
+    const COVER_THEMES = [
+      { id: 'default', name: 'Классика', css: 'linear-gradient(135deg, #4f46e5, #9333ea, #ec4899)' },
+      { id: 'ocean', name: 'Океан', css: 'linear-gradient(135deg, #0284c7, #06b6d4, #10b981)' },
+      { id: 'sunset', name: 'Закат', css: 'linear-gradient(135deg, #f43f5e, #fb923c, #facc15)' },
+      { id: 'cyber', name: 'Киберпанк', css: 'linear-gradient(135deg, #0f172a, #7e22ce, #ec4899)' },
+      { id: 'gold', name: 'Империя', css: 'linear-gradient(135deg, #0f172a, #f59e0b, #ea580c)' }
+    ];
+
     let db = { users: {}, posts: {}, comms: {}, msgs: {} };
-    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatId: null, unread: 0, q: '', img: '', reg: null, rst: null, loginFails: 0, lockUntil: 0 };
+    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatId: null, unread: 0, q: '', img: '', loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
     let bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
@@ -241,16 +240,15 @@
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-    // Криптостойкий SHA-256 с солью
     async function hashSecret(str, salt) {
       const data = new TextEncoder().encode(salt + ':' + str);
       const buf = await crypto.subtle.digest('SHA-256', data);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
     function genSalt() { return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); }
-    function genOtp() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); }
     function gid(p) { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function normUser(s) { return String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, ''); }
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:320px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
 
     async function fetchT(url, opt = {}, ms = 4500) {
@@ -258,20 +256,9 @@
       try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    async function sendMail(to, code, subj) {
-      try {
-        const r = await fetchT(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ _subject: `tc.com: ${subj}`, _captcha: 'false', Код: code })
-        }, 5000);
-        const j = await r.json();
-        return r.ok && (j.success === 'true' || j.success === true);
-      } catch (e) { return false; }
-    }
-
     function guardOwner(u) {
-      if (!u || (u.id !== OWNER_ID && (u.email || '').toLowerCase() !== OWNER_EMAIL)) return u;
-      return { ...u, id: OWNER_ID, email: OWNER_EMAIL, salt: OWNER_SALT, passHash: OWNER_HASH, secretHash: null, isOwner: true, noPasswordReset: true, verified: true };
+      if (!u || (u.id !== OWNER_ID && normUser(u.username) !== OWNER_USERNAME)) return u;
+      return { ...u, id: OWNER_ID, username: OWNER_USERNAME, salt: OWNER_SALT, passHash: OWNER_HASH, secretHash: null, isOwner: true, noPasswordReset: true };
     }
 
     async function initDB() {
@@ -279,7 +266,7 @@
       try { const raw = getStore(DB_KEY); if (raw) db = JSON.parse(raw); } catch (e) {}
       if (!db.users[OWNER_ID]) {
         db.users[OWNER_ID] = guardOwner({
-          id: OWNER_ID, name: 'Создатель tc.com', email: OWNER_EMAIL, avatar: '',
+          id: OWNER_ID, name: 'Создатель tc.com', username: OWNER_USERNAME, avatar: '', theme: 'gold',
           status: 'Создатель и владелец социальной сети tc.com 👑', city: 'Казань',
           xp: 1500, dailyClaimed: '', friends: [], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: 1
         });
@@ -287,7 +274,7 @@
         db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID]);
       }
       if (!db.comms['c_1']) db.comms['c_1'] = { id: 'c_1', name: 'tc.com | Официальный клуб', cat: 'Технологии', desc: 'Главное сообщество платформы tc.com', members: [OWNER_ID], updatedAt: 1 };
-      if (!db.posts['p_1']) db.posts['p_1'] = { id: 'p_1', authorId: OWNER_ID, commId: '', text: 'Добро пожаловать в обновлённый tc.com! Копите энергию ⚡ за активность, открывайте новые уровни и общайтесь с разных устройств.', img: '', likes: [], comments: [], createdAt: Date.now() - 3600000, updatedAt: 1 };
+      if (!db.posts['p_1']) db.posts['p_1'] = { id: 'p_1', authorId: OWNER_ID, commId: '', pinned: true, text: 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями.', img: '', likes: [], comments: [], createdAt: Date.now() - 3600000, updatedAt: 1 };
       saveDB();
     }
 
@@ -350,32 +337,41 @@
     function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('12h'); toast('Топик обновлён'); }
 
     // ========================================================================
-    // УНИКАЛЬНАЯ ФИШКА: ЭНЕРГИЯ (XP), УРОВНИ И ЕЖЕДНЕВНЫЕ КВЕСТЫ
+    // СИСТЕМА УРОВНЕЙ И РЕАЛЬНЫХ ПРИВИЛЕГИЙ TC.COM
     // ========================================================================
     function getLevelInfo(xp = 0) {
       const lvl = Math.floor(xp / 100) + 1;
-      const titles = ['Новичок', 'Исследователь', 'Активист', 'Создатель трендов', 'Звезда tc.com', 'Легенда сети'];
+      const titles = ['Новичок', 'Стилист (Темы)', 'Лидер мнений (Закреп)', 'VIP-звезда (Свечение)', 'Архитектор (Клубы)', 'Легенда tc.com'];
       return { lvl, title: titles[Math.min(lvl - 1, titles.length - 1)], progress: xp % 100 };
+    }
+
+    function hasLevel(minLvl) {
+      if (!state.me) return false;
+      if (state.me.isOwner || state.me.id === OWNER_ID) return true;
+      return getLevelInfo(state.me.xp || 0).lvl >= minLvl;
     }
 
     async function addXP(amount, reason) {
       if (!state.me) return;
+      const prevLvl = getLevelInfo(state.me.xp || 0).lvl;
       const newXp = (state.me.xp || 0) + amount;
+      const newLvl = getLevelInfo(newXp).lvl;
       const updated = { ...state.me, xp: newXp, updatedAt: Date.now() };
       await pubEvt('USER', updated);
-      toast(`+${amount} ⚡ XP: ${reason}`);
+      if (newLvl > prevLvl) toast(`🎉 НОВЫЙ УРОВЕНЬ ${newLvl}! Открыта новая привилегия!`);
+      else toast(`+${amount} ⚡ XP: ${reason}`);
     }
 
     async function claimDailyBonus() {
       const today = new Date().toISOString().slice(0, 10);
-      if (state.me.dailyClaimed === today) { toast('Сегодня вы уже забрали ежедневный заряд!'); return; }
+      if (state.me.dailyClaimed === today) { toast('Сегодня вы уже забрали ежедневный бонус!'); return; }
       const updated = { ...state.me, xp: (state.me.xp || 0) + 50, dailyClaimed: today, updatedAt: Date.now() };
       await pubEvt('USER', updated);
-      toast('⚡ +50 XP получено за ежедневный вход!');
+      toast('⚡ +50 XP получено за ежедневный визит!');
     }
 
     // ========================================================================
-    // АВТОРИЗАЦИЯ, РЕГИСТРАЦИЯ И БЕЗОПАСНЫЙ СБРОС ПАРОЛЯ
+    // АВТОРИЗАЦИЯ, БЫСТРАЯ РЕГИСТРАЦИЯ ПО ЛОГИНУ И СБРОС ПО СЕКРЕТНОМУ СЛОВУ
     // ========================================================================
     async function boot() {
       document.getElementById('topicInp').value = TOPIC;
@@ -399,15 +395,15 @@
 
     async function doLogin() {
       if (Date.now() < state.lockUntil) { toast('Слишком много попыток. Подождите 30 секунд.'); return; }
-      const email = document.getElementById('lEmail').value.trim().toLowerCase();
+      const uname = normUser(document.getElementById('lUser').value);
       const pass = document.getElementById('lPass').value;
-      const u = Object.values(db.users).find(x => (x.email || '').toLowerCase() === email);
-      if (!u) { state.loginFails++; toast('Неверный Email или пароль'); return; }
+      const u = Object.values(db.users).find(x => normUser(x.username) === uname);
+      if (!u) { state.loginFails++; toast('Неверный @логин или пароль'); return; }
       const h = await hashSecret(pass, u.salt || '');
       if (h !== u.passHash) {
         state.loginFails++;
         if (state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Вход заблокирован на 30 сек.'); }
-        else toast('Неверный Email или пароль');
+        else toast('Неверный @логин или пароль');
         return;
       }
       state.loginFails = 0;
@@ -416,119 +412,76 @@
       enterApp(u);
     }
 
-    async function startReg() {
+    async function registerNow() {
       const name = document.getElementById('rName').value.trim();
+      const uname = normUser(document.getElementById('rUser').value);
       const city = document.getElementById('rCity').value.trim() || 'Не указан';
-      const email = document.getElementById('rEmail').value.trim().toLowerCase();
       const pass = document.getElementById('rPass').value;
       const sec = document.getElementById('rSecret').value.trim().toLowerCase();
-      if (!name || !email.includes('@') || pass.length < 6 || !sec) { toast('Заполните все поля (пароль от 6 символов)'); return; }
-      if (Object.values(db.users).some(u => (u.email || '').toLowerCase() === email)) { toast('Этот Email уже занят'); return; }
 
-      const btn = document.getElementById('rBtn'); btn.disabled = true; btn.textContent = 'Отправка...';
-      const code = genOtp();
+      if (!name) { toast('Введите ваше имя'); return; }
+      if (uname.length < 3) { toast('Логин должен содержать минимум 3 латинские буквы или цифры'); return; }
+      if (pass.length < 6) { toast('Пароль должен содержать минимум 6 символов'); return; }
+      if (!sec) { toast('Укажите секретное слово для восстановления пароля'); return; }
+      if (Object.values(db.users).some(u => normUser(u.username) === uname)) {
+        toast(`Логин @${uname} уже занят! Выберите другой.`); return;
+      }
+
       const salt = genSalt();
-      state.reg = { name, city, email, salt, passHash: await hashSecret(pass, salt), secretHash: await hashSecret(sec, salt), code, exp: Date.now() + 900000, tries: 0 };
-      const sent = await sendMail(email, code, 'Код регистрации');
-      btn.disabled = false; btn.textContent = 'Получить код на Email';
-
-      document.getElementById('regBanner').textContent = sent
-        ? `✉️ Письмо с кодом отправлено на ${email}. Проверьте входящие или спам.`
-        : `⚠️ Почтовый шлюз недоступен в окне предпросмотра. Откройте HTML-файл в браузере для получения писем.`;
-      document.getElementById('rCode').value = '';
-      document.getElementById('reg1').style.display = 'none';
-      document.getElementById('reg2').style.display = 'block';
-    }
-
-    function cancelReg() { state.reg = null; document.getElementById('reg2').style.display = 'none'; document.getElementById('reg1').style.display = 'block'; }
-
-    async function finishReg() {
-      if (!state.reg) return;
-      const val = document.getElementById('rCode').value.replace(/\D/g, '');
-      if (Date.now() > state.reg.exp || ++state.reg.tries > 5) { cancelReg(); toast('Код истёк или превышены попытки'); return; }
-      if (val !== state.reg.code) { toast('Неверный код из письма'); return; }
-
       const id = gid('u');
       const u = {
-        id, name: state.reg.name, email: state.reg.email, salt: state.reg.salt,
-        passHash: state.reg.passHash, secretHash: state.reg.secretHash,
-        isOwner: false, noPasswordReset: false, verified: true, avatar: '',
-        status: 'Новый участник tc.com ⚡', city: state.reg.city,
-        xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now()
+        id, name, username: uname, salt, theme: 'default',
+        passHash: await hashSecret(pass, salt),
+        secretHash: await hashSecret(sec, salt),
+        isOwner: false, noPasswordReset: false, avatar: '',
+        status: 'Новый участник tc.com ⚡', city,
+        xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [],
+        createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now()
       };
-      state.reg = null;
-      db.users[id] = u; saveDB();
-      cancelReg();
-      state.uid = id; setStore('tc_uid', id);
+
+      db.users[id] = u;
+      saveDB();
+      state.uid = id;
+      setStore('tc_uid', id);
       enterApp(u);
       pubEvt('USER', u);
-      toast('🎉 Аккаунт создан! +100 ⚡ XP за регистрацию');
+      toast(`🎉 Добро пожаловать, @${uname}! Вы сразу получили 2-й уровень (100 XP) и открыли смену тем профиля!`);
     }
 
     function openForgot() {
-      state.rst = null;
-      document.getElementById('fStep1').style.display = 'block';
-      document.getElementById('fStep2').style.display = 'none';
-      document.getElementById('fStepSec').style.display = 'none';
-      document.getElementById('fEmail').value = '';
+      document.getElementById('fUser').value = '';
+      document.getElementById('fSecWord').value = '';
+      document.getElementById('fSecPass').value = '';
       openModal('forgotModal');
     }
 
-    async function sendReset() {
-      const email = document.getElementById('fEmail').value.trim().toLowerCase();
-      const u = Object.values(db.users).find(x => (x.email || '').toLowerCase() === email);
-      if (!u) { toast('Пользователь не найден'); return; }
-      if (u.isOwner || u.noPasswordReset || u.id === OWNER_ID || email === OWNER_EMAIL) {
-        toast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!'); return;
-      }
-      const btn = document.getElementById('fBtn'); btn.disabled = true;
-      const code = genOtp();
-      state.rst = { uid: u.id, email, code, exp: Date.now() + 900000, tries: 0 };
-      const sent = await sendMail(email, code, 'Сброс пароля');
-      btn.disabled = false;
-      document.getElementById('fBanner').textContent = sent ? `✉️ Код отправлен на ${email}` : '⚠️ Почтовый шлюз недоступен. Используйте сброс по секретному слову ниже.';
-      document.getElementById('fCode').value = ''; document.getElementById('fNewPass').value = '';
-      document.getElementById('fStep1').style.display = 'none'; document.getElementById('fStep2').style.display = 'block';
-    }
-
-    function showSecretReset() {
-      if (!state.rst) return;
-      document.getElementById('fStep2').style.display = 'none';
-      document.getElementById('fStepSec').style.display = 'block';
-    }
-
-    async function confirmReset() {
-      if (!state.rst) return;
-      const code = document.getElementById('fCode').value.replace(/\D/g, '');
-      const np = document.getElementById('fNewPass').value;
-      if (np.length < 6 || code !== state.rst.code || Date.now() > state.rst.exp) { toast('Неверный код или короткий пароль'); return; }
-      await updatePassword(state.rst.uid, np);
-    }
-
     async function confirmSecReset() {
-      if (!state.rst) return;
+      const uname = normUser(document.getElementById('fUser').value);
       const ans = document.getElementById('fSecWord').value.trim().toLowerCase();
       const np = document.getElementById('fSecPass').value;
-      const u = db.users[state.rst.uid];
-      if (!u || u.isOwner || np.length < 6) { toast('Ошибка проверки'); return; }
-      if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) { toast('Неверное секретное слово'); return; }
-      await updatePassword(u.id, np);
-    }
 
-    async function updatePassword(uid, newPass) {
-      const u = db.users[uid];
-      if (!u || u.isOwner || u.noPasswordReset || u.id === OWNER_ID) { toast('⛔ Операция запрещена'); return; }
+      if (!uname || !ans || np.length < 6) { toast('Заполните @логин, секретное слово и новый пароль (от 6 символов)'); return; }
+      const u = Object.values(db.users).find(x => normUser(x.username) === uname);
+      if (!u) { toast('Пользователь с таким @логином не найден'); return; }
+      if (u.isOwner || u.noPasswordReset || u.id === OWNER_ID || uname === OWNER_USERNAME) {
+        toast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!'); return;
+      }
+      if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) {
+        toast('Неверное секретное слово!'); return;
+      }
+
       const salt = genSalt();
-      const updated = { ...u, salt, passHash: await hashSecret(newPass, salt), updatedAt: Date.now() };
+      const updated = { ...u, salt, passHash: await hashSecret(np, salt), updatedAt: Date.now() };
       await pubEvt('USER', updated);
       closeModal('forgotModal');
-      toast('✅ Пароль успешно обновлён!');
+      document.getElementById('lUser').value = uname;
+      toast('✅ Пароль успешно изменён! Войдите по @логину.');
     }
 
     function doLogout() { delStore('tc_uid'); state.uid = null; state.me = null; location.reload(); }
 
     // ========================================================================
-    // ИНТЕРФЕЙС, ЛЕНТА, ПРОФИЛЬ, ПАНЕЛЬ ВЛАДЕЛЬЦА И ЧАТЫ
+    // ИНТЕРФЕЙС, ПРИВИЛЕГИИ УРОВНЕЙ, ЛЕНТА, ПРОФИЛЬ И ПАНЕЛЬ ВЛАДЕЛЬЦА
     // ========================================================================
     function syncHeader() {
       if (!state.me) return;
@@ -540,6 +493,13 @@
       rb.style.display = rc ? 'inline-block' : 'none'; rb.textContent = rc;
       const mb = document.getElementById('msgBdg');
       mb.style.display = state.unread ? 'inline-block' : 'none'; mb.textContent = state.unread;
+    }
+
+    function nameHtml(u) {
+      if (!u) return 'Пользователь';
+      const info = getLevelInfo(u.xp || 0);
+      const vipStyle = (info.lvl >= 4 || u.isOwner) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
+      return `<span ${vipStyle}>${esc(u.name)}</span>`;
     }
 
     function badgesHtml(u) {
@@ -569,12 +529,15 @@
     function render() {
       const m = document.getElementById('main'); if (!m || !state.me) return;
       if (state.q) {
-        const us = Object.values(db.users).filter(u => u.name.toLowerCase().includes(state.q));
+        const us = Object.values(db.users).filter(u => u.name.toLowerCase().includes(state.q) || normUser(u.username).includes(state.q));
         const ps = Object.values(db.posts).filter(p => p.text.toLowerCase().includes(state.q));
         m.innerHTML = `<div class="card"><div class="ctitle">Поиск: «${esc(state.q)}»</div>${us.map(u => userRow(u)).join('') || 'Люди не найдены'}</div>` + postsHtml(ps);
         return;
       }
-      if (state.view === 'feed') m.innerHTML = postBox() + postsHtml(Object.values(db.posts).sort((a,b) => b.createdAt - a.createdAt));
+      if (state.view === 'feed') {
+        const sortedPosts = Object.values(db.posts).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt);
+        m.innerHTML = postBox() + postsHtml(sortedPosts);
+      }
       else if (state.view === 'profile') m.innerHTML = profileHtml(state.param || state.me.id);
       else if (state.view === 'quests') m.innerHTML = questsHtml();
       else if (state.view === 'messages') { m.innerHTML = chatLayout(); setTimeout(() => { const l = document.getElementById('cList'); if (l) l.scrollTop = l.scrollHeight; }, 30); }
@@ -584,52 +547,80 @@
       else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
 
-    // Уникальный раздел: Энергия, уровни и ежедневные задания
+    // Раздел: Уровни, смысл прокачки и привилегии
     function questsHtml() {
       const xp = state.me.xp || 0;
       const info = getLevelInfo(xp);
       const today = new Date().toISOString().slice(0, 10);
       const claimed = state.me.dailyClaimed === today;
+
+      const perks = [
+        { lvl: 1, icon: '💬', name: 'Базовый доступ к сети', desc: 'Публикация постов, фото, лайки и личный мессенджер.' },
+        { lvl: 2, icon: '🎨', name: 'Кастомные темы профиля', desc: 'Разблокировка цветных градиентных обложек в настройках профиля.' },
+        { lvl: 3, icon: '📌', name: 'Закрепление постов в топе ленты', desc: 'Возможность закрепить свой лучший пост над остальными записями.' },
+        { lvl: 4, icon: '✨', name: 'VIP-свечение имени в ленте', desc: 'Ваше имя подсвечивается золотисто-розовым градиентом во всех разделах.' },
+        { lvl: 5, icon: '🚀', name: 'Основатель сообществ', desc: 'Право создавать собственные тематические клубы и сообщества.' }
+      ];
+
       return `
         <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1px solid #fcd34d;">
-          <div class="ctitle"><span>⚡ Центр Энергии tc.com — Уровень ${info.lvl} (${info.title})</span><span>${xp} XP</span></div>
+          <div class="ctitle"><span>⚡ Уровень ${info.lvl} — «${info.title}»</span><span>${xp} XP</span></div>
           <div style="background:#fde68a; height:12px; border-radius:8px; overflow:hidden; margin-bottom:10px;">
             <div style="background:linear-gradient(90deg,#f59e0b,#ea580c); width:${info.progress}%; height:100%;"></div>
           </div>
-          <p style="font-size:13px; color:#78350f; margin-bottom:12px;">До следующего уровня осталось <strong>${100 - info.progress} XP</strong>. Ваш уровень отображается рядом с именем во всей соцсети!</p>
-          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Ежедневный бонус получен' : '🎁 Забрать +50 XP за вход сегодня'}</button>
+          <p style="font-size:13px; color:#78350f; margin-bottom:12px;">До следующего уровня осталось <strong>${100 - info.progress} XP</strong>. Каждый уровень открывает реальную новую функцию в <strong>tc.com</strong>!</p>
+          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Ежедневный заряд получен' : '🎁 Забрать +50 XP за вход сегодня'}</button>
         </div>
+
         <div class="card">
-          <div class="ctitle">Как зарабатывать энергию ⚡</div>
+          <div class="ctitle">🏆 Дерево привилегий по уровням</div>
           <div style="display:grid; gap:10px;">
-            <div style="padding:10px; background:#f8fafc; border-radius:10px;">📝 <strong>Опубликовать пост в ленте</strong> — +25 XP</div>
-            <div style="padding:10px; background:#f8fafc; border-radius:10px;">💬 <strong>Написать комментарий или сообщение</strong> — +10 XP</div>
-            <div style="padding:10px; background:#f8fafc; border-radius:10px;">❤️ <strong>Поставить лайк записи</strong> — +5 XP</div>
+            ${perks.map(pk => {
+              const ok = hasLevel(pk.lvl);
+              return `
+                <div class="perk-card ${ok ? 'unlocked' : 'locked'}">
+                  <div>
+                    <div style="font-weight:800; font-size:14px;">${pk.icon} Уровень ${pk.lvl}: ${pk.name}</div>
+                    <div style="font-size:12px; color:var(--sec); margin-top:2px;">${pk.desc}</div>
+                  </div>
+                  <span style="font-weight:800; font-size:12px; color:${ok ? '#15803d' : '#64748b'}; white-space:nowrap;">
+                    ${ok ? '✅ Открыто' : `🔒 Нужно ${(pk.lvl - 1) * 100} XP`}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ctitle">Как быстро копить энергию ⚡</div>
+          <div style="display:grid; gap:8px; font-size:13px;">
+            <div>📝 <strong>Опубликовать пост</strong> — +25 XP</div>
+            <div>💬 <strong>Написать комментарий или сообщение</strong> — +10 XP</div>
+            <div>❤️ <strong>Оценить запись лайком</strong> — +5 XP</div>
           </div>
         </div>
       `;
     }
 
-    // Панель Создателя и владельца (просмотр всех аккаунтов без конфиденциальных паролей)
     function ownerPanelHtml() {
       if (!state.me.isOwner && state.me.id !== OWNER_ID) return '<div class="card">Доступ запрещён</div>';
       const allUsers = Object.values(db.users);
       return `
         <div class="card" style="border:1px solid #fdba74;">
-          <div class="ctitle"><span>👑 Панель Создателя и владельца — Реестр аккаунтов (${allUsers.length})</span></div>
-          <p style="font-size:12px; color:var(--sec); margin-bottom:12px;">Здесь отображаются все зарегистрированные пользователи платформы tc.com, их статус верификации, уровень энергии и дата создания.</p>
+          <div class="ctitle"><span>👑 Панель Создателя и владельца — Аккаунты (${allUsers.length})</span></div>
           <div style="overflow-x:auto;">
             <table class="tbl">
-              <thead><tr><th>Пользователь</th><th>Email</th><th>Город</th><th>Роль / Статус</th><th>Энергия</th><th>Действие</th></tr></thead>
+              <thead><tr><th>Пользователь</th><th>@Логин</th><th>Город</th><th>Статус</th><th>Уровень</th><th>Действие</th></tr></thead>
               <tbody>
                 ${allUsers.map(u => `
                   <tr>
                     <td><strong>${esc(u.name)}</strong></td>
-                    <td>${esc(u.email)}</td>
+                    <td>@${esc(u.username || '-')}</td>
                     <td>${esc(u.city || '-')}</td>
-                    <td>${(u.isOwner || u.id === OWNER_ID) ? '<span class="owner-tag">👑 Владелец</span>' : (u.verified ? '✔ Подтверждён' : 'Ожидает')}</td>
-                    <td>⚡ ${u.xp || 0} XP</td>
-                    <td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button></td>
+                    <td>${(u.isOwner || u.id === OWNER_ID) ? '<span class="owner-tag">👑 Владелец</span>' : 'Активен'}</td>
+                    <td>⚡ Ур. ${getLevelInfo(u.xp || 0).lvl} (${u.xp || 0} XP)</td>
+                    <td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Профиль</button></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -645,7 +636,7 @@
           <div style="display:flex; gap:10px;">
             ${avHtml(state.me)}
             <div style="flex:1;">
-              <textarea id="pTxt" rows="2" placeholder="Поделитесь новостью и получите +25 ⚡ XP..." style="border:none; resize:none;"></textarea>
+              <textarea id="pTxt" rows="2" placeholder="Что нового? Опубликуй запись и получи +25 ⚡ XP..." style="border:none; resize:none;"></textarea>
               <div id="pPrev"></div>
               <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
                 <label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label>
@@ -667,10 +658,17 @@
     async function addPost() {
       const text = document.getElementById('pTxt').value.trim();
       if (!text && !state.img) return;
-      const p = { id: gid('p'), authorId: state.me.id, commId: '', text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+      const p = { id: gid('p'), authorId: state.me.id, commId: '', pinned: false, text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
       state.img = '';
       await pubEvt('POST', p);
       await addXP(25, 'Новая запись');
+    }
+
+    async function togglePinPost(id) {
+      if (!hasLevel(3)) { toast('🔒 Закрепление постов открывается с 3-го уровня (200 XP)!'); return; }
+      const p = db.posts[id]; if (!p) return;
+      await pubEvt('POST', { ...p, pinned: !p.pinned, updatedAt: Date.now() });
+      toast(p.pinned ? 'Запись откреплена' : '📌 Запись закреплена вверху ленты!');
     }
 
     function postsHtml(list) {
@@ -678,14 +676,19 @@
       return list.map(p => {
         const a = db.users[p.authorId];
         const liked = (p.likes || []).includes(state.me.id);
+        const canPin = (p.authorId === state.me.id || state.me.isOwner) && hasLevel(3);
         return `
-          <div class="card">
-            <div class="p-head">
-              <div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div>
-              <div>
-                <div><strong style="color:var(--accent);cursor:pointer;" onclick="nav('profile','${p.authorId}')">${esc(a?.name || 'Пользователь')}</strong>${badgesHtml(a)}</div>
-                <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
+          <div class="card ${p.pinned ? 'pinned-post' : ''}">
+            ${p.pinned ? '<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">📌 ЗАКРЕПЛЁННАЯ ЗАПИСЬ</div>' : ''}
+            <div class="p-head" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div>
+                <div>
+                  <div><strong style="color:var(--accent);cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div>
+                  <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
+                </div>
               </div>
+              ${canPin ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')" title="Привилегия 3-го уровня">${p.pinned ? 'Открепить' : '📌 Закрепить'}</button>` : ''}
             </div>
             <div style="white-space:pre-wrap;">${esc(p.text)}</div>
             ${p.img ? `<img src="${p.img}" class="p-img"/>` : ''}
@@ -693,7 +696,7 @@
               <button class="pill ${liked ? 'liked' : ''}" onclick="likePost('${p.id}')">❤️ ${(p.likes || []).length}</button>
               <button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
             </div>
-            ${(p.comments || []).map(c => { const ca = db.users[c.authorId]; return `<div class="c-item">${avHtml(ca, 'av-sm')}<div class="c-body"><strong>${esc(ca?.name || '')}</strong>${badgesHtml(ca)}<div>${esc(c.text)}</div></div></div>`; }).join('')}
+            ${(p.comments || []).map(c => { const ca = db.users[c.authorId]; return `<div class="c-item">${avHtml(ca, 'av-sm')}<div class="c-body"><strong>${nameHtml(ca)}</strong>${badgesHtml(ca)}<div>${esc(c.text)}</div></div></div>`; }).join('')}
             <div style="display:flex; gap:8px; margin-top:8px;">
               <input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" />
               <button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button>
@@ -725,14 +728,15 @@
       const isMe = u.id === state.me.id;
       const isFr = (state.me.friends || []).includes(u.id);
       const info = getLevelInfo(u.xp || 0);
+      const themeObj = COVER_THEMES.find(t => t.id === (u.theme || 'default')) || COVER_THEMES[0];
       return `
         <div class="card">
-          <div class="cover" ${(u.isOwner || u.id === OWNER_ID) ? 'style="background:linear-gradient(135deg,#0f172a,#f59e0b,#ea580c);"' : ''}></div>
+          <div class="cover" style="background:${themeObj.css};"></div>
           <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:-40px; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:flex-end; gap:14px;">
               <div style="border:4px solid #fff; border-radius:50%; background:#fff;">${avHtml(u, 'av-lg')}</div>
               <div>
-                <h2 style="font-size:20px;">${esc(u.name)}${badgesHtml(u)}</h2>
+                <h2 style="font-size:20px;">${nameHtml(u)} <span style="font-size:13px;font-weight:500;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2>
                 <div style="color:var(--sec);">${esc(u.status || '')}</div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">📍 ${esc(u.city || 'Не указан')} • ⚡ ${u.xp || 0} XP (${info.title})</div>
               </div>
@@ -750,18 +754,32 @@
       `;
     }
 
+    let selectedThemeId = 'default';
     function openEdit() {
       document.getElementById('eName').value = state.me.name;
       document.getElementById('eStatus').value = state.me.status || '';
       document.getElementById('eCity').value = state.me.city || '';
+      selectedThemeId = state.me.theme || 'default';
+      const unlocked = hasLevel(2);
+      document.getElementById('themeSwatches').innerHTML = COVER_THEMES.map(t => `
+        <button type="button" class="theme-btn" title="${t.name}${unlocked ? '' : ' (Нужен 2-й уровень)'}"
+          style="background:${t.css}; outline:${selectedThemeId === t.id ? '3px solid #4f46e5' : 'none'}; opacity:${unlocked ? 1 : 0.4};"
+          onclick="${unlocked ? `selectTheme('${t.id}')` : `toast('🔒 Смена темы открывается со 2-го уровня (100 XP)!')`}">
+        </button>
+      `).join('');
       openModal('editModal');
+    }
+
+    function selectTheme(id) {
+      selectedThemeId = id;
+      openEdit();
     }
 
     async function saveProfile() {
       const f = document.getElementById('eFile').files?.[0];
       let avatar = state.me.avatar || '';
       if (f) avatar = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); });
-      const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), avatar, updatedAt: Date.now() };
+      const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() };
       await pubEvt('USER', u);
       closeModal('editModal');
       toast('Профиль сохранён');
@@ -775,11 +793,11 @@
         <div class="card chat-box">
           <div class="chat-list">
             <div style="padding:12px; font-weight:800; border-bottom:1px solid var(--border);">Диалоги</div>
-            ${peers.map(u => `<div class="chat-u ${u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}</div></div>`).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
+            ${peers.map(u => `<div class="chat-u ${u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div></div>`).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
           </div>
           <div class="chat-main">
             ${act ? `
-              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${esc(act.name)}${badgesHtml(act)}</div>
+              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${nameHtml(act)} <span style="font-size:12px;color:var(--muted);">@${esc(act.username || '')}</span>${badgesHtml(act)}</div>
               <div class="chat-msgs" id="cList">${chatBubbles()}</div>
               <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
                 <input id="mInp" placeholder="Сообщение (+10 ⚡)..." onkeydown="if(event.key==='Enter') sendMsg()" />
@@ -814,7 +832,7 @@
       const isFr = (state.me.friends || []).includes(u.id);
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
-          <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${esc(u.name)}</strong>${badgesHtml(u)}<div style="font-size:12px;color:var(--sec);">${esc(u.city || '')}</div></div></div>
+          <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${nameHtml(u)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}<div style="font-size:12px;color:var(--sec);">${esc(u.city || '')}</div></div></div>
           <div style="display:flex; gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ Добавить'}</button></div>
         </div>
       `;
@@ -829,15 +847,20 @@
 
     function commsHtml() {
       const cs = Object.values(db.comms);
+      const canCreate = hasLevel(5);
       return `
         <div class="card">
-          <div class="ctitle"><span>Сообщества (${cs.length})</span><button class="btn btn-sm" onclick="openModal('commModal')">+ Создать</button></div>
+          <div class="ctitle">
+            <span>Сообщества (${cs.length})</span>
+            <button class="btn btn-sm" onclick="${canCreate ? `openModal('commModal')` : `toast('🔒 Создание сообществ открывается на 5-м уровне (400 XP)!')`}">+ Создать ${canCreate ? '' : '(Ур. 5)'}</button>
+          </div>
           ${cs.map(c => `<div style="padding:10px 0; border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • <span style="font-size:12px;color:var(--sec);">${esc(c.cat)}</span><div style="font-size:13px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}
         </div>
       `;
     }
 
     async function createComm() {
+      if (!hasLevel(5)) { toast('🔒 Нужен 5-й уровень!'); return; }
       const name = document.getElementById('cName').value.trim(); if (!name) return;
       await pubEvt('COMM', { id: gid('c'), name, cat: document.getElementById('cCat').value.trim() || 'Клуб', desc: document.getElementById('cDesc').value.trim(), members: [state.me.id], updatedAt: Date.now() });
       closeModal('commModal');
