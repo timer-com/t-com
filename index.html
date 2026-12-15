@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Видео до 30 мин, закрытые группы в чате и магазин)
+# Социальная сеть tc.com (Модерация постов и комментариев и панель владельца)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -48,6 +48,7 @@
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-sec { background: #ede9fe; color: #5b21b6; }
     .btn-gray { background: #f1f5f9; color: var(--sec); }
+    .btn-danger { background: #ffe4e6; color: #e11d48; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
     input:focus, textarea:focus { border-color: var(--accent); }
@@ -59,6 +60,8 @@
     .pill.liked { background: #ffe4e6; color: var(--like); }
     .c-item { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
     .c-body { background: #f8fafc; padding: 6px 10px; border-radius: 10px; flex: 1; }
+    .del-x { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; font-weight: 700; padding: 2px 5px; border-radius: 6px; }
+    .del-x:hover { color: #e11d48; background: #ffe4e6; }
     .cover { height: 130px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
     .chat-box { display: grid; grid-template-columns: 255px 1fr; height: 520px; padding: 0; overflow: hidden; }
     .chat-list { border-right: 1px solid var(--border); overflow-y: auto; }
@@ -202,7 +205,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ЗАГРУЗКИ ВИДЕО ДО 30 МИНУТ -->
   <div class="modal" id="vidModal">
     <div class="mbox">
       <div class="ctitle"><span>🎬 Загрузить видео (до 30 минут)</span><span style="cursor:pointer;" onclick="closeModal('vidModal')">✕</span></div>
@@ -218,7 +220,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ЗАКРЫТОЙ ГРУППЫ В МЕССЕНДЖЕРЕ -->
   <div class="modal" id="grpModal">
     <div class="mbox">
       <div class="ctitle"><span>🔒 Создать закрытую группу в мессенджере</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
@@ -232,7 +233,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ДОБАВЛЕНИЯ ТОВАРА В МАГАЗИН -->
   <div class="modal" id="prodModal">
     <div class="mbox">
       <div class="ctitle"><span>🛍️ Выставить товар на продажу</span><span style="cursor:pointer;" onclick="closeModal('prodModal')">✕</span></div>
@@ -278,10 +278,10 @@
       { id: 'gold', name: 'Империя', css: 'linear-gradient(135deg, #0f172a, #f59e0b, #ea580c)' }
     ];
 
-    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {} };
+    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {}, deletedPosts: {} };
     let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
-    const localVideoUrls = {}; // Временные ObjectURL для длинных видео до 30 мин в текущей сессии
+    const localVideoUrls = {};
     let bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
@@ -299,6 +299,7 @@
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function normUser(s) { return String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, ''); }
     function fmtDur(sec) { const m = Math.floor(sec / 60); const s = Math.floor(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+    function isOwnerUser(u) { return Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME)); }
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
 
     async function fetchT(url, opt = {}, ms = 4500) {
@@ -317,6 +318,7 @@
       if (!db.groups) db.groups = {};
       if (!db.videos) db.videos = {};
       if (!db.products) db.products = {};
+      if (!db.deletedPosts) db.deletedPosts = {};
 
       if (!db.users[OWNER_ID]) {
         db.users[OWNER_ID] = guardOwner({
@@ -329,9 +331,9 @@
       }
       if (!db.comms['c_1']) db.comms['c_1'] = { id: 'c_1', name: 'tc.com | Официальный клуб', cat: 'Технологии', desc: 'Главное сообщество платформы tc.com', members: [OWNER_ID], updatedAt: 1 };
       const welcomePostText = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
-      if (!db.posts['p_1']) {
+      if (!db.posts['p_1'] && !db.deletedPosts['p_1']) {
         db.posts['p_1'] = { id: 'p_1', authorId: OWNER_ID, commId: '', pinned: true, text: welcomePostText, img: '', likes: [], comments: [], createdAt: Date.now() - 3600000, updatedAt: 2 };
-      } else if ((db.posts['p_1'].updatedAt || 0) < 2) {
+      } else if (db.posts['p_1'] && (db.posts['p_1'].updatedAt || 0) < 2) {
         db.posts['p_1'].text = welcomePostText;
         db.posts['p_1'].updatedAt = 2;
       }
@@ -368,7 +370,12 @@
           if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); }
         }
       } else if (type === 'POST' && payload?.id) {
-        if (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0)) { db.posts[payload.id] = payload; ch = true; }
+        if (!db.deletedPosts[payload.id] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) {
+          db.posts[payload.id] = payload; ch = true;
+        }
+      } else if (type === 'DEL_POST' && payload?.id) {
+        db.deletedPosts[payload.id] = true;
+        if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; }
       } else if (type === 'COMM' && payload?.id) {
         if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
       } else if (type === 'VIDEO' && payload?.id) {
@@ -429,7 +436,7 @@
 
     function hasLevel(minLvl) {
       if (!state.me) return false;
-      if (state.me.isOwner || state.me.id === OWNER_ID) return true;
+      if (isOwnerUser(state.me)) return true;
       return getLevelInfo(state.me.xp || 0).lvl >= minLvl;
     }
 
@@ -470,7 +477,7 @@
       document.getElementById('appView').style.display = 'grid';
       document.getElementById('hSearch').style.display = 'block';
       document.getElementById('hRight').style.display = 'flex';
-      document.getElementById('n-owner_panel').style.display = (u.isOwner || u.id === OWNER_ID) ? 'flex' : 'none';
+      document.getElementById('n-owner_panel').style.display = isOwnerUser(u) ? 'flex' : 'none';
       syncHeader();
       render();
     }
@@ -563,13 +570,13 @@
     function doLogout() { delStore('tc_uid'); state.uid = null; state.me = null; location.reload(); }
 
     // ========================================================================
-    // ИНТЕРФЕЙС, ВИДЕО ДО 30 МИН, ЗАКРЫТЫЕ ГРУППЫ, МАГАЗИН И ПРОФИЛЬ
+    // ИНТЕРФЕЙС, МОДЕРАЦИЯ ПОСТОВ И КОММЕНТАРИЕВ, ВИДЕО, МАГАЗИН И ЧАТЫ
     // ========================================================================
     function syncHeader() {
       if (!state.me) return;
       const info = getLevelInfo(state.me.xp || 0);
       document.getElementById('xpBadge').textContent = `⚡ ${state.me.xp || 0} XP • Ур. ${info.lvl}`;
-      document.getElementById('hName').innerHTML = esc(state.me.name) + (state.me.isOwner ? ' 👑' : '');
+      document.getElementById('hName').innerHTML = esc(state.me.name) + (isOwnerUser(state.me) ? ' 👑' : '');
       document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
       const rb = document.getElementById('frBdg'); const rc = (state.me.reqs || []).length;
       rb.style.display = rc ? 'inline-block' : 'none'; rb.textContent = rc;
@@ -580,21 +587,21 @@
     function nameHtml(u) {
       if (!u) return 'Пользователь';
       const info = getLevelInfo(u.xp || 0);
-      const vipStyle = (info.lvl >= 4 || u.isOwner) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
+      const vipStyle = (info.lvl >= 4 || isOwnerUser(u)) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
       return `<span ${vipStyle}>${esc(u.name)}</span>`;
     }
 
     function badgesHtml(u) {
       if (!u) return '';
       const info = getLevelInfo(u.xp || 0);
-      const own = (u.isOwner || u.id === OWNER_ID) ? ` <span class="owner-tag">👑 Создатель и владелец</span>` : '';
+      const own = isOwnerUser(u) ? ` <span class="owner-tag">👑 Создатель и владелец</span>` : '';
       return `${own}<span class="lvl-tag">⚡ Ур. ${info.lvl}</span>`;
     }
 
     function avHtml(u, cls = '') {
       if (!u) return `<div class="av ${cls}">?</div>`;
       const ini = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const st = (u.isOwner || u.id === OWNER_ID) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
+      const st = isOwnerUser(u) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
       return u.avatar ? `<div class="av ${cls}" ${st}><img src="${u.avatar}"/><span class="on-dot"></span></div>` : `<div class="av ${cls}" ${st}>${esc(ini)}<span class="on-dot"></span></div>`;
     }
 
@@ -689,7 +696,7 @@
         if (state.vidMeta.file.size <= 2.2 * 1024 * 1024) {
           src = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
         } else {
-          src = ''; // Крупный файл воспроизводится через localVideoUrls[id] без переполнения памяти
+          src = '';
         }
       }
 
@@ -889,7 +896,7 @@
             ${peers.map(u => `
               <div class="chat-u ${!isGrp && u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">
                 ${avHtml(u)}
-                <div><strong>${esc(u.name)}</strong>${u.isOwner ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div>
+                <div><strong>${esc(u.name)}</strong>${isOwnerUser(u) ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div>
               </div>
             `).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
           </div>
@@ -939,7 +946,7 @@
     }
 
     // ========================================================================
-    // ОСТАЛЬНЫЕ РАЗДЕЛЫ (УРОВНИ, ЛЕНТА, ПРОФИЛЬ, ДРУЗЬЯ, СООБЩЕСТВА, ПАНЕЛЬ)
+    // УРОВНИ, ПАНЕЛЬ ВЛАДЕЛЬЦА, ПОСТЫ И УДАЛЕНИЕ ПОСТОВ / КОММЕНТАРИЕВ
     // ========================================================================
     function questsHtml() {
       const xp = state.me.xp || 0;
@@ -999,21 +1006,22 @@
     }
 
     function ownerPanelHtml() {
-      if (!state.me.isOwner && state.me.id !== OWNER_ID) return '<div class="card">Доступ запрещён</div>';
+      if (!isOwnerUser(state.me)) return '<div class="card">Доступ запрещён</div>';
       const allUsers = Object.values(db.users);
       return `
         <div class="card" style="border:1px solid #fdba74;">
           <div class="ctitle"><span>👑 Панель Создателя и владельца — Аккаунты (${allUsers.length})</span></div>
+          <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Как Создатель, вы также можете удалять любые посты и любые комментарии прямо в ленте новостей.</p>
           <div style="overflow-x:auto;">
             <table class="tbl">
-              <thead><tr><th>Пользователь</th><th>@Логин</th><th>Город</th><th>Статус</th><th>Уровень</th><th>Действие</th></tr></thead>
+              <thead><tr><th>Пользователь</th><th>@Логин</th><th>Город</th><th>Секретное слово (SHA-256)</th><th>Уровень</th><th>Действие</th></tr></thead>
               <tbody>
                 ${allUsers.map(u => `
                   <tr>
-                    <td><strong>${esc(u.name)}</strong></td>
+                    <td><strong>${esc(u.name)}</strong> ${isOwnerUser(u) ? '<span class="owner-tag">👑 Владелец</span>' : ''}</td>
                     <td>@${esc(u.username || '-')}</td>
                     <td>${esc(u.city || '-')}</td>
-                    <td>${(u.isOwner || u.id === OWNER_ID) ? '<span class="owner-tag">👑 Владелец</span>' : 'Активен'}</td>
+                    <td style="font-family:monospace; color:var(--sec);">${isOwnerUser(u) ? 'Заблокировано' : (u.secretHash ? '🔒 Защищено (хеш)' : 'Не задано')}</td>
                     <td>⚡ Ур. ${getLevelInfo(u.xp || 0).lvl} (${u.xp || 0} XP)</td>
                     <td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Профиль</button></td>
                   </tr>
@@ -1066,12 +1074,38 @@
       toast(p.pinned ? 'Запись откреплена' : '📌 Запись закреплена вверху ленты!');
     }
 
+    async function deletePost(postId) {
+      if (!isOwnerUser(state.me)) { toast('⛔ Удалять любые посты может только Создатель!'); return; }
+      const p = db.posts[postId];
+      if (!p) return;
+      await pubEvt('DEL_POST', { id: postId });
+      toast('🗑️ Пост удалён Создателем');
+    }
+
+    async function deleteComment(postId, commentId) {
+      const p = db.posts[postId];
+      if (!p) return;
+      const isPostAuthor = p.authorId === state.me.id;
+      const isCreator = isOwnerUser(state.me);
+      if (!isPostAuthor && !isCreator) {
+        toast('⛔ Удалять комментарии может только автор поста или Создатель!');
+        return;
+      }
+      const comments = (p.comments || []).filter(c => c.id !== commentId);
+      await pubEvt('POST', { ...p, comments, updatedAt: Date.now() });
+      toast('🗑️ Комментарий удалён');
+    }
+
     function postsHtml(list) {
       if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей пока нет</div>';
+      const iAmCreator = isOwnerUser(state.me);
       return list.map(p => {
         const a = db.users[p.authorId];
         const liked = (p.likes || []).includes(state.me.id);
-        const canPin = (p.authorId === state.me.id || state.me.isOwner) && hasLevel(3);
+        const isMyPost = p.authorId === state.me.id;
+        const canPin = (isMyPost || iAmCreator) && hasLevel(3);
+        const canDeleteCommentsOnThisPost = isMyPost || iAmCreator;
+
         return `
           <div class="card ${p.pinned ? 'pinned-post' : ''}">
             ${p.pinned ? '<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">📌 ЗАКРЕПЛЁННАЯ ЗАПИСЬ</div>' : ''}
@@ -1083,7 +1117,10 @@
                   <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
                 </div>
               </div>
-              ${canPin ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')" title="Привилегия 3-го уровня">${p.pinned ? 'Открепить' : '📌 Закрепить'}</button>` : ''}
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${canPin ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')" title="Привилегия 3-го уровня">${p.pinned ? 'Открепить' : '📌 Закрепить'}</button>` : ''}
+                ${iAmCreator ? `<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')" title="Удалить пост (Создатель)">🗑️</button>` : ''}
+              </div>
             </div>
             <div style="white-space:pre-wrap;">${esc(p.text)}</div>
             ${p.img ? `<img src="${p.img}" class="p-img"/>` : ''}
@@ -1091,7 +1128,21 @@
               <button class="pill ${liked ? 'liked' : ''}" onclick="likePost('${p.id}')">❤️ ${(p.likes || []).length}</button>
               <button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
             </div>
-            ${(p.comments || []).map(c => { const ca = db.users[c.authorId]; return `<div class="c-item">${avHtml(ca, 'av-sm')}<div class="c-body"><strong>${nameHtml(ca)}</strong>${badgesHtml(ca)}<div>${esc(c.text)}</div></div></div>`; }).join('')}
+            ${(p.comments || []).map(c => {
+              const ca = db.users[c.authorId];
+              return `
+                <div class="c-item">
+                  ${avHtml(ca, 'av-sm')}
+                  <div class="c-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <div><strong>${nameHtml(ca)}</strong>${badgesHtml(ca)}</div>
+                      ${canDeleteCommentsOnThisPost ? `<button class="del-x" onclick="deleteComment('${p.id}','${c.id}')" title="Удалить комментарий">✕</button>` : ''}
+                    </div>
+                    <div>${esc(c.text)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
             <div style="display:flex; gap:8px; margin-top:8px;">
               <input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" />
               <button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button>
