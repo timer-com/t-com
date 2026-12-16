@@ -1,91 +1,94 @@
-# Социальная сеть tc.com (Рабочий магазин, VK Видео и облачная синхронизация)
+# Социальная сеть tc.com (Полный код + игры Бастион 2.0 и Нео-Сити)
 
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tc.com — Социальная сеть нового поколения</title>
+  <title>tc.com — Социальная сеть и игровое пространство</title>
   <style>
     :root {
-      --bg: #eef2ff; --card: rgba(255,255,255,0.92); --hover: #f1f5f9;
-      --accent: #4f46e5; --accent2: #ec4899; --grad: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+      --bg: #eef2ff; --card: rgba(255,255,255,0.93); --accent: #4f46e5; --accent2: #ec4899;
+      --grad: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
       --text: #0f172a; --sec: #475569; --muted: #94a3b8; --border: #e2e8f0;
       --online: #10b981; --like: #f43f5e; --r: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: radial-gradient(circle at top left, #e0e7ff, #fae8ff, #f1f5f9); min-height: 100vh; color: var(--text); font-size: 14px; }
     a { color: var(--accent); text-decoration: none; cursor: pointer; }
-    a:hover { text-decoration: underline; }
-    header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
-    .h-in { width: 100%; max-width: 1100px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+    .h-in { width: 100%; max-width: 1120px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .logo { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; cursor: pointer; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .logo-b { background: var(--grad); -webkit-text-fill-color: #fff; color: #fff; padding: 2px 9px; border-radius: 9px; font-size: 16px; }
     .srv { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; cursor: pointer; background: #e0f2fe; color: #0369a1; }
     .srv.on { background: #dcfce7; color: #15803d; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .search input { width: 210px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 0 12px; outline: none; }
+    .search input { width: 200px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 0 12px; outline: none; }
     .xp-pill { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 12px; cursor: pointer; border: 1px solid #fcd34d; }
     .owner-tag { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
     .lvl-tag { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
     .av { width: 38px; height: 38px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
     .av img { width: 100%; height: 100%; object-fit: cover; }
-    .av-lg { width: 92px; height: 92px; font-size: 30px; }
-    .av-md { width: 46px; height: 46px; font-size: 17px; }
+    .av-lg { width: 88px; height: 88px; font-size: 28px; }
+    .av-md { width: 44px; height: 44px; font-size: 16px; }
     .av-sm { width: 28px; height: 28px; font-size: 11px; }
-    .on-dot { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--online); border: 2px solid #fff; }
-    .wrap { width: 100%; max-width: 1100px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 205px 1fr; gap: 16px; }
+    .on-dot { position: absolute; bottom: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: var(--online); border: 2px solid #fff; }
+    .wrap { width: 100%; max-width: 1120px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 205px 1fr; gap: 16px; }
     .side { display: flex; flex-direction: column; gap: 4px; }
     .nav { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--sec); transition: 0.15s; }
-    .nav:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+    .nav:hover { background: rgba(255,255,255,0.65); color: var(--text); }
     .nav.act { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(79,70,229,0.12); }
     .bdg { background: var(--accent2); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
-    .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
+    .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
     .card.pinned-post { border: 2px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%); }
     .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn { background: var(--grad); color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
+    .btn { background: var(--grad); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-sec { background: #ede9fe; color: #5b21b6; }
     .btn-gray { background: #f1f5f9; color: var(--sec); }
     .btn-danger { background: #ffe4e6; color: #e11d48; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
-    input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
+    input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
     input:focus, textarea:focus { border-color: var(--accent); }
     .fg { margin-bottom: 10px; }
     .fg label { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; font-weight: 600; }
     .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .p-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; margin: 10px 0; }
+    .p-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px; margin: 10px 0; }
     .pill { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; color: var(--sec); padding: 5px 12px; border-radius: 16px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; }
     .pill.liked { background: #ffe4e6; color: var(--like); }
     .c-item { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
     .c-body { background: #f8fafc; padding: 6px 10px; border-radius: 10px; flex: 1; }
     .del-x { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; font-weight: 700; padding: 2px 5px; border-radius: 6px; }
     .del-x:hover { color: #e11d48; background: #ffe4e6; }
-    .cover { height: 130px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
-    .chat-box { display: grid; grid-template-columns: 255px 1fr; height: 520px; padding: 0; overflow: hidden; }
+    .cover { height: 125px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
+    .chat-box { display: grid; grid-template-columns: 245px 1fr; height: 500px; padding: 0; overflow: hidden; }
     .chat-list { border-right: 1px solid var(--border); overflow-y: auto; }
     .chat-u { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
     .chat-u.act, .chat-u:hover { background: #eef2ff; }
-    .chat-main { display: flex; flex-direction: column; height: 520px; }
+    .chat-main { display: flex; flex-direction: column; height: 500px; }
     .chat-msgs { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
     .msg { max-width: 74%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
     .msg.in { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
     .msg.out { background: var(--grad); color: #fff; align-self: flex-end; }
-    .auth-grid { max-width: 840px; margin: 36px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: center; }
+    .auth-grid { max-width: 840px; margin: 32px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: center; }
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
     .modal.open { display: flex; }
-    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 470px; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
     .tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    .perk-card { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; gap: 10px; }
+    .perk-card { display: flex; justify-content: space-between; align-items: center; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: #fff; gap: 10px; }
     .perk-card.unlocked { border-color: #86efac; background: #f0fdf4; }
     .perk-card.locked { opacity: 0.72; background: #f8fafc; }
-    .theme-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .theme-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
     .prod-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .prod-img { width: 100%; height: 170px; object-fit: cover; background: linear-gradient(135deg, #e0e7ff, #f3e8ff); display: flex; align-items: center; justify-content: center; font-size: 40px; }
-    .vid-player { width: 100%; max-height: 360px; border-radius: 10px; background: #000; margin: 8px 0; }
+    .prod-img { width: 100%; height: 160px; object-fit: cover; background: linear-gradient(135deg, #e0e7ff, #f3e8ff); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+    .vid-player { width: 100%; max-height: 350px; border-radius: 10px; background: #000; margin: 8px 0; }
+    .game-wrap { background: #090d16; border-radius: 14px; padding: 14px; color: #f8fafc; border: 1px solid #1e293b; }
+    .game-hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #111827; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+    .game-canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #050811; border: 1px solid #334155; cursor: crosshair; touch-action: none; }
+    .game-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     @media (max-width: 768px) {
       .wrap, .auth-grid, .chat-box { grid-template-columns: 1fr; }
       .side { flex-direction: row; overflow-x: auto; }
@@ -103,7 +106,7 @@
       </div>
       <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск по имени или @логину..." oninput="onSearch(this.value)" /></div>
       <div style="display:none; align-items:center; gap:10px;" id="hRight">
-        <span class="xp-pill" id="xpBadge" onclick="nav('quests')" title="Уровни и привилегии tc.com">⚡ 0 XP • Ур. 1</span>
+        <span class="xp-pill" id="xpBadge" onclick="nav('quests')">⚡ 0 XP • Ур. 1</span>
         <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="nav('profile', state.me.id)">
           <span id="hName" style="font-weight:700;"></span>
           <div id="hAv"></div>
@@ -112,159 +115,123 @@
     </div>
   </header>
 
-  <!-- ВХОД И РЕГИСТРАЦИЯ ПО ЛОГИНУ (БЕЗ ПОЧТЫ) -->
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
-      <h1 style="font-size:30px; font-weight:900; margin-bottom:12px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — вход по @логину и система уровней</h1>
-      <p style="color:var(--sec); font-size:15px; margin-bottom:16px;">Никаких писем и спама — придумывай уникальный <strong>@логин</strong> и сразу входи в сеть! Прокачивай уровень и открывай реальные возможности платформы.</p>
-      <div class="card" style="background:rgba(255,255,255,0.75);">
-        <strong>🎁 Зачем качать уровни в tc.com:</strong>
-        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.7;">
-          <li><strong>Уровень 2 (100 XP):</strong> 🎨 Выбор цветных тем и обложек профиля.</li>
-          <li><strong>Уровень 3 (200 XP):</strong> 📌 Закрепление важного поста в самом верху ленты.</li>
-          <li><strong>Уровень 4 (300 XP):</strong> ✨ Золотое неоновое свечение имени и VIP-статус.</li>
-          <li><strong>Уровень 5 (400 XP):</strong> 🚀 Создание собственных сообществ и клубов.</li>
+      <h1 style="font-size:28px; font-weight:900; margin-bottom:10px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — вход по @логину, игры и уровни</h1>
+      <p style="color:var(--sec); font-size:14px; margin-bottom:14px;">Придумывай уникальный <strong>@логин</strong>, общайся, смотри VK Видео, торгуй в магазине и играй во встроенные игры <strong>«Бастион 2.0»</strong> и <strong>«Нео-Сити»</strong>!</p>
+      <div class="card" style="background:rgba(255,255,255,0.78);">
+        <strong>🎁 Привилегии уровней tc.com:</strong>
+        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.65;">
+          <li><strong>Ур. 2 (100 XP):</strong> 🎨 Выбор цветных тем профиля.</li>
+          <li><strong>Ур. 3 (200 XP):</strong> 📌 Закрепление поста в топе ленты.</li>
+          <li><strong>Ур. 4 (300 XP):</strong> ✨ VIP-свечение имени по всей сети.</li>
+          <li><strong>Ур. 5 (400 XP):</strong> 🚀 Создание собственных сообществ.</li>
         </ul>
       </div>
     </div>
-
     <div>
       <div class="card">
         <div class="ctitle">Вход в tc.com</div>
-        <div class="fg"><label>Ваш @логин</label><input type="text" id="lUser" placeholder="Например: alex" autocomplete="username" /></div>
+        <div class="fg"><label>Ваш @логин</label><input id="lUser" placeholder="Например: alex" autocomplete="username" /></div>
         <div class="fg"><label>Пароль</label><input type="password" id="lPass" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" /></div>
         <button class="btn" style="width:100%;" onclick="doLogin()">Войти в аккаунт</button>
-        <div style="text-align:center; margin-top:10px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Сброс по секретному слову</a></div>
+        <div style="text-align:center; margin-top:8px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Сброс по секретному слову</a></div>
       </div>
-
       <div class="card">
         <div class="ctitle">Быстрая регистрация</div>
         <div class="fg"><input id="rName" placeholder="Имя и фамилия" /></div>
         <div class="fg"><input id="rUser" placeholder="Придумайте @логин (латиница, от 3 букв)" autocomplete="off" /></div>
         <div class="fg"><input id="rCity" placeholder="Город" /></div>
-        <div class="fg"><input type="password" id="rPass" placeholder="Пароль (минимум 6 символов)" autocomplete="new-password" /></div>
-        <div class="fg"><input id="rSecret" placeholder="Секретное слово (для восстановления пароля)" autocomplete="off" /></div>
-        <button class="btn btn-sec" style="width:100%;" onclick="registerNow()">Создать аккаунт и получить +100 ⚡</button>
+        <div class="fg"><input type="password" id="rPass" placeholder="Пароль (от 6 символов)" autocomplete="new-password" /></div>
+        <div class="fg"><input id="rSecret" placeholder="Секретное слово (для сброса пароля)" autocomplete="off" /></div>
+        <button class="btn btn-sec" style="width:100%;" onclick="registerNow()">Создать аккаунт (+100 ⚡)</button>
       </div>
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ КАБИНЕТ -->
   <div id="appView" class="wrap" style="display:none;">
     <aside class="side">
       <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Моя страница</div>
       <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента</div>
-      <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Уровни и Бонусы</div>
+      <div class="nav" id="n-games" onclick="nav('games')">🎮 Игры</div>
+      <div class="nav" id="n-quests" onclick="nav('quests')">⚡ Уровни</div>
       <div class="nav" id="n-messages" onclick="nav('messages')"><span>💬 Мессенджер</span><span class="bdg" id="msgBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
       <div class="nav" id="n-market" onclick="nav('market')">🛍️ Магазин</div>
       <div class="nav" id="n-friends" onclick="nav('friends')"><span>👥 Друзья</span><span class="bdg" id="frBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Сообщества</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
-      <div class="nav" id="n-owner_panel" style="display:none; color:#c2410c; background:#fff7ed;" onclick="nav('owner_panel')">👑 Панель владельца</div>
+      <div class="nav" id="n-owner_panel" style="display:none; color:#c2410c; background:#fff7ed;" onclick="nav('owner_panel')">👑 Владелец</div>
       <div class="nav" onclick="openModal('netModal')" style="font-size:12px; color:var(--accent);">📡 Облако</div>
       <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
     <main id="main"></main>
   </div>
 
-  <!-- МОДАЛКИ -->
-  <div class="modal" id="forgotModal">
-    <div class="mbox">
-      <div class="ctitle"><span>Восстановление пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
-      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Введите ваш <strong>@логин</strong> и <strong>секретное слово</strong>, которое вы задали при регистрации.</p>
-      <div class="fg"><label>Ваш @логин</label><input id="fUser" placeholder="Например: alex" autocomplete="off" /></div>
-      <div class="fg"><label>Секретное слово</label><input id="fSecWord" placeholder="Введите секретное слово" autocomplete="off" /></div>
-      <div class="fg"><label>Новый пароль (от 6 символов)</label><input type="password" id="fSecPass" autocomplete="new-password" /></div>
-      <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить новый пароль</button>
-    </div>
-  </div>
+  <div class="modal" id="forgotModal"><div class="mbox">
+    <div class="ctitle"><span>Восстановление пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
+    <div class="fg"><label>Ваш @логин</label><input id="fUser" autocomplete="off" /></div>
+    <div class="fg"><label>Секретное слово</label><input id="fSecWord" autocomplete="off" /></div>
+    <div class="fg"><label>Новый пароль (от 6 символов)</label><input type="password" id="fSecPass" autocomplete="new-password" /></div>
+    <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить пароль</button>
+  </div></div>
 
-  <div class="modal" id="editModal">
-    <div class="mbox">
-      <div class="ctitle"><span>Редактировать профиль</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
-      <div class="fg"><label>Имя</label><input id="eName" /></div>
-      <div class="fg"><label>Статус</label><input id="eStatus" /></div>
-      <div class="fg"><label>Город</label><input id="eCity" /></div>
-      <div class="fg" id="themePickerGroup">
-        <label>🎨 Цвет обложки профиля (открывается со 2-го уровня)</label>
-        <div style="display:flex; gap:10px; margin-top:4px;" id="themeSwatches"></div>
-      </div>
-      <div class="fg"><label>Аватарка</label><input type="file" id="eFile" accept="image/*" /></div>
-      <button class="btn" style="width:100%;" onclick="saveProfile()">Сохранить</button>
-    </div>
-  </div>
+  <div class="modal" id="editModal"><div class="mbox">
+    <div class="ctitle"><span>Редактировать профиль</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
+    <div class="fg"><label>Имя</label><input id="eName" /></div>
+    <div class="fg"><label>Статус</label><input id="eStatus" /></div>
+    <div class="fg"><label>Город</label><input id="eCity" /></div>
+    <div class="fg"><label>🎨 Тема обложки (со 2-го уровня)</label><div style="display:flex; gap:10px; margin-top:4px;" id="themeSwatches"></div></div>
+    <div class="fg"><label>Аватарка</label><input type="file" id="eFile" accept="image/*" /></div>
+    <button class="btn" style="width:100%;" onclick="saveProfile()">Сохранить</button>
+  </div></div>
 
-  <div class="modal" id="commModal">
-    <div class="mbox">
-      <div class="ctitle"><span>Новое сообщество</span><span style="cursor:pointer;" onclick="closeModal('commModal')">✕</span></div>
-      <div class="fg"><input id="cName" placeholder="Название" /></div>
-      <div class="fg"><input id="cCat" placeholder="Тематика" /></div>
-      <div class="fg"><textarea id="cDesc" rows="2" placeholder="Описание"></textarea></div>
-      <button class="btn" style="width:100%;" onclick="createComm()">Создать</button>
-    </div>
-  </div>
+  <div class="modal" id="commModal"><div class="mbox">
+    <div class="ctitle"><span>Новое сообщество</span><span style="cursor:pointer;" onclick="closeModal('commModal')">✕</span></div>
+    <div class="fg"><input id="cName" placeholder="Название" /></div>
+    <div class="fg"><input id="cCat" placeholder="Тематика" /></div>
+    <div class="fg"><textarea id="cDesc" rows="2" placeholder="Описание"></textarea></div>
+    <button class="btn" style="width:100%;" onclick="createComm()">Создать</button>
+  </div></div>
 
-  <div class="modal" id="vidModal">
-    <div class="mbox">
-      <div class="ctitle"><span>🎬 Загрузить видео (до 30 минут)</span><span style="cursor:pointer;" onclick="closeModal('vidModal')">✕</span></div>
-      <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Например: Обзор Казани или мой влог" /></div>
-      <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2" placeholder="О чём это видео?"></textarea></div>
-      <div class="fg">
-        <label>1. Ссылка на VK Видео / YouTube / прямой MP4-файл (работает на всех устройствах)</label>
-        <input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." />
-      </div>
-      <div class="fg">
-        <label>2. Или выберите видеофайл с устройства (MP4, WebM, MOV — до 30:00)</label>
-        <input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" />
-        <div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:5px;"></div>
-      </div>
-      <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
-    </div>
-  </div>
+  <div class="modal" id="vidModal"><div class="mbox">
+    <div class="ctitle"><span>🎬 Загрузить видео (до 30 минут)</span><span style="cursor:pointer;" onclick="closeModal('vidModal')">✕</span></div>
+    <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Например: Обзор Казани" /></div>
+    <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2" placeholder="О чём это видео?"></textarea></div>
+    <div class="fg"><label>1. Ссылка на VK Видео / YouTube / MP4 (работает на всех устройствах)</label><input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." /></div>
+    <div class="fg"><label>2. Или видеофайл с устройства (до 30:00)</label><input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" /><div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:4px;"></div></div>
+    <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
+  </div></div>
 
-  <div class="modal" id="grpModal">
-    <div class="mbox">
-      <div class="ctitle"><span>🔒 Создать закрытую группу в мессенджере</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
-      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Закрытую группу видят только приглашённые участники. Переписка скрыта от остальных пользователей.</p>
-      <div class="fg"><label>Название закрытой группы</label><input id="gName" placeholder="Например: Секретный штаб или Команда" /></div>
-      <div class="fg">
-        <label>Выберите участников группы:</label>
-        <div id="gMembersList" style="max-height:180px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:8px;"></div>
-      </div>
-      <button class="btn" style="width:100%;" onclick="createPrivateGroup()">Создать закрытый чат</button>
-    </div>
-  </div>
+  <div class="modal" id="grpModal"><div class="mbox">
+    <div class="ctitle"><span>🔒 Закрытая группа в мессенджере</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
+    <div class="fg"><label>Название группы</label><input id="gName" placeholder="Например: Секретный штаб" /></div>
+    <div class="fg"><label>Участники:</label><div id="gMembersList" style="max-height:170px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:8px;"></div></div>
+    <button class="btn" style="width:100%;" onclick="createPrivateGroup()">Создать закрытый чат</button>
+  </div></div>
 
-  <div class="modal" id="prodModal">
-    <div class="mbox">
-      <div class="ctitle"><span>🛍️ Выставить товар на продажу</span><span style="cursor:pointer;" onclick="closeModal('prodModal')">✕</span></div>
-      <div class="fg"><label>Название товара или услуги</label><input id="prTitle" placeholder="Например: Игровые наушники или Дизайн аватарки" /></div>
-      <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="Например: 1500" /></div>
-      <div class="fg"><label>Описание товара</label><textarea id="prDesc" rows="2" placeholder="Состояние, город, условия передачи..."></textarea></div>
-      <div class="fg"><label>Фотография товара</label><input type="file" id="prFile" accept="image/*" /></div>
-      <button class="btn" id="prSubBtn" style="width:100%;" onclick="publishProduct()">Разместить в магазине (+20 ⚡)</button>
-    </div>
-  </div>
+  <div class="modal" id="prodModal"><div class="mbox">
+    <div class="ctitle"><span>🛍️ Выставить товар</span><span style="cursor:pointer;" onclick="closeModal('prodModal')">✕</span></div>
+    <div class="fg"><label>Название товара</label><input id="prTitle" placeholder="Например: Наушники или Дизайн" /></div>
+    <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="1500" /></div>
+    <div class="fg"><label>Описание</label><textarea id="prDesc" rows="2" placeholder="Состояние, город..."></textarea></div>
+    <div class="fg"><label>Фото товара</label><input type="file" id="prFile" accept="image/*" /></div>
+    <button class="btn" id="prSubBtn" style="width:100%;" onclick="publishProduct()">Разместить (+20 ⚡)</button>
+  </div></div>
 
-  <div class="modal" id="netModal">
-    <div class="mbox">
-      <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
-      <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах для мгновенного обмена постами, товарами, видео и чатами.</p>
-      <div class="fg"><input id="topicInp" /></div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-sm" onclick="saveTopic()">Сохранить топик</button>
-        <button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button>
-      </div>
+  <div class="modal" id="netModal"><div class="mbox">
+    <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
+    <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах.</p>
+    <div class="fg"><input id="topicInp" /></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-sm" onclick="saveTopic()">Сохранить</button>
+      <button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button>
     </div>
-  </div>
+  </div></div>
 
   <div id="toasts" style="position:fixed; bottom:18px; right:18px; z-index:300; display:flex; flex-direction:column; gap:8px;"></div>
 
   <script>
-    // ========================================================================
-    // КРИПТОГРАФИЯ (SHA-256 + СОЛЬ), ОБЛАЧНЫЙ СЕРВЕР И ЗАЩИТА ВЛАДЕЛЬЦА
-    // ========================================================================
     const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
     const DB_KEY = 'tc_db_' + TOPIC;
@@ -282,10 +249,11 @@
     ];
 
     let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {}, deletedPosts: {} };
-    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
+    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, gameTab: 'bastion', chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
     const localVideoUrls = {};
     const videoChunkStore = {};
+    let activeGameLoop = null;
     let bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
@@ -304,14 +272,13 @@
     function normUser(s) { return String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, ''); }
     function fmtDur(sec) { const m = Math.floor(sec / 60); const s = Math.floor(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
     function isOwnerUser(u) { return Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME)); }
-    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
+    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4200); }
 
     async function fetchT(url, opt = {}, ms = 6000) {
       const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
       try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    // Компактное сжатие фото (~2-3 КБ) чтобы гарантированно помещалось в лимит одного сообщения ntfy.sh (4096 байт)
     function compressImageFile(file, maxW = 240, quality = 0.52) {
       return new Promise(resolve => {
         const reader = new FileReader();
@@ -322,8 +289,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             let res = canvas.toDataURL('image/jpeg', quality);
             if (res.length > 3200) res = canvas.toDataURL('image/jpeg', 0.35);
             resolve(res.length <= 3600 ? res : '');
@@ -355,9 +321,8 @@
           status: 'Создатель и владелец социальной сети tc.com 👑', city: 'Казань',
           xp: 1500, dailyClaimed: '', friends: [], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: 1
         });
-      } else {
-        db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID]);
-      }
+      } else { db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID]); }
+
       if (!db.comms['c_1']) db.comms['c_1'] = { id: 'c_1', name: 'tc.com | Официальный клуб', cat: 'Технологии', desc: 'Главное сообщество платформы tc.com', members: [OWNER_ID], updatedAt: 1 };
       const welcomePostText = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) {
@@ -369,15 +334,12 @@
       saveDB();
     }
 
-    function saveDB() {
-      try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) {}
-    }
+    function saveDB() { try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) {} }
 
     async function sendRawCloud(evt) {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
       try {
-        const bodyStr = JSON.stringify(evt);
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: bodyStr }, 6000);
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: JSON.stringify(evt) }, 6000);
         if (r.ok) { setSrvOnline(true); return true; }
       } catch (e) {}
       return false;
@@ -388,11 +350,7 @@
       const evt = { id: gid('e'), type, payload, ts: Date.now() };
       applyEvt(evt, true);
       const ok = await sendRawCloud(evt);
-      // Если сообщение с картинкой превысило лимит брокера ntfy.sh (413), отправляем повторно без тяжёлого фото, чтобы карточка товара/поста точно дошла
-      if (!ok && payload && payload.img) {
-        const lightPayload = { ...payload, img: '' };
-        await sendRawCloud({ id: gid('e'), type, payload: lightPayload, ts: Date.now() });
-      }
+      if (!ok && payload && payload.img) await sendRawCloud({ id: gid('e'), type, payload: { ...payload, img: '' }, ts: Date.now() });
     }
 
     function applyEvt(evt, local) {
@@ -407,9 +365,7 @@
           if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); }
         }
       } else if (type === 'POST' && payload?.id) {
-        if (!db.deletedPosts[payload.id] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) {
-          db.posts[payload.id] = payload; ch = true;
-        }
+        if (!db.deletedPosts[payload.id] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) { db.posts[payload.id] = payload; ch = true; }
       } else if (type === 'DEL_POST' && payload?.id) {
         db.deletedPosts[payload.id] = true;
         if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; }
@@ -417,45 +373,33 @@
         if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
       } else if (type === 'VIDEO' && payload?.id) {
         const prevSrc = db.videos[payload.id]?.src || '';
-        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) {
-          db.videos[payload.id] = { ...payload, src: payload.src || prevSrc };
-          ch = true;
-        }
+        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = { ...payload, src: payload.src || prevSrc }; ch = true; }
       } else if (type === 'VID_CHUNK' && payload?.vidId) {
         const { vidId, idx, total, data, mime } = payload;
         if (!videoChunkStore[vidId]) videoChunkStore[vidId] = { total, mime: mime || 'video/mp4', parts: {} };
         videoChunkStore[vidId].parts[idx] = data;
-        const collected = Object.keys(videoChunkStore[vidId].parts).length;
-        if (collected === total) {
+        if (Object.keys(videoChunkStore[vidId].parts).length === total) {
           let fullB64 = '';
           for (let i = 0; i < total; i++) fullB64 += (videoChunkStore[vidId].parts[i] || '');
           const dataUrl = `data:${videoChunkStore[vidId].mime};base64,${fullB64}`;
           localVideoUrls[vidId] = dataUrl;
-          if (db.videos[vidId]) {
-            db.videos[vidId].src = dataUrl;
-            ch = true;
-          }
+          if (db.videos[vidId]) { db.videos[vidId].src = dataUrl; ch = true; }
         }
       } else if (type === 'PRODUCT' && payload?.id) {
         const prevImg = db.products[payload.id]?.img || '';
-        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) {
-          db.products[payload.id] = { ...payload, img: payload.img || prevImg };
-          ch = true;
-        }
+        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = { ...payload, img: payload.img || prevImg }; ch = true; }
       } else if (type === 'GROUP' && payload?.id) {
         if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; }
       } else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
         db.msgs[payload.id] = payload; ch = true;
-        const isForMe = payload.groupId
-          ? (db.groups[payload.groupId]?.members || []).includes(state.me?.id) && payload.fromId !== state.me?.id
-          : (state.me && payload.toId === state.me.id);
+        const isForMe = payload.groupId ? (db.groups[payload.groupId]?.members || []).includes(state.me?.id) && payload.fromId !== state.me?.id : (state.me && payload.toId === state.me.id);
         if (!local && isForMe && Date.now() - payload.createdAt < 60000) {
           const activeTarget = payload.groupId ? (state.chatType === 'group' && state.chatId === payload.groupId) : (state.chatType === 'user' && state.chatId === payload.fromId);
           if (state.view === 'messages' && activeTarget) renderChat();
-          else { state.unread++; syncHeader(); toast(payload.groupId ? 'Новое сообщение в закрытой группе!' : 'Новое сообщение!'); }
+          else { state.unread++; syncHeader(); toast(payload.groupId ? 'Сообщение в закрытой группе!' : 'Новое сообщение!'); }
         } else if (state.view === 'messages') renderChat();
       }
-      if (ch) { saveDB(); if (state.me) render(); }
+      if (ch) { saveDB(); if (state.me && state.view !== 'games') render(); }
     }
 
     function setSrvOnline(on) {
@@ -469,20 +413,16 @@
         const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 5000);
         if (r.ok) {
           setSrvOnline(true);
-          const lines = (await r.text()).trim().split('\n');
-          for (const l of lines) {
+          for (const l of (await r.text()).trim().split('\n')) {
             if (!l) continue;
-            try {
-              const w = JSON.parse(l);
-              if (w.message) applyEvt(JSON.parse(w.message), false);
-            } catch (e) {}
+            try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {}
           }
         }
       } catch (e) { setSrvOnline(false); }
     }
 
     async function syncAll() {
-      toast('Синхронизация данных с облаком...');
+      toast('Синхронизация с облаком...');
       for (const u of Object.values(db.users)) await pubEvt('USER', { ...u, avatar: (u.avatar && u.avatar.length <= 3200) ? u.avatar : '' });
       for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img: (p.img && p.img.length <= 3200) ? p.img : '' });
       for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img: (pr.img && pr.img.length <= 3200) ? pr.img : '' });
@@ -493,50 +433,36 @@
     }
     function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('24h'); toast('Топик обновлён'); }
 
-    // ========================================================================
-    // СИСТЕМА УРОВНЕЙ И РЕАЛЬНЫХ ПРИВИЛЕГИЙ TC.COM
-    // ========================================================================
+    // УРОВНИ И ПРИВИЛЕГИИ
     function getLevelInfo(xp = 0) {
       const lvl = Math.floor(xp / 100) + 1;
       const titles = ['Новичок', 'Стилист (Темы)', 'Лидер мнений (Закреп)', 'VIP-звезда (Свечение)', 'Архитектор (Клубы)', 'Легенда tc.com'];
       return { lvl, title: titles[Math.min(lvl - 1, titles.length - 1)], progress: xp % 100 };
     }
-
-    function hasLevel(minLvl) {
-      if (!state.me) return false;
-      if (isOwnerUser(state.me)) return true;
-      return getLevelInfo(state.me.xp || 0).lvl >= minLvl;
-    }
-
+    function hasLevel(minLvl) { return state.me ? (isOwnerUser(state.me) || getLevelInfo(state.me.xp || 0).lvl >= minLvl) : false; }
     async function addXP(amount, reason) {
       if (!state.me) return;
       const prevLvl = getLevelInfo(state.me.xp || 0).lvl;
       const newXp = (state.me.xp || 0) + amount;
       const newLvl = getLevelInfo(newXp).lvl;
-      const updated = { ...state.me, xp: newXp, updatedAt: Date.now() };
-      await pubEvt('USER', updated);
-      if (newLvl > prevLvl) toast(`🎉 НОВЫЙ УРОВЕНЬ ${newLvl}! Открыта новая привилегия!`);
-      else toast(`+${amount} ⚡ XP: ${reason}`);
+      await pubEvt('USER', { ...state.me, xp: newXp, updatedAt: Date.now() });
+      toast(newLvl > prevLvl ? `🎉 НОВЫЙ УРОВЕНЬ ${newLvl}!` : `+${amount} ⚡ XP: ${reason}`);
     }
-
     async function claimDailyBonus() {
       const today = new Date().toISOString().slice(0, 10);
-      if (state.me.dailyClaimed === today) { toast('Сегодня вы уже забрали ежедневный бонус!'); return; }
-      const updated = { ...state.me, xp: (state.me.xp || 0) + 50, dailyClaimed: today, updatedAt: Date.now() };
-      await pubEvt('USER', updated);
-      toast('⚡ +50 XP получено за ежедневный визит!');
+      if (state.me.dailyClaimed === today) { toast('Сегодня бонус уже получен!'); return; }
+      await pubEvt('USER', { ...state.me, xp: (state.me.xp || 0) + 50, dailyClaimed: today, updatedAt: Date.now() });
+      toast('⚡ +50 XP за ежедневный вход!');
     }
 
-    // ========================================================================
-    // АВТОРИЗАЦИЯ, БЫСТРАЯ РЕГИСТРАЦИЯ ПО ЛОГИНУ И СБРОС ПО СЕКРЕТНОМУ СЛОВУ
-    // ========================================================================
+    // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
     async function boot() {
       document.getElementById('topicInp').value = TOPIC;
       await initDB();
       pollCloud('24h');
       setInterval(() => pollCloud('3m'), 5000);
       if (state.uid && db.users[state.uid]) enterApp(db.users[state.uid]);
-      else { document.getElementById('authView').style.display = 'grid'; }
+      else document.getElementById('authView').style.display = 'grid';
     }
 
     function enterApp(u) {
@@ -546,27 +472,20 @@
       document.getElementById('hSearch').style.display = 'block';
       document.getElementById('hRight').style.display = 'flex';
       document.getElementById('n-owner_panel').style.display = isOwnerUser(u) ? 'flex' : 'none';
-      syncHeader();
-      render();
+      syncHeader(); render();
     }
 
     async function doLogin() {
-      if (Date.now() < state.lockUntil) { toast('Слишком много попыток. Подождите 30 секунд.'); return; }
+      if (Date.now() < state.lockUntil) { toast('Подождите 30 секунд.'); return; }
       const uname = normUser(document.getElementById('lUser').value);
-      const pass = document.getElementById('lPass').value;
       const u = Object.values(db.users).find(x => normUser(x.username) === uname);
-      if (!u) { state.loginFails++; toast('Неверный @логин или пароль'); return; }
-      const h = await hashSecret(pass, u.salt || '');
-      if (h !== u.passHash) {
+      if (!u || (await hashSecret(document.getElementById('lPass').value, u.salt || '')) !== u.passHash) {
         state.loginFails++;
-        if (state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Вход заблокирован на 30 сек.'); }
+        if (state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Блокировка на 30 сек.'); }
         else toast('Неверный @логин или пароль');
         return;
       }
-      state.loginFails = 0;
-      state.uid = u.id;
-      setStore('tc_uid', u.id);
-      enterApp(u);
+      state.loginFails = 0; state.uid = u.id; setStore('tc_uid', u.id); enterApp(u);
     }
 
     async function registerNow() {
@@ -575,71 +494,31 @@
       const city = document.getElementById('rCity').value.trim() || 'Не указан';
       const pass = document.getElementById('rPass').value;
       const sec = document.getElementById('rSecret').value.trim().toLowerCase();
-
-      if (!name) { toast('Введите ваше имя'); return; }
-      if (uname.length < 3) { toast('Логин должен содержать минимум 3 латинские буквы или цифры'); return; }
-      if (pass.length < 6) { toast('Пароль должен содержать минимум 6 символов'); return; }
-      if (!sec) { toast('Укажите секретное слово для восстановления пароля'); return; }
-      if (Object.values(db.users).some(u => normUser(u.username) === uname)) {
-        toast(`Логин @${uname} уже занят! Выберите другой.`); return;
-      }
-
-      const salt = genSalt();
-      const id = gid('u');
-      const u = {
-        id, name, username: uname, salt, theme: 'default',
-        passHash: await hashSecret(pass, salt),
-        secretHash: await hashSecret(sec, salt),
-        isOwner: false, noPasswordReset: false, avatar: '',
-        status: 'Новый участник tc.com ⚡', city,
-        xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [],
-        createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now()
-      };
-
-      db.users[id] = u;
-      saveDB();
-      state.uid = id;
-      setStore('tc_uid', id);
-      enterApp(u);
-      pubEvt('USER', u);
-      toast(`🎉 Добро пожаловать, @${uname}! Вы сразу получили 2-й уровень (100 XP) и открыли смену тем профиля!`);
+      if (!name || uname.length < 3 || pass.length < 6 || !sec) { toast('Заполните все поля (логин от 3 букв, пароль от 6 символов)'); return; }
+      if (Object.values(db.users).some(u => normUser(u.username) === uname)) { toast(`Логин @${uname} уже занят!`); return; }
+      const salt = genSalt(); const id = gid('u');
+      const u = { id, name, username: uname, salt, theme: 'default', passHash: await hashSecret(pass, salt), secretHash: await hashSecret(sec, salt), isOwner: false, noPasswordReset: false, avatar: '', status: 'Новый участник tc.com ⚡', city, xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now() };
+      db.users[id] = u; saveDB(); state.uid = id; setStore('tc_uid', id); enterApp(u); pubEvt('USER', u);
+      toast(`🎉 Добро пожаловать, @${uname}! Вы получили 2-й уровень (100 XP)!`);
     }
 
-    function openForgot() {
-      document.getElementById('fUser').value = '';
-      document.getElementById('fSecWord').value = '';
-      document.getElementById('fSecPass').value = '';
-      openModal('forgotModal');
-    }
-
+    function openForgot() { ['fUser','fSecWord','fSecPass'].forEach(i => document.getElementById(i).value = ''); openModal('forgotModal'); }
     async function confirmSecReset() {
       const uname = normUser(document.getElementById('fUser').value);
       const ans = document.getElementById('fSecWord').value.trim().toLowerCase();
       const np = document.getElementById('fSecPass').value;
-
-      if (!uname || !ans || np.length < 6) { toast('Заполните @логин, секретное слово и новый пароль (от 6 символов)'); return; }
       const u = Object.values(db.users).find(x => normUser(x.username) === uname);
-      if (!u) { toast('Пользователь с таким @логином не найден'); return; }
-      if (u.isOwner || u.noPasswordReset || u.id === OWNER_ID || uname === OWNER_USERNAME) {
-        toast('⛔ Сброс пароля для аккаунта Создателя и владельца заблокирован!'); return;
-      }
-      if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) {
-        toast('Неверное секретное слово!'); return;
-      }
-
+      if (!u || np.length < 6) { toast('Проверьте данные'); return; }
+      if (isOwnerUser(u) || u.noPasswordReset) { toast('⛔ Сброс пароля для Создателя заблокирован!'); return; }
+      if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) { toast('Неверное секретное слово!'); return; }
       const salt = genSalt();
-      const updated = { ...u, salt, passHash: await hashSecret(np, salt), updatedAt: Date.now() };
-      await pubEvt('USER', updated);
-      closeModal('forgotModal');
-      document.getElementById('lUser').value = uname;
-      toast('✅ Пароль успешно изменён! Войдите по @логину.');
+      await pubEvt('USER', { ...u, salt, passHash: await hashSecret(np, salt), updatedAt: Date.now() });
+      closeModal('forgotModal'); document.getElementById('lUser').value = uname; toast('✅ Пароль изменён!');
     }
+    function doLogout() { delStore('tc_uid'); location.reload(); }
 
-    function doLogout() { delStore('tc_uid'); state.uid = null; state.me = null; location.reload(); }
-
-    // ========================================================================
-    // ИНТЕРФЕЙС, МОДЕРАЦИЯ ПОСТОВ И КОММЕНТАРИЕВ, ВИДЕО, МАГАЗИН И ЧАТЫ
-    // ========================================================================
+    // НАВИГАЦИЯ И РЕНДЕР
+    function stopActiveGame() { if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; } }
     function syncHeader() {
       if (!state.me) return;
       const info = getLevelInfo(state.me.xp || 0);
@@ -651,29 +530,23 @@
       const mb = document.getElementById('msgBdg');
       mb.style.display = state.unread ? 'inline-block' : 'none'; mb.textContent = state.unread;
     }
-
     function nameHtml(u) {
       if (!u) return 'Пользователь';
-      const info = getLevelInfo(u.xp || 0);
-      const vipStyle = (info.lvl >= 4 || isOwnerUser(u)) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
-      return `<span ${vipStyle}>${esc(u.name)}</span>`;
+      const vip = (getLevelInfo(u.xp || 0).lvl >= 4 || isOwnerUser(u)) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
+      return `<span ${vip}>${esc(u.name)}</span>`;
     }
-
     function badgesHtml(u) {
       if (!u) return '';
-      const info = getLevelInfo(u.xp || 0);
-      const own = isOwnerUser(u) ? ` <span class="owner-tag">👑 Создатель и владелец</span>` : '';
-      return `${own}<span class="lvl-tag">⚡ Ур. ${info.lvl}</span>`;
+      return `${isOwnerUser(u) ? ' <span class="owner-tag">👑 Создатель</span>' : ''}<span class="lvl-tag">⚡ Ур. ${getLevelInfo(u.xp || 0).lvl}</span>`;
     }
-
     function avHtml(u, cls = '') {
       if (!u) return `<div class="av ${cls}">?</div>`;
       const ini = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const st = isOwnerUser(u) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
       return u.avatar ? `<div class="av ${cls}" ${st}><img src="${u.avatar}"/><span class="on-dot"></span></div>` : `<div class="av ${cls}" ${st}>${esc(ini)}<span class="on-dot"></span></div>`;
     }
-
     function nav(v, p = null) {
+      stopActiveGame();
       state.view = v; state.param = p; state.q = ''; document.getElementById('qInput').value = '';
       document.querySelectorAll('.nav').forEach(x => x.classList.remove('act'));
       const el = document.getElementById('n-' + v); if (el) el.classList.add('act');
@@ -683,8 +556,7 @@
       }
       render();
     }
-
-    function onSearch(v) { state.q = v.trim().toLowerCase(); render(); }
+    function onSearch(v) { stopActiveGame(); state.q = v.trim().toLowerCase(); render(); }
 
     function render() {
       const m = document.getElementById('main'); if (!m || !state.me) return;
@@ -694,10 +566,8 @@
         m.innerHTML = `<div class="card"><div class="ctitle">Поиск: «${esc(state.q)}»</div>${us.map(u => userRow(u)).join('') || 'Люди не найдены'}</div>` + postsHtml(ps);
         return;
       }
-      if (state.view === 'feed') {
-        const sortedPosts = Object.values(db.posts).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt);
-        m.innerHTML = postBox() + postsHtml(sortedPosts);
-      }
+      if (state.view === 'feed') m.innerHTML = postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt));
+      else if (state.view === 'games') { m.innerHTML = gamesHtml(); mountGame(state.gameTab); }
       else if (state.view === 'profile') m.innerHTML = profileHtml(state.param || state.me.id);
       else if (state.view === 'quests') m.innerHTML = questsHtml();
       else if (state.view === 'messages') { m.innerHTML = chatLayout(); setTimeout(() => { const l = document.getElementById('cList'); if (l) l.scrollTop = l.scrollHeight; }, 30); }
@@ -710,14 +580,338 @@
     }
 
     // ========================================================================
-    // РАЗДЕЛ ВИДЕО (VK ВИДЕО, YOUTUBE, ПРЯМЫЕ ССЫЛКИ И ЗАГРУЗКА ФАЙЛОВ)
+    // ВСТРОЕННЫЕ ИГРЫ: «БАСТИОН 2.0» И «НЕО-СИТИ» (СОХРАНЕНИЕ ПРОГРЕССА + XP)
+    // ========================================================================
+    function switchGameTab(tab) { stopActiveGame(); state.gameTab = tab; render(); }
+
+    function gamesHtml() {
+      const bRec = Number(getStore('tc_bastion_best') || 0);
+      const nRec = Number(getStore('tc_neocity_best') || 0);
+      return `
+        <div class="card">
+          <div class="ctitle">
+            <span>🎮 Игровой центр tc.com</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm ${state.gameTab === 'bastion' ? '' : 'btn-sec'}" onclick="switchGameTab('bastion')">🏰 Бастион 2.0 (Рекорд: Волна ${bRec})</button>
+              <button class="btn btn-sm ${state.gameTab === 'neocity' ? '' : 'btn-sec'}" onclick="switchGameTab('neocity')">🌆 Нео-Сити (Рекорд: ${nRec} жителей)</button>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--sec);">За успехи в играх начисляется энергия <strong>⚡ XP</strong> в ваш профиль tc.com, а прогресс и рекорды сохраняются автоматически!</p>
+        </div>
+        <div id="gameStage"></div>
+      `;
+    }
+
+    function mountGame(tab) {
+      const stage = document.getElementById('gameStage');
+      if (!stage) return;
+      if (tab === 'bastion') initBastionGame(stage);
+      else initNeoCityGame(stage);
+    }
+
+    // 1. БАСТИОН 2.0 (ТАКТИЧЕСКАЯ ЗАЩИТА ЦИТАДЕЛИ С ТУРЕЛЯМИ, СТЕНАМИ И ВОЛНАМИ)
+    function initBastionGame(stage) {
+      let save = null;
+      try { save = JSON.parse(getStore('tc_bastion_save') || 'null'); } catch (e) {}
+      const g = save || { wave: 1, gold: 160, hp: 100, maxHp: 100, tool: 'laser', towers: [], walls: [] };
+      let enemies = [], bullets = [], particles = [], spawnLeft = 0, spawnTimer = 0, waveActive = false;
+
+      stage.innerHTML = `
+        <div class="game-wrap">
+          <div class="game-hud">
+            <span>🏰 Бастион 2.0</span>
+            <span id="bStats">❤️ Цитадель: ${g.hp}/${g.maxHp} • 💰 Золото: ${g.gold} • 🌊 Волна: ${g.wave}</span>
+            <button class="btn btn-sm" id="bWaveBtn" onclick="window._bStartWave()">⚔️ Запустить волну ${g.wave}</button>
+          </div>
+          <canvas id="bCanvas" class="game-canvas" width="760" height="380"></canvas>
+          <div class="game-bar">
+            <button class="btn btn-sm ${g.tool === 'laser' ? '' : 'btn-gray'}" id="bt-laser" onclick="window._bTool('laser')">🔫 Лазерная турель (50💰)</button>
+            <button class="btn btn-sm ${g.tool === 'tesla' ? '' : 'btn-gray'}" id="bt-tesla" onclick="window._bTool('tesla')">⚡ Тесла-башня (85💰)</button>
+            <button class="btn btn-sm ${g.tool === 'wall' ? '' : 'btn-gray'}" id="bt-wall" onclick="window._bTool('wall')">🧱 Баррикада (25💰)</button>
+            <button class="btn btn-sec btn-sm" onclick="window._bRepair()">🔧 Ремонт цитадели +30 HP (40💰)</button>
+            <button class="btn btn-danger btn-sm" onclick="window._bReset()">🔄 Новая игра</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Нажимайте на поле, чтобы ставить турели и баррикады на пути врагов. За каждую пройденную волну вы получаете +15 ⚡ XP!</div>
+        </div>
+      `;
+
+      const cv = document.getElementById('bCanvas');
+      const ctx = cv.getContext('2d');
+      const pathY = 190;
+
+      function saveBastion() {
+        setStore('tc_bastion_save', JSON.stringify(g));
+        const best = Number(getStore('tc_bastion_best') || 0);
+        if (g.wave > best) setStore('tc_bastion_best', String(g.wave));
+      }
+
+      function updateHud() {
+        const el = document.getElementById('bStats');
+        if (el) el.textContent = `❤️ Цитадель: ${Math.max(0, Math.round(g.hp))}/${g.maxHp} • 💰 Золото: ${g.gold} • 🌊 Волна: ${g.wave}`;
+        const wb = document.getElementById('bWaveBtn');
+        if (wb) { wb.disabled = waveActive; wb.textContent = waveActive ? `⚔️ Идёт бой (осталось: ${spawnLeft + enemies.length})` : `⚔️ Запустить волну ${g.wave}`; }
+      }
+
+      window._bTool = t => {
+        g.tool = t;
+        ['laser', 'tesla', 'wall'].forEach(k => {
+          const b = document.getElementById('bt-' + k);
+          if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray');
+        });
+      };
+
+      window._bRepair = () => {
+        if (g.gold < 40 || g.hp >= g.maxHp) { toast('Недостаточно золота или цитадель цела'); return; }
+        g.gold -= 40; g.hp = Math.min(g.maxHp, g.hp + 30); saveBastion(); updateHud();
+      };
+
+      window._bReset = () => {
+        delStore('tc_bastion_save'); switchGameTab('bastion');
+      };
+
+      window._bStartWave = () => {
+        if (waveActive) return;
+        waveActive = true;
+        spawnLeft = 5 + g.wave * 3;
+        spawnTimer = 0;
+        updateHud();
+      };
+
+      cv.onclick = e => {
+        const rect = cv.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (cv.width / rect.width);
+        const y = (e.clientY - rect.top) * (cv.height / rect.height);
+        if (x > 640) { toast('Нельзя строить внутри цитадели'); return; }
+        if (g.tool === 'wall') {
+          if (g.gold < 25) { toast('Нужно 25 золота'); return; }
+          g.gold -= 25; g.walls.push({ x, y, hp: 90 });
+        } else {
+          if (Math.abs(y - pathY) < 28) { toast('Ставьте турели выше или ниже дороги!'); return; }
+          const cost = g.tool === 'tesla' ? 85 : 50;
+          if (g.gold < cost) { toast(`Нужно ${cost} золота`); return; }
+          g.gold -= cost;
+          g.towers.push({ x, y, type: g.tool, cd: 0 });
+        }
+        saveBastion(); updateHud();
+      };
+
+      function loop() {
+        if (state.view !== 'games' || state.gameTab !== 'bastion') return;
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+
+        // Сетка и дорога к Бастиону
+        ctx.strokeStyle = '#111827';
+        for (let x = 0; x < cv.width; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+        for (let y = 0; y < cv.height; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, pathY - 22, 660, 44);
+
+        // Цитадель справа
+        ctx.fillStyle = '#4f46e5';
+        ctx.fillRect(660, 110, 82, 160);
+        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
+        ctx.strokeRect(660, 110, 82, 160);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('БАСТИОН', 670, 195);
+
+        // Спавн врагов
+        if (waveActive && spawnLeft > 0) {
+          spawnTimer--;
+          if (spawnTimer <= 0) {
+            const isBoss = spawnLeft === 1 && g.wave % 3 === 0;
+            enemies.push({
+              x: 10, y: pathY + (Math.random() * 18 - 9),
+              hp: (28 + g.wave * 14) * (isBoss ? 3 : 1),
+              maxHp: (28 + g.wave * 14) * (isBoss ? 3 : 1),
+              spd: isBoss ? 0.65 : (1.05 + Math.min(1.2, g.wave * 0.06)),
+              r: isBoss ? 15 : 10, reward: isBoss ? 35 : 12
+            });
+            spawnLeft--; spawnTimer = 42;
+          }
+        }
+
+        // Баррикады
+        g.walls = g.walls.filter(w => w.hp > 0);
+        for (const w of g.walls) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(w.x - 8, w.y - 18, 16, 36);
+        }
+
+        // Враги
+        for (const en of enemies) {
+          let blocked = false;
+          for (const w of g.walls) {
+            if (Math.hypot(en.x - w.x, en.y - w.y) < 22) { w.hp -= 0.45; blocked = true; break; }
+          }
+          if (!blocked) en.x += en.spd;
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(en.x - 12, en.y - en.r - 7, 24 * Math.max(0, en.hp / en.maxHp), 4);
+          if (en.x >= 660) {
+            g.hp -= 15; en.hp = 0; updateHud();
+            if (g.hp <= 0) {
+              toast('💥 Цитадель пала! Запущено восстановление.');
+              g.hp = 100; g.gold = Math.max(120, g.gold); waveActive = false; enemies = []; spawnLeft = 0; saveBastion(); updateHud();
+            }
+          }
+        }
+        enemies = enemies.filter(en => {
+          if (en.hp <= 0 && en.x < 660) {
+            g.gold += en.reward;
+            for (let i = 0; i < 6; i++) particles.push({ x: en.x, y: en.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 18 });
+            updateHud();
+            return false;
+          }
+          return en.hp > 0;
+        });
+
+        // Турели
+        for (const tw of g.towers) {
+          ctx.fillStyle = tw.type === 'tesla' ? '#06b6d4' : '#a855f7';
+          ctx.beginPath(); ctx.arc(tw.x, tw.y, 13, 0, Math.PI * 2); ctx.fill();
+          if (tw.cd > 0) { tw.cd--; continue; }
+          const range = tw.type === 'tesla' ? 145 : 185;
+          const target = enemies.find(en => Math.hypot(en.x - tw.x, en.y - tw.y) <= range);
+          if (target) {
+            tw.cd = tw.type === 'tesla' ? 34 : 20;
+            bullets.push({ x: tw.x, y: tw.y, tx: target.x, ty: target.y, dmg: tw.type === 'tesla' ? 26 : 14, splash: tw.type === 'tesla', life: 8 });
+            if (tw.type === 'tesla') {
+              enemies.forEach(en => { if (Math.hypot(en.x - target.x, en.y - target.y) < 55) en.hp -= 24; });
+            } else {
+              target.hp -= 14;
+            }
+          }
+        }
+
+        // Выстрелы и частицы
+        bullets = bullets.filter(b => --b.life > 0);
+        for (const b of bullets) {
+          ctx.strokeStyle = b.splash ? '#22d3ee' : '#e879f9';
+          ctx.lineWidth = b.splash ? 3 : 2;
+          ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke();
+        }
+        particles = particles.filter(p => --p.life > 0);
+        for (const p of particles) {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x, p.y, 3, 3);
+        }
+
+        if (waveActive && spawnLeft === 0 && enemies.length === 0) {
+          waveActive = false;
+          g.wave++;
+          g.gold += 45;
+          saveBastion(); updateHud();
+          addXP(15, `Победа в волне ${g.wave - 1} (Бастион 2.0)`);
+        }
+        activeGameLoop = requestAnimationFrame(loop);
+      }
+      activeGameLoop = requestAnimationFrame(loop);
+    }
+
+    // 2. НЕО-СИТИ (КИБЕРПАНК-ГРАДОСТРОИТЕЛЬ С БАЛАНСОМ ЭНЕРГИИ, КРЕДИТОВ И НАСЕЛЕНИЯ)
+    function initNeoCityGame(stage) {
+      let city = null;
+      try { city = JSON.parse(getStore('tc_neocity_save') || 'null'); } catch (e) {}
+      if (!city) city = { credits: 250, pop: 20, energy: 25, tool: 'tower', grid: Array(40).fill(null) };
+
+      const BLD = {
+        tower: { name: 'Небоскрёб', icon: '🏙️', cost: 40, pop: 18, energy: -4, income: 6, color: '#6366f1' },
+        reactor: { name: 'Реактор', icon: '⚡', cost: 55, pop: 0, energy: 16, income: -2, color: '#06b6d4' },
+        hub: { name: 'Техно-хаб', icon: '💎', cost: 70, pop: 6, energy: -6, income: 18, color: '#ec4899' },
+        park: { name: 'Био-купол', icon: '🌳', cost: 35, pop: 12, energy: -1, income: 3, color: '#10b981' }
+      };
+
+      stage.innerHTML = `
+        <div class="game-wrap">
+          <div class="game-hud">
+            <span>🌆 Нео-Сити</span>
+            <span id="nStats">💎 Кредиты: ${city.credits} • 👥 Жители: ${city.pop} • ⚡ Энергия: ${city.energy}</span>
+            <button class="btn btn-sm" onclick="window._nCollect()">💰 Собрать доход цикла</button>
+          </div>
+          <div id="nGrid" style="display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; background:#050811; padding:10px; border-radius:10px; border:1px solid #334155;"></div>
+          <div class="game-bar">
+            ${Object.entries(BLD).map(([k, v]) => `
+              <button class="btn btn-sm ${city.tool === k ? '' : 'btn-gray'}" id="nt-${k}" onclick="window._nTool('${k}')">${v.icon} ${v.name} (${v.cost}💎)</button>
+            `).join('')}
+            <button class="btn btn-danger btn-sm" onclick="window._nDemolish()">🧨 Снос</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Стройте кварталы Нео-Сити: следите, чтобы энергия ⚡ не уходила в минус! За каждые +50 новых жителей вы получаете +20 ⚡ XP.</div>
+        </div>
+      `;
+
+      function saveCity() {
+        setStore('tc_neocity_save', JSON.stringify(city));
+        const best = Number(getStore('tc_neocity_best') || 0);
+        if (city.pop > best) setStore('tc_neocity_best', String(city.pop));
+      }
+
+      function recalc() {
+        let pop = 20, energy = 25, income = 10;
+        city.grid.forEach(t => {
+          if (t && BLD[t]) { pop += BLD[t].pop; energy += BLD[t].energy; income += BLD[t].income; }
+        });
+        city.pop = pop; city.energy = energy; city.income = income;
+        const st = document.getElementById('nStats');
+        if (st) st.textContent = `💎 Кредиты: ${city.credits} (+${income}/цикл) • 👥 Жители: ${pop} • ⚡ Энергия: ${energy}`;
+      }
+
+      function renderGrid() {
+        recalc();
+        const el = document.getElementById('nGrid');
+        if (!el) return;
+        el.innerHTML = city.grid.map((cell, idx) => {
+          const b = cell ? BLD[cell] : null;
+          return `
+            <div onclick="window._nCell(${idx})" style="aspect-ratio:1/1; border-radius:8px; background:${b ? b.color : '#0f172a'}; border:1px solid ${b ? '#fff' : '#1e293b'}; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-size:20px; user-select:none;">
+              <span>${b ? b.icon : '·'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window._nTool = t => {
+        city.tool = t;
+        Object.keys(BLD).forEach(k => {
+          const b = document.getElementById('nt-' + k);
+          if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray');
+        });
+      };
+      window._nDemolish = () => { city.tool = 'demolish'; toast('Режим сноса: нажмите на здание'); };
+
+      window._nCell = idx => {
+        if (city.tool === 'demolish') {
+          if (!city.grid[idx]) return;
+          city.grid[idx] = null; city.credits += 15; saveCity(); renderGrid(); return;
+        }
+        if (city.grid[idx]) { toast('Участок уже застроен!'); return; }
+        const b = BLD[city.tool];
+        if (!b || city.credits < b.cost) { toast('Недостаточно кредитов 💎!'); return; }
+        if (city.energy + b.energy < 0) { toast('⚡ Не хватает энергии! Постройте Реактор.'); return; }
+        const prevPop = city.pop;
+        city.credits -= b.cost;
+        city.grid[idx] = city.tool;
+        recalc(); saveCity(); renderGrid();
+        if (Math.floor(city.pop / 50) > Math.floor(prevPop / 50)) addXP(20, 'Рост населения Нео-Сити');
+      };
+
+      window._nCollect = () => {
+        if (city.energy < 0) { toast('⚡ Блэкаут! Постройте Реактор, чтобы получать доход.'); return; }
+        city.credits += (city.income || 10);
+        saveCity(); renderGrid();
+        toast(`💰 Получено +${city.income || 10} кредитов!`);
+      };
+
+      renderGrid();
+    }
+
+    // ========================================================================
+    // ВИДЕО (VK ВИДЕО, YOUTUBE, ЗАГРУЗКА ДО 30 МИН), МАГАЗИН И МЕССЕНДЖЕР
     // ========================================================================
     function openVideoUpload() {
       state.vidMeta = null;
-      document.getElementById('vTitle').value = '';
-      document.getElementById('vDesc').value = '';
-      document.getElementById('vFile').value = '';
-      document.getElementById('vUrl').value = '';
+      ['vTitle','vDesc','vFile','vUrl'].forEach(i => document.getElementById(i).value = '');
       document.getElementById('vInfo').textContent = '';
       openModal('vidModal');
     }
@@ -731,19 +925,9 @@
       probe.preload = 'metadata';
       probe.onloadedmetadata = () => {
         const dur = probe.duration || 0;
-        if (dur > 1800) {
-          toast('⛔ Длительность видео превышает лимит в 30 минут!');
-          inp.value = '';
-          state.vidMeta = null;
-          infoEl.textContent = 'Ошибка: видео длиннее 30 минут.';
-          URL.revokeObjectURL(objUrl);
-          return;
-        }
+        if (dur > 1800) { toast('⛔ Лимит видео — 30 минут!'); inp.value = ''; state.vidMeta = null; URL.revokeObjectURL(objUrl); return; }
         state.vidMeta = { file: f, objUrl, duration: dur };
-        const sizeMb = (f.size / (1024 * 1024)).toFixed(1);
-        infoEl.textContent = f.size <= 350 * 1024
-          ? `✅ Готово к облачной отправке на все устройства: ${f.name} (${fmtDur(dur)}, ${sizeMb} МБ)`
-          : `⚠️ Файл ${sizeMb} МБ (${fmtDur(dur)}): для просмотра с других устройств лучше вставить ссылку из VK Видео / YouTube.`;
+        infoEl.textContent = `✅ Файл готов: ${f.name} (${fmtDur(dur)} / 30:00)`;
       };
       probe.src = objUrl;
     }
@@ -762,242 +946,123 @@
       const title = document.getElementById('vTitle').value.trim();
       const desc = document.getElementById('vDesc').value.trim();
       const urlInp = document.getElementById('vUrl').value.trim();
-      if (!title) { toast('Введите название видео'); return; }
-      if (!state.vidMeta && !urlInp) { toast('Укажите ссылку на VK Видео / YouTube или выберите файл'); return; }
-
-      const btn = document.getElementById('vSubBtn');
-      btn.disabled = true; btn.textContent = 'Публикация...';
-
+      if (!title || (!state.vidMeta && !urlInp)) { toast('Введите название и ссылку на VK Видео / YouTube или файл'); return; }
       const id = gid('v');
       let src = urlInp;
-      let durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
-      let hasCloudChunks = false;
-
+      const durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
       if (state.vidMeta && !urlInp) {
         localVideoUrls[id] = state.vidMeta.objUrl;
-        // Бесплатный облачный брокер ntfy.sh принимает пакеты до 4 КБ с лимитом частоты, поэтому по облаку передаём компактные ролики до 350 КБ
-        if (state.vidMeta.file.size <= 350 * 1024) {
-          const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(state.vidMeta.file); });
-          src = dataUrl;
-          const commaIdx = dataUrl.indexOf(',');
-          const mime = dataUrl.slice(5, dataUrl.indexOf(';'));
-          const rawB64 = dataUrl.slice(commaIdx + 1);
-          const CHUNK_SIZE = 3200;
-          const total = Math.ceil(rawB64.length / CHUNK_SIZE);
-          hasCloudChunks = true;
-
-          const metaObj = { id, authorId: state.me.id, title, desc, src: '', hasCloudChunks: true, duration: durText, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
-          db.videos[id] = { ...metaObj, src: dataUrl };
-          saveDB();
-          await sendRawCloud({ id: gid('e'), type: 'VIDEO', payload: metaObj, ts: Date.now() });
-
-          for (let i = 0; i < total; i++) {
-            const chunkData = rawB64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-            await sendRawCloud({ id: gid('e'), type: 'VID_CHUNK', payload: { vidId: id, idx: i, total, data: chunkData, mime }, ts: Date.now() });
-            await new Promise(r => setTimeout(r, 120));
-          }
-        } else {
-          src = '';
-          toast('Большой локальный файл доступен только на этом устройстве. Для общего просмотра вставьте ссылку из VK Видео или YouTube!');
-        }
+        src = '';
       }
-
-      if (!hasCloudChunks) {
-        const vObj = { id, authorId: state.me.id, title, desc, src, hasCloudChunks: false, duration: durText, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
-        await pubEvt('VIDEO', vObj);
-      }
-
-      btn.disabled = false; btn.textContent = 'Опубликовать видео (+30 ⚡)';
-      closeModal('vidModal');
-      render();
-      await addXP(30, 'Публикация видео');
+      await pubEvt('VIDEO', { id, authorId: state.me.id, title, desc, src, duration: durText, likes: [], createdAt: Date.now(), updatedAt: Date.now() });
+      closeModal('vidModal'); render(); await addXP(30, 'Публикация видео');
     }
 
     function videosHtml() {
       const vids = Object.values(db.videos).sort((a, b) => b.createdAt - a.createdAt);
       return `
         <div class="card">
-          <div class="ctitle">
-            <span>🎬 Видео tc.com — Общая лента (${vids.length})</span>
-            <button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button>
-          </div>
-          <p style="font-size:12px; color:var(--sec);">Вставляйте ссылки из <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/video...</code>) и <strong>YouTube</strong> — они мгновенно открываются в плеере на всех устройствах. Также можно загружать локальные файлы до 30 минут.</p>
+          <div class="ctitle"><span>🎬 Видео tc.com (${vids.length})</span><button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button></div>
+          <p style="font-size:12px; color:var(--sec);">Поддерживаются ссылки <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/...</code>), <strong>YouTube</strong> и локальные файлы до 30 минут.</p>
         </div>
         ${vids.map(v => {
           const a = db.users[v.authorId];
           const playSrc = localVideoUrls[v.id] || v.src;
           const embedUrl = extractEmbedUrl(playSrc);
-          const isExternalLink = playSrc && !playSrc.startsWith('data:') && !playSrc.startsWith('blob:');
           const liked = (v.likes || []).includes(state.me.id);
           return `
             <div class="card">
               <div class="p-head">
                 <div style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${avHtml(a)}</div>
                 <div>
-                  <div style="font-weight:800; font-size:15px;">${esc(v.title)} <span class="lvl-tag">⏱ ${esc(v.duration || 'до 30:00')}</span></div>
-                  <div style="font-size:12px; color:var(--sec);">Автор: <strong style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${nameHtml(a)}</strong>${badgesHtml(a)}</div>
+                  <div style="font-weight:800;">${esc(v.title)} <span class="lvl-tag">⏱ ${esc(v.duration || 'до 30:00')}</span></div>
+                  <div style="font-size:12px; color:var(--sec);">Автор: <strong>${nameHtml(a)}</strong>${badgesHtml(a)}</div>
                 </div>
               </div>
               ${embedUrl
-                ? `<div>
-                    <iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                    <div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть оригинал в новой вкладке</a></div>
-                   </div>`
-                : (playSrc
-                    ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>
-                       ${isExternalLink ? `<div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть видео по ссылке</a></div>` : ''}`
-                    : `<div style="padding:20px; background:#0f172a; color:#fff; border-radius:10px; text-align:center; margin:8px 0;">
-                        <div>📁 Большой локальный файл загружен с другого устройства (${esc(v.duration)})</div>
-                        <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Для просмотра с разных устройств автор может добавить ссылку на VK Видео или YouTube</div>
-                       </div>`
-                  )
+                ? `<iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                   <div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть оригинал в новой вкладке</a></div>`
+                : (playSrc ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>` : `<div style="padding:16px;background:#0f172a;color:#fff;border-radius:10px;text-align:center;">📁 Локальный ролик автора (${esc(v.duration)})</div>`)
               }
               ${v.desc ? `<div style="font-size:13px; color:var(--sec); margin-top:6px;">${esc(v.desc)}</div>` : ''}
-              <div style="display:flex; gap:10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
-                <button class="pill ${liked ? 'liked' : ''}" onclick="likeVideo('${v.id}')">❤️ ${(v.likes || []).length}</button>
-              </div>
+              <div style="margin-top:8px;"><button class="pill ${liked ? 'liked' : ''}" onclick="likeVideo('${v.id}')">❤️ ${(v.likes || []).length}</button></div>
             </div>
           `;
-        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видеозаписей пока нет — вставьте ссылку из VK Видео или загрузите свой ролик!</div>'}
+        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видео пока нет</div>'}
       `;
     }
 
     async function likeVideo(id) {
       const v = db.videos[id]; if (!v) return;
-      const likes = [...(v.likes || [])];
-      const i = likes.indexOf(state.me.id);
+      const likes = [...(v.likes || [])]; const i = likes.indexOf(state.me.id);
       if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк видео'); } else likes.splice(i, 1);
       await pubEvt('VIDEO', { ...v, likes, updatedAt: Date.now() });
     }
 
-    // ========================================================================
-    // МАГАЗИН ТОВАРОВ (КОМПАКТНОЕ СЖАТИЕ ФОТО ДЛЯ 100% ДОСТАВКИ В ОБЛАКО)
-    // ========================================================================
-    function openProductModal() {
-      document.getElementById('prTitle').value = '';
-      document.getElementById('prPrice').value = '';
-      document.getElementById('prDesc').value = '';
-      document.getElementById('prFile').value = '';
-      openModal('prodModal');
-    }
-
+    function openProductModal() { ['prTitle','prPrice','prDesc','prFile'].forEach(i => document.getElementById(i).value = ''); openModal('prodModal'); }
     async function publishProduct() {
       const title = document.getElementById('prTitle').value.trim();
       const price = Number(document.getElementById('prPrice').value);
       const desc = document.getElementById('prDesc').value.trim();
-      if (!title || isNaN(price) || price < 0) { toast('Укажите название товара и корректную цену'); return; }
-
-      const btn = document.getElementById('prSubBtn');
-      btn.disabled = true; btn.textContent = 'Публикация в облако...';
-
+      if (!title || isNaN(price) || price < 0) { toast('Укажите название и цену'); return; }
       const f = document.getElementById('prFile').files?.[0];
-      let img = '';
-      if (f) {
-        img = await compressImageFile(f, 220, 0.5);
-      }
-
-      const pr = {
-        id: gid('pr'), sellerId: state.me.id, sellerName: state.me.name, sellerUser: state.me.username || '',
-        title, price, desc, img,
-        createdAt: Date.now(), updatedAt: Date.now()
-      };
-      btn.disabled = false; btn.textContent = 'Разместить в магазине (+20 ⚡)';
+      const img = f ? await compressImageFile(f, 220, 0.5) : '';
       closeModal('prodModal');
-      await pubEvt('PRODUCT', pr);
-      await addXP(20, 'Новый товар в магазине');
+      await pubEvt('PRODUCT', { id: gid('pr'), sellerId: state.me.id, sellerName: state.me.name, sellerUser: state.me.username || '', title, price, desc, img, createdAt: Date.now(), updatedAt: Date.now() });
+      await addXP(20, 'Товар в магазине');
     }
 
     function marketHtml() {
       const items = Object.values(db.products).sort((a, b) => b.createdAt - a.createdAt);
       return `
         <div class="card">
-          <div class="ctitle">
-            <span>🛍️ Магазин tc.com (${items.length})</span>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-sec btn-sm" onclick="pollCloud('24h')">🔄 Обновить</button>
-              <button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button>
-            </div>
-          </div>
-          <p style="font-size:12px; color:var(--sec);">Любой пользователь может разместить свой товар и указать цену. Нажмите <strong>«Купить»</strong>, чтобы сразу перейти в личный чат с продавцом и обсудить сделку.</p>
+          <div class="ctitle"><span>🛍️ Магазин tc.com (${items.length})</span><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="pollCloud('24h')">🔄 Обновить</button><button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button></div></div>
+          <p style="font-size:12px; color:var(--sec);">Нажмите <strong>«Купить»</strong>, чтобы сразу открыть чат с продавцом.</p>
         </div>
         <div class="grid-2">
           ${items.map(pr => {
-            const s = db.users[pr.sellerId];
-            const sName = s?.name || pr.sellerName || 'Пользователь';
-            const sUser = s?.username || pr.sellerUser || '';
-            const isMine = pr.sellerId === state.me.id;
+            const s = db.users[pr.sellerId]; const sName = s?.name || pr.sellerName || 'Продавец'; const isMine = pr.sellerId === state.me.id;
             return `
               <div class="prod-card">
                 ${pr.img ? `<img src="${pr.img}" class="prod-img"/>` : `<div class="prod-img">📦</div>`}
                 <div style="padding:12px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
                   <div>
                     <div style="font-size:18px; font-weight:900; color:var(--accent);">${Number(pr.price).toLocaleString('ru-RU')} ₽</div>
-                    <div style="font-weight:800; font-size:15px; margin:4px 0;">${esc(pr.title)}</div>
-                    <div style="font-size:12px; color:var(--sec); margin-bottom:8px;">${esc(pr.desc || 'Без описания')}</div>
+                    <div style="font-weight:800; margin:4px 0;">${esc(pr.title)}</div>
+                    <div style="font-size:12px; color:var(--sec); margin-bottom:8px;">${esc(pr.desc || '')}</div>
                   </div>
                   <div>
-                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px; cursor:pointer;" onclick="nav('profile','${pr.sellerId}')">Продавец: <strong>${esc(sName)}</strong> ${sUser ? `(@${esc(sUser)})` : ''}</div>
-                    ${isMine
-                      ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар в продаже</button>`
-                      : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать продавцу</button>`
-                    }
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Продавец: <strong>${esc(sName)}</strong></div>
+                    ${isMine ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар</button>` : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать продавцу</button>`}
                   </div>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
-        ${!items.length ? '<div class="card" style="text-align:center; color:var(--muted);">В магазине пока нет товаров — станьте первым продавцом!</div>' : ''}
+        ${!items.length ? '<div class="card" style="text-align:center; color:var(--muted);">Товаров пока нет</div>' : ''}
       `;
     }
 
     async function buyProduct(prodId) {
-      const pr = db.products[prodId];
-      if (!pr || pr.sellerId === state.me.id) return;
-      if (!db.users[pr.sellerId] && pr.sellerName) {
-        db.users[pr.sellerId] = { id: pr.sellerId, name: pr.sellerName, username: pr.sellerUser || 'seller', xp: 100, updatedAt: 1 };
-        saveDB();
-      }
-      state.chatType = 'user';
-      state.chatId = pr.sellerId;
-      nav('messages');
-      const autoMsg = `🛒 Здравствуйте! Хочу купить ваш товар «${pr.title}» за ${Number(pr.price).toLocaleString('ru-RU')} ₽. Давайте обсудим детали!`;
-      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: pr.sellerId, groupId: '', text: autoMsg, createdAt: Date.now() });
-      toast('Открыт чат с продавцом для обсуждения покупки!');
+      const pr = db.products[prodId]; if (!pr || pr.sellerId === state.me.id) return;
+      if (!db.users[pr.sellerId] && pr.sellerName) { db.users[pr.sellerId] = { id: pr.sellerId, name: pr.sellerName, username: pr.sellerUser || 'seller', xp: 100, updatedAt: 1 }; saveDB(); }
+      state.chatType = 'user'; state.chatId = pr.sellerId; nav('messages');
+      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: pr.sellerId, groupId: '', text: `🛒 Здравствуйте! Хочу купить «${pr.title}» за ${Number(pr.price).toLocaleString('ru-RU')} ₽.`, createdAt: Date.now() });
     }
 
-    // ========================================================================
-    // МЕССЕНДЖЕР: ЛИЧНЫЕ ДИАЛОГИ И ЗАКРЫТЫЕ ГРУППЫ
-    // ========================================================================
     function openGroupModal() {
       document.getElementById('gName').value = '';
       const others = Object.values(db.users).filter(u => u.id !== state.me.id);
-      document.getElementById('gMembersList').innerHTML = others.length
-        ? others.map(u => `
-            <label style="display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid #f1f5f9; cursor:pointer;">
-              <input type="checkbox" class="g-mem-chk" value="${u.id}" style="width:auto;" />
-              <span><strong>${esc(u.name)}</strong> <span style="color:var(--muted);">@${esc(u.username || '')}</span></span>
-            </label>
-          `).join('')
-        : '<div style="font-size:12px; color:var(--muted);">Пока нет других пользователей для приглашения</div>';
+      document.getElementById('gMembersList').innerHTML = others.map(u => `<label style="display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #f1f5f9;"><input type="checkbox" class="g-mem-chk" value="${u.id}" style="width:auto;"/><span><strong>${esc(u.name)}</strong> @${esc(u.username || '')}</span></label>`).join('') || 'Нет других пользователей';
       openModal('grpModal');
     }
-
     async function createPrivateGroup() {
-      const name = document.getElementById('gName').value.trim();
-      if (!name) { toast('Введите название закрытой группы'); return; }
-      const picked = Array.from(document.querySelectorAll('.g-mem-chk:checked')).map(el => el.value);
-      const members = Array.from(new Set([state.me.id, ...picked]));
-      const grp = {
-        id: gid('grp'), name, ownerId: state.me.id, isPrivate: true, members,
-        createdAt: Date.now(), updatedAt: Date.now()
-      };
-      closeModal('grpModal');
-      await pubEvt('GROUP', grp);
-      openGroupChat(grp.id);
-      toast(`🔒 Закрытая группа «${name}» создана (${members.length} уч.)`);
+      const name = document.getElementById('gName').value.trim(); if (!name) return;
+      const members = Array.from(new Set([state.me.id, ...Array.from(document.querySelectorAll('.g-mem-chk:checked')).map(el => el.value)]));
+      const grp = { id: gid('grp'), name, ownerId: state.me.id, isPrivate: true, members, createdAt: Date.now(), updatedAt: Date.now() };
+      closeModal('grpModal'); await pubEvt('GROUP', grp); state.chatType = 'group'; state.chatId = grp.id; nav('messages');
     }
-
     function openChatWith(id) { state.chatType = 'user'; state.chatId = id; nav('messages'); }
     function openGroupChat(id) { state.chatType = 'group'; state.chatId = id; nav('messages'); }
 
@@ -1007,404 +1072,159 @@
       const isGrp = state.chatType === 'group';
       const actUser = !isGrp ? db.users[state.chatId] : null;
       const actGrp = isGrp ? db.groups[state.chatId] : null;
-
       return `
         <div class="card chat-box">
           <div class="chat-list">
-            <div style="padding:10px 12px; font-weight:800; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-              <span>Мессенджер</span>
-              <button class="btn btn-sec btn-sm" onclick="openGroupModal()" title="Создать закрытую группу">🔒 + Группа</button>
-            </div>
-            ${myGroups.length ? `<div style="padding:6px 12px; font-size:11px; font-weight:800; color:var(--sec); background:#f8fafc;">🔒 ЗАКРЫТЫЕ ГРУППЫ</div>` : ''}
-            ${myGroups.map(g => `
-              <div class="chat-u ${isGrp && g.id === state.chatId ? 'act' : ''}" onclick="openGroupChat('${g.id}')">
-                <div class="av" style="background:linear-gradient(135deg,#0f172a,#4f46e5);">🔒</div>
-                <div><strong>${esc(g.name)}</strong><div style="font-size:11px;color:var(--muted);">Участников: ${(g.members || []).length}</div></div>
-              </div>
-            `).join('')}
-            <div style="padding:6px 12px; font-size:11px; font-weight:800; color:var(--sec); background:#f8fafc;">💬 ЛИЧНЫЕ ЧАТЫ</div>
-            ${peers.map(u => `
-              <div class="chat-u ${!isGrp && u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">
-                ${avHtml(u)}
-                <div><strong>${esc(u.name)}</strong>${isOwnerUser(u) ? ' 👑' : ''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div>
-              </div>
-            `).join('') || '<div style="padding:14px;color:var(--muted);">Нет собеседников</div>'}
+            <div style="padding:10px 12px; font-weight:800; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;"><span>Мессенджер</span><button class="btn btn-sec btn-sm" onclick="openGroupModal()">🔒 + Группа</button></div>
+            ${myGroups.map(g => `<div class="chat-u ${isGrp && g.id === state.chatId ? 'act' : ''}" onclick="openGroupChat('${g.id}')"><div class="av" style="background:#0f172a;">🔒</div><div><strong>${esc(g.name)}</strong><div style="font-size:11px;color:var(--muted);">Уч.: ${(g.members || []).length}</div></div></div>`).join('')}
+            ${peers.map(u => `<div class="chat-u ${!isGrp && u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong><div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div></div>`).join('')}
           </div>
           <div class="chat-main">
             ${(actUser || actGrp) ? `
-              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800; display:flex; justify-content:space-between; align-items:center;">
-                ${actGrp
-                  ? `<span>🔒 ${esc(actGrp.name)} <span style="font-size:12px;font-weight:500;color:var(--sec);">(Закрытая группа • ${(actGrp.members || []).length} уч.)</span></span>`
-                  : `<span>${nameHtml(actUser)} <span style="font-size:12px;color:var(--muted);">@${esc(actUser.username || '')}</span>${badgesHtml(actUser)}</span>`
-                }
-              </div>
+              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${actGrp ? `🔒 ${esc(actGrp.name)}` : `${nameHtml(actUser)} (@${esc(actUser.username || '')})`}</div>
               <div class="chat-msgs" id="cList">${chatBubbles()}</div>
-              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
-                <input id="mInp" placeholder="${actGrp ? 'Сообщение в закрытую группу (+10 ⚡)...' : 'Личное сообщение (+10 ⚡)...'}" onkeydown="if(event.key==='Enter') sendMsg()" />
-                <button class="btn" onclick="sendMsg()">➤</button>
-              </div>
-            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог или создайте закрытую группу</div>'}
+              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;"><input id="mInp" placeholder="Сообщение (+10 ⚡)..." onkeydown="if(event.key==='Enter') sendMsg()" /><button class="btn" onclick="sendMsg()">➤</button></div>
+            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог</div>'}
           </div>
         </div>
       `;
     }
-
     function chatBubbles() {
       const isGrp = state.chatType === 'group';
-      const d = isGrp
-        ? Object.values(db.msgs).filter(m => m.groupId === state.chatId).sort((a, b) => a.createdAt - b.createdAt)
-        : Object.values(db.msgs).filter(m => !m.groupId && ((m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id))).sort((a, b) => a.createdAt - b.createdAt);
-
-      return d.map(m => {
+      const d = isGrp ? Object.values(db.msgs).filter(m => m.groupId === state.chatId) : Object.values(db.msgs).filter(m => !m.groupId && ((m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)));
+      return d.sort((a, b) => a.createdAt - b.createdAt).map(m => {
         const mine = m.fromId === state.me.id;
-        const sender = db.users[m.fromId];
-        const senderTag = (isGrp && !mine) ? `<div style="font-size:11px;font-weight:800;color:var(--accent);margin-bottom:2px;">${esc(sender?.name || 'Участник')}</div>` : '';
-        return `<div class="msg ${mine ? 'out' : 'in'}">${senderTag}${esc(m.text)}</div>`;
-      }).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Сообщений пока нет — напишите первым!</div>';
+        const tag = (isGrp && !mine) ? `<div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(db.users[m.fromId]?.name || '')}</div>` : '';
+        return `<div class="msg ${mine ? 'out' : 'in'}">${tag}${esc(m.text)}</div>`;
+      }).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Сообщений нет</div>';
     }
-
     function renderChat() { const l = document.getElementById('cList'); if (l) { l.innerHTML = chatBubbles(); l.scrollTop = l.scrollHeight; } }
-
     async function sendMsg() {
       const inp = document.getElementById('mInp'); const text = inp.value.trim(); if (!text || !state.chatId) return;
       inp.value = '';
-      const payload = state.chatType === 'group'
-        ? { id: gid('m'), fromId: state.me.id, toId: '', groupId: state.chatId, text, createdAt: Date.now() }
-        : { id: gid('m'), fromId: state.me.id, toId: state.chatId, groupId: '', text, createdAt: Date.now() };
-      await pubEvt('MSG', payload);
+      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: state.chatType === 'user' ? state.chatId : '', groupId: state.chatType === 'group' ? state.chatId : '', text, createdAt: Date.now() });
       await addXP(10, 'Сообщение');
     }
 
-    // ========================================================================
-    // УРОВНИ, ПАНЕЛЬ ВЛАДЕЛЬЦА, ПОСТЫ И УДАЛЕНИЕ ПОСТОВ / КОММЕНТАРИЕВ
-    // ========================================================================
-    function questsHtml() {
-      const xp = state.me.xp || 0;
-      const info = getLevelInfo(xp);
-      const today = new Date().toISOString().slice(0, 10);
-      const claimed = state.me.dailyClaimed === today;
-
-      const perks = [
-        { lvl: 1, icon: '💬', name: 'Базовый доступ к сети', desc: 'Публикация постов, видео до 30 мин, магазин и закрытые чаты.' },
-        { lvl: 2, icon: '🎨', name: 'Кастомные темы профиля', desc: 'Разблокировка цветных градиентных обложек в настройках профиля.' },
-        { lvl: 3, icon: '📌', name: 'Закрепление постов в топе ленты', desc: 'Возможность закрепить свой лучший пост над остальными записями.' },
-        { lvl: 4, icon: '✨', name: 'VIP-свечение имени в ленте', desc: 'Ваше имя подсвечивается золотисто-розовым градиентом во всех разделах.' },
-        { lvl: 5, icon: '🚀', name: 'Основатель сообществ', desc: 'Право создавать собственные тематические клубы и сообщества.' }
-      ];
-
-      return `
-        <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1px solid #fcd34d;">
-          <div class="ctitle"><span>⚡ Уровень ${info.lvl} — «${info.title}»</span><span>${xp} XP</span></div>
-          <div style="background:#fde68a; height:12px; border-radius:8px; overflow:hidden; margin-bottom:10px;">
-            <div style="background:linear-gradient(90deg,#f59e0b,#ea580c); width:${info.progress}%; height:100%;"></div>
-          </div>
-          <p style="font-size:13px; color:#78350f; margin-bottom:12px;">До следующего уровня осталось <strong>${100 - info.progress} XP</strong>. Каждый уровень открывает реальную новую функцию в <strong>tc.com</strong>!</p>
-          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Ежедневный заряд получен' : '🎁 Забрать +50 XP за вход сегодня'}</button>
-        </div>
-
-        <div class="card">
-          <div class="ctitle">🏆 Дерево привилегий по уровням</div>
-          <div style="display:grid; gap:10px;">
-            ${perks.map(pk => {
-              const ok = hasLevel(pk.lvl);
-              return `
-                <div class="perk-card ${ok ? 'unlocked' : 'locked'}">
-                  <div>
-                    <div style="font-weight:800; font-size:14px;">${pk.icon} Уровень ${pk.lvl}: ${pk.name}</div>
-                    <div style="font-size:12px; color:var(--sec); margin-top:2px;">${pk.desc}</div>
-                  </div>
-                  <span style="font-weight:800; font-size:12px; color:${ok ? '#15803d' : '#64748b'}; white-space:nowrap;">
-                    ${ok ? '✅ Открыто' : `🔒 Нужно ${(pk.lvl - 1) * 100} XP`}
-                  </span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="ctitle">Как быстро копить энергию ⚡</div>
-          <div style="display:grid; gap:8px; font-size:13px;">
-            <div>🎬 <strong>Загрузить видео (до 30 мин)</strong> — +30 XP</div>
-            <div>📝 <strong>Опубликовать пост</strong> — +25 XP</div>
-            <div>🛍️ <strong>Выставить товар в магазин</strong> — +20 XP</div>
-            <div>💬 <strong>Написать комментарий или сообщение</strong> — +10 XP</div>
-            <div>❤️ <strong>Оценить запись или видео лайком</strong> — +5 XP</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function ownerPanelHtml() {
-      if (!isOwnerUser(state.me)) return '<div class="card">Доступ запрещён</div>';
-      const allUsers = Object.values(db.users);
-      return `
-        <div class="card" style="border:1px solid #fdba74;">
-          <div class="ctitle"><span>👑 Панель Создателя и владельца — Аккаунты (${allUsers.length})</span></div>
-          <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Как Создатель, вы также можете удалять любые посты и любые комментарии прямо в ленте новостей.</p>
-          <div style="overflow-x:auto;">
-            <table class="tbl">
-              <thead><tr><th>Пользователь</th><th>@Логин</th><th>Город</th><th>Секретное слово (SHA-256)</th><th>Уровень</th><th>Действие</th></tr></thead>
-              <tbody>
-                ${allUsers.map(u => `
-                  <tr>
-                    <td><strong>${esc(u.name)}</strong> ${isOwnerUser(u) ? '<span class="owner-tag">👑 Владелец</span>' : ''}</td>
-                    <td>@${esc(u.username || '-')}</td>
-                    <td>${esc(u.city || '-')}</td>
-                    <td style="font-family:monospace; color:var(--sec);">${isOwnerUser(u) ? 'Заблокировано' : (u.secretHash ? '🔒 Защищено (хеш)' : 'Не задано')}</td>
-                    <td>⚡ Ур. ${getLevelInfo(u.xp || 0).lvl} (${u.xp || 0} XP)</td>
-                    <td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Профиль</button></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
+    // ПОСТЫ, УДАЛЕНИЕ ПОСТОВ/КОММЕНТОВ, ПРОФИЛЬ, УРОВНИ И ПАНЕЛЬ ВЛАДЕЛЬЦА
     function postBox() {
       return `
-        <div class="card">
-          <div style="display:flex; gap:10px;">
-            ${avHtml(state.me)}
-            <div style="flex:1;">
-              <textarea id="pTxt" rows="2" placeholder="Что нового? Опубликуй запись и получи +25 ⚡ XP..." style="border:none; resize:none;"></textarea>
-              <div id="pPrev"></div>
-              <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
-                <label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label>
-                <button class="btn btn-sm" onclick="addPost()">Опубликовать (+25 ⚡)</button>
-              </div>
-            </div>
+        <div class="card"><div style="display:flex; gap:10px;">${avHtml(state.me)}<div style="flex:1;">
+          <textarea id="pTxt" rows="2" placeholder="Что нового? (+25 ⚡)..." style="border:none; resize:none;"></textarea><div id="pPrev"></div>
+          <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
+            <label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label>
+            <button class="btn btn-sm" onclick="addPost()">Опубликовать (+25 ⚡)</button>
           </div>
-        </div>
+        </div></div></div>
       `;
     }
-
-    async function pickImg(inp) {
-      if (!inp.files?.[0]) return;
-      state.img = await compressImageFile(inp.files[0], 240, 0.52);
-      document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:100px;border-radius:8px;margin-top:6px;"/>`;
-    }
-
+    async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 240, 0.52); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:90px;border-radius:8px;margin-top:6px;"/>`; }
     async function addPost() {
-      const text = document.getElementById('pTxt').value.trim();
-      if (!text && !state.img) return;
+      const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return;
       const p = { id: gid('p'), authorId: state.me.id, commId: '', pinned: false, text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
-      state.img = '';
-      await pubEvt('POST', p);
-      await addXP(25, 'Новая запись');
+      state.img = ''; await pubEvt('POST', p); await addXP(25, 'Новая запись');
     }
-
-    async function togglePinPost(id) {
-      if (!hasLevel(3)) { toast('🔒 Закрепление постов открывается с 3-го уровня (200 XP)!'); return; }
-      const p = db.posts[id]; if (!p) return;
-      await pubEvt('POST', { ...p, pinned: !p.pinned, updatedAt: Date.now() });
-      toast(p.pinned ? 'Запись откреплена' : '📌 Запись закреплена вверху ленты!');
+    async function togglePinPost(id) { if (!hasLevel(3)) { toast('🔒 Нужен 3-й уровень!'); return; } const p = db.posts[id]; if (p) await pubEvt('POST', { ...p, pinned: !p.pinned, updatedAt: Date.now() }); }
+    async function deletePost(id) { if (!isOwnerUser(state.me)) return; await pubEvt('DEL_POST', { id }); toast('🗑️ Пост удалён'); }
+    async function deleteComment(pid, cid) {
+      const p = db.posts[pid]; if (!p || (p.authorId !== state.me.id && !isOwnerUser(state.me))) return;
+      await pubEvt('POST', { ...p, comments: (p.comments || []).filter(c => c.id !== cid), updatedAt: Date.now() });
     }
-
-    async function deletePost(postId) {
-      if (!isOwnerUser(state.me)) { toast('⛔ Удалять любые посты может только Создатель!'); return; }
-      const p = db.posts[postId];
-      if (!p) return;
-      await pubEvt('DEL_POST', { id: postId });
-      toast('🗑️ Пост удалён Создателем');
-    }
-
-    async function deleteComment(postId, commentId) {
-      const p = db.posts[postId];
-      if (!p) return;
-      const isPostAuthor = p.authorId === state.me.id;
-      const isCreator = isOwnerUser(state.me);
-      if (!isPostAuthor && !isCreator) {
-        toast('⛔ Удалять комментарии может только автор поста или Создатель!');
-        return;
-      }
-      const comments = (p.comments || []).filter(c => c.id !== commentId);
-      await pubEvt('POST', { ...p, comments, updatedAt: Date.now() });
-      toast('🗑️ Комментарий удалён');
-    }
-
     function postsHtml(list) {
-      if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей пока нет</div>';
-      const iAmCreator = isOwnerUser(state.me);
+      if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей нет</div>';
+      const creator = isOwnerUser(state.me);
       return list.map(p => {
-        const a = db.users[p.authorId];
-        const liked = (p.likes || []).includes(state.me.id);
-        const isMyPost = p.authorId === state.me.id;
-        const canPin = (isMyPost || iAmCreator) && hasLevel(3);
-        const canDeleteCommentsOnThisPost = isMyPost || iAmCreator;
-
+        const a = db.users[p.authorId]; const liked = (p.likes || []).includes(state.me.id); const mine = p.authorId === state.me.id;
         return `
           <div class="card ${p.pinned ? 'pinned-post' : ''}">
             ${p.pinned ? '<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">📌 ЗАКРЕПЛЁННАЯ ЗАПИСЬ</div>' : ''}
             <div class="p-head" style="justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div>
-                <div>
-                  <div><strong style="color:var(--accent);cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div>
-                  <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
-                </div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                ${canPin ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')" title="Привилегия 3-го уровня">${p.pinned ? 'Открепить' : '📌 Закрепить'}</button>` : ''}
-                ${iAmCreator ? `<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')" title="Удалить пост (Создатель)">🗑️</button>` : ''}
+              <div style="display:flex;align-items:center;gap:10px;"><div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div><div><div><strong style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>
+              <div style="display:flex;gap:6px;">
+                ${(mine || creator) && hasLevel(3) ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')">${p.pinned ? 'Открепить' : '📌'}</button>` : ''}
+                ${creator ? `<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️</button>` : ''}
               </div>
             </div>
             <div style="white-space:pre-wrap;">${esc(p.text)}</div>
             ${p.img ? `<img src="${p.img}" class="p-img"/>` : ''}
-            <div style="display:flex; gap:10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+            <div style="display:flex;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
               <button class="pill ${liked ? 'liked' : ''}" onclick="likePost('${p.id}')">❤️ ${(p.likes || []).length}</button>
               <button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
             </div>
-            ${(p.comments || []).map(c => {
-              const ca = db.users[c.authorId];
-              return `
-                <div class="c-item">
-                  ${avHtml(ca, 'av-sm')}
-                  <div class="c-body">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                      <div><strong>${nameHtml(ca)}</strong>${badgesHtml(ca)}</div>
-                      ${canDeleteCommentsOnThisPost ? `<button class="del-x" onclick="deleteComment('${p.id}','${c.id}')" title="Удалить комментарий">✕</button>` : ''}
-                    </div>
-                    <div>${esc(c.text)}</div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-            <div style="display:flex; gap:8px; margin-top:8px;">
-              <input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" />
-              <button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button>
-            </div>
+            ${(p.comments || []).map(c => `<div class="c-item">${avHtml(db.users[c.authorId], 'av-sm')}<div class="c-body"><div style="display:flex;justify-content:space-between;"><strong>${nameHtml(db.users[c.authorId])}</strong>${(mine || creator) ? `<button class="del-x" onclick="deleteComment('${p.id}','${c.id}')">✕</button>` : ''}</div><div>${esc(c.text)}</div></div></div>`).join('')}
+            <div style="display:flex;gap:8px;margin-top:8px;"><input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" /><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div>
           </div>
         `;
       }).join('');
     }
-
     async function likePost(id) {
       const p = db.posts[id]; if (!p) return;
-      const likes = [...(p.likes || [])];
-      const i = likes.indexOf(state.me.id);
+      const likes = [...(p.likes || [])]; const i = likes.indexOf(state.me.id);
       if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк'); } else likes.splice(i, 1);
       await pubEvt('POST', { ...p, likes, updatedAt: Date.now() });
     }
-
     async function addComm(id) {
       const inp = document.getElementById('ci-' + id); const text = inp.value.trim(); if (!text) return;
-      const p = db.posts[id]; if (!p) return;
-      inp.value = '';
-      const comments = [...(p.comments || []), { id: gid('cm'), authorId: state.me.id, text, createdAt: Date.now() }];
-      await pubEvt('POST', { ...p, comments, updatedAt: Date.now() });
+      const p = db.posts[id]; if (!p) return; inp.value = '';
+      await pubEvt('POST', { ...p, comments: [...(p.comments || []), { id: gid('cm'), authorId: state.me.id, text, createdAt: Date.now() }], updatedAt: Date.now() });
       await addXP(10, 'Комментарий');
     }
 
-    function profileHtml(uid) {
-      const u = db.users[uid] || state.me;
-      const isMe = u.id === state.me.id;
-      const isFr = (state.me.friends || []).includes(u.id);
-      const info = getLevelInfo(u.xp || 0);
-      const themeObj = COVER_THEMES.find(t => t.id === (u.theme || 'default')) || COVER_THEMES[0];
+    function questsHtml() {
+      const xp = state.me.xp || 0; const info = getLevelInfo(xp); const claimed = state.me.dailyClaimed === new Date().toISOString().slice(0, 10);
+      const perks = [
+        { lvl: 2, icon: '🎨', name: 'Темы профиля', desc: 'Градиентные обложки профиля.' },
+        { lvl: 3, icon: '📌', name: 'Закрепление постов', desc: 'Поднятие поста в топ ленты.' },
+        { lvl: 4, icon: '✨', name: 'VIP-свечение имени', desc: 'Золото-розовый градиент имени.' },
+        { lvl: 5, icon: '🚀', name: 'Создание сообществ', desc: 'Право открывать свои клубы.' }
+      ];
       return `
-        <div class="card">
-          <div class="cover" style="background:${themeObj.css};"></div>
-          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:-40px; flex-wrap:wrap; gap:12px;">
-            <div style="display:flex; align-items:flex-end; gap:14px;">
-              <div style="border:4px solid #fff; border-radius:50%; background:#fff;">${avHtml(u, 'av-lg')}</div>
-              <div>
-                <h2 style="font-size:20px;">${nameHtml(u)} <span style="font-size:13px;font-weight:500;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2>
-                <div style="color:var(--sec);">${esc(u.status || '')}</div>
-                <div style="font-size:12px; color:var(--muted); margin-top:4px;">📍 ${esc(u.city || 'Не указан')} • ⚡ ${u.xp || 0} XP (${info.title})</div>
-              </div>
-            </div>
-            <div>
-              ${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `
-                <button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button>
-                <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ В друзьях' : '+ В друзья'}</button>
-              `}
-            </div>
-          </div>
+        <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;">
+          <div class="ctitle"><span>⚡ Уровень ${info.lvl} — «${info.title}»</span><span>${xp} XP</span></div>
+          <div style="background:#fde68a;height:10px;border-radius:8px;overflow:hidden;margin-bottom:10px;"><div style="background:linear-gradient(90deg,#f59e0b,#ea580c);width:${info.progress}%;height:100%;"></div></div>
+          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Бонус получен' : '🎁 Забрать +50 XP сегодня'}</button>
         </div>
-        ${isMe ? postBox() : ''}
-        ${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id).sort((a,b) => b.createdAt - a.createdAt))}
+        <div class="card"><div class="ctitle">🏆 Привилегии уровней</div><div style="display:grid;gap:8px;">${perks.map(pk => `<div class="perk-card ${hasLevel(pk.lvl) ? 'unlocked' : 'locked'}"><div><strong>${pk.icon} Ур. ${pk.lvl}: ${pk.name}</strong><div style="font-size:12px;color:var(--sec);">${pk.desc}</div></div><span>${hasLevel(pk.lvl) ? '✅' : `🔒 ${(pk.lvl - 1) * 100} XP`}</span></div>`).join('')}</div></div>
+      `;
+    }
+
+    function ownerPanelHtml() {
+      if (!isOwnerUser(state.me)) return '';
+      return `<div class="card"><div class="ctitle">👑 Панель владельца (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Имя</th><th>@Логин</th><th>Уровень</th><th>Профиль</th></tr></thead><tbody>${Object.values(db.users).map(u => `<tr><td><strong>${esc(u.name)}</strong></td><td>@${esc(u.username || '')}</td><td>Ур. ${getLevelInfo(u.xp || 0).lvl}</td><td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button></td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function profileHtml(uid) {
+      const u = db.users[uid] || state.me; const isMe = u.id === state.me.id; const isFr = (state.me.friends || []).includes(u.id);
+      const th = COVER_THEMES.find(t => t.id === (u.theme || 'default')) || COVER_THEMES[0];
+      return `
+        <div class="card"><div class="cover" style="background:${th.css};"></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-38px;flex-wrap:wrap;gap:12px;"><div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u, 'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status || '')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city || '')} • ⚡ ${u.xp || 0} XP</div></div></div><div>${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ В друзья'}</button>`}</div></div></div>
+        ${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id).sort((a,b) => b.createdAt - a.createdAt))}
       `;
     }
 
     let selectedThemeId = 'default';
     function openEdit() {
-      document.getElementById('eName').value = state.me.name;
-      document.getElementById('eStatus').value = state.me.status || '';
-      document.getElementById('eCity').value = state.me.city || '';
-      selectedThemeId = state.me.theme || 'default';
-      const unlocked = hasLevel(2);
-      document.getElementById('themeSwatches').innerHTML = COVER_THEMES.map(t => `
-        <button type="button" class="theme-btn" title="${t.name}${unlocked ? '' : ' (Нужен 2-й уровень)'}"
-          style="background:${t.css}; outline:${selectedThemeId === t.id ? '3px solid #4f46e5' : 'none'}; opacity:${unlocked ? 1 : 0.4};"
-          onclick="${unlocked ? `selectTheme('${t.id}')` : `toast('🔒 Смена темы открывается со 2-го уровня (100 XP)!')`}">
-        </button>
-      `).join('');
+      document.getElementById('eName').value = state.me.name; document.getElementById('eStatus').value = state.me.status || ''; document.getElementById('eCity').value = state.me.city || '';
+      selectedThemeId = state.me.theme || 'default'; const ok = hasLevel(2);
+      document.getElementById('themeSwatches').innerHTML = COVER_THEMES.map(t => `<button type="button" class="theme-btn" style="background:${t.css};outline:${selectedThemeId === t.id ? '3px solid #4f46e5' : 'none'};opacity:${ok ? 1 : 0.4};" onclick="${ok ? `selectedThemeId='${t.id}';openEdit()` : `toast('🔒 Нужен 2-й уровень!')`}"></button>`).join('');
       openModal('editModal');
     }
-
-    function selectTheme(id) { selectedThemeId = id; openEdit(); }
-
     async function saveProfile() {
       const f = document.getElementById('eFile').files?.[0];
-      let avatar = state.me.avatar || '';
-      if (f) avatar = await compressImageFile(f, 140, 0.55);
-      const u = { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() };
-      await pubEvt('USER', u);
-      closeModal('editModal');
-      toast('Профиль сохранён');
+      const avatar = f ? await compressImageFile(f, 140, 0.55) : (state.me.avatar || '');
+      await pubEvt('USER', { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() });
+      closeModal('editModal'); toast('Сохранено');
     }
 
-    function friendsHtml() {
-      const all = Object.values(db.users).filter(u => u.id !== state.me.id);
-      return `<div class="card"><div class="ctitle">Пользователи tc.com (${all.length})</div>${all.map(u => userRow(u)).join('') || 'Пока никого нет'}</div>`;
-    }
+    function friendsHtml() { const all = Object.values(db.users).filter(u => u.id !== state.me.id); return `<div class="card"><div class="ctitle">Пользователи (${all.length})</div>${all.map(u => userRow(u)).join('') || 'Пусто'}</div>`; }
+    function userRow(u) { const isFr = (state.me.friends || []).includes(u.id); return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${nameHtml(u)}</strong> @${esc(u.username || '')}${badgesHtml(u)}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr ? '✓' : '+'}</button></div></div>`; }
+    async function toggleFriend(id) { const fr = [...(state.me.friends || [])]; const i = fr.indexOf(id); if (i === -1) fr.push(id); else fr.splice(i, 1); await pubEvt('USER', { ...state.me, friends: fr, updatedAt: Date.now() }); }
 
-    function userRow(u) {
-      const isFr = (state.me.friends || []).includes(u.id);
-      return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
-          <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${nameHtml(u)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}<div style="font-size:12px;color:var(--sec);">${esc(u.city || '')}</div></div></div>
-          <div style="display:flex; gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ Добавить'}</button></div>
-        </div>
-      `;
-    }
-
-    async function toggleFriend(id) {
-      const fr = [...(state.me.friends || [])];
-      const i = fr.indexOf(id);
-      if (i === -1) fr.push(id); else fr.splice(i, 1);
-      await pubEvt('USER', { ...state.me, friends: fr, updatedAt: Date.now() });
-    }
-
-    function commsHtml() {
-      const cs = Object.values(db.comms);
-      const canCreate = hasLevel(5);
-      return `
-        <div class="card">
-          <div class="ctitle">
-            <span>Сообщества (${cs.length})</span>
-            <button class="btn btn-sm" onclick="${canCreate ? `openModal('commModal')` : `toast('🔒 Создание сообществ открывается на 5-м уровне (400 XP)!')`}">+ Создать ${canCreate ? '' : '(Ур. 5)'}</button>
-          </div>
-          ${cs.map(c => `<div style="padding:10px 0; border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • <span style="font-size:12px;color:var(--sec);">${esc(c.cat)}</span><div style="font-size:13px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}
-        </div>
-      `;
-    }
-
-    async function createComm() {
-      if (!hasLevel(5)) { toast('🔒 Нужен 5-й уровень!'); return; }
-      const name = document.getElementById('cName').value.trim(); if (!name) return;
-      await pubEvt('COMM', { id: gid('c'), name, cat: document.getElementById('cCat').value.trim() || 'Клуб', desc: document.getElementById('cDesc').value.trim(), members: [state.me.id], updatedAt: Date.now() });
-      closeModal('commModal');
-    }
+    function commsHtml() { const ok = hasLevel(5); return `<div class="card"><div class="ctitle"><span>Сообщества</span><button class="btn btn-sm" onclick="${ok ? `openModal('commModal')` : `toast('🔒 Нужен 5-й уровень!')`}">+ Создать</button></div>${Object.values(db.comms).map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • ${esc(c.cat)}<div style="font-size:12px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}</div>`; }
+    async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id: gid('c'), name, cat: document.getElementById('cCat').value.trim() || 'Клуб', desc: document.getElementById('cDesc').value.trim(), members: [state.me.id], updatedAt: Date.now() }); closeModal('commModal'); }
 
     let actx = null, osc = null;
-    function musicHtml() {
-      const tracks = [['Midnight Synth', 220], ['Neon Kazan', 261.63], ['Deep Focus', 174.61]];
-      return `<div class="card"><div class="ctitle">🎵 Аудиостудия tc.com</div>${tracks.map(([t, f]) => `<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);"><strong>${t}</strong><button class="btn btn-sm" onclick="playTone(${f})">▶ Играть</button></div>`).join('')}<button class="btn btn-gray btn-sm" style="margin-top:10px;" onclick="stopTone()">⏹ Стоп</button></div>`;
-    }
+    function musicHtml() { return `<div class="card"><div class="ctitle">🎵 Аудиостудия tc.com</div>${[['Midnight Synth', 220], ['Neon Kazan', 261.63], ['Deep Focus', 174.61]].map(([t, f]) => `<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid var(--border);"><strong>${t}</strong><button class="btn btn-sm" onclick="playTone(${f})">▶</button></div>`).join('')}<button class="btn btn-gray btn-sm" style="margin-top:8px;" onclick="stopTone()">⏹ Стоп</button></div>`; }
     function playTone(f) { stopTone(); actx = new (window.AudioContext || window.webkitAudioContext)(); osc = actx.createOscillator(); const g = actx.createGain(); g.gain.value = 0.04; osc.frequency.value = f; osc.connect(g); g.connect(actx.destination); osc.start(); }
     function stopTone() { if (osc) { try { osc.stop(); } catch (e) {} osc = null; } }
 
