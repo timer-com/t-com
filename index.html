@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Оптимизированный код + мелодичная музыка и управление XP)
+# Социальная сеть tc.com (Музыка Justice, YouTube/MP3 плеер и добавление треков)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -82,7 +82,7 @@
     .game-hud { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:#111827; padding:9px 11px; border-radius:10px; margin-bottom:10px; font-size:13px; font-weight:700; }
     .game-canvas { width:100%; height:auto; display:block; border-radius:10px; background:#050811; border:1px solid #334155; cursor:crosshair; touch-action:none; }
     .game-bar { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
-    .trk-row { display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border-bottom:1px solid var(--border); border-radius:8px; }
+    .trk-row { display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border-bottom:1px solid var(--border); border-radius:8px; gap:8px; }
     .trk-row.playing { background:#eef2ff; }
     @media (max-width:768px) { .wrap,.auth-grid,.chat-box{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} .search{display:none;} }
   </style>
@@ -105,7 +105,7 @@
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
       <h1 style="font-size:27px;font-weight:900;margin-bottom:10px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — вход по @логину, игры и музыка</h1>
-      <p style="color:var(--sec);margin-bottom:13px;">Придумывай уникальный <strong>@логин</strong>, общайся, смотри VK Видео, торгуй в магазине, слушай мелодичную музыку и играй в <strong>«Бастион 2.0»</strong> и <strong>«Нео-Сити»</strong>!</p>
+      <p style="color:var(--sec);margin-bottom:13px;">Придумывай уникальный <strong>@логин</strong>, общайся, смотри VK Видео, торгуй в магазине, слушай треки Justice и других исполнителей, и играй в <strong>«Бастион 2.0»</strong> и <strong>«Нео-Сити»</strong>!</p>
       <div class="card" style="background:rgba(255,255,255,0.78);">
         <strong>🎁 Привилегии уровней tc.com:</strong>
         <ul style="margin:7px 0 0 18px;color:var(--sec);font-size:13px;line-height:1.6;">
@@ -198,6 +198,14 @@
     <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать (+30 ⚡)</button>
   </div></div>
 
+  <div class="modal" id="trkModal"><div class="mbox">
+    <div class="ctitle"><span>🎵 Добавить трек в аудиотеку</span><span style="cursor:pointer;" onclick="closeModal('trkModal')">✕</span></div>
+    <div class="fg"><label>Исполнитель (например: Justice)</label><input id="trArtist" placeholder="Justice" /></div>
+    <div class="fg"><label>Название трека</label><input id="trName" placeholder="Например: Genesis" /></div>
+    <div class="fg"><label>Ссылка на YouTube или прямой MP3/OGG аудиофайл</label><input id="trUrl" placeholder="https://www.youtube.com/watch?v=... или https://.../track.mp3" /></div>
+    <button class="btn" style="width:100%;" onclick="publishTrack()">Добавить в музыку (+15 ⚡)</button>
+  </div></div>
+
   <div class="modal" id="grpModal"><div class="mbox">
     <div class="ctitle"><span>🔒 Закрытая группа</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
     <div class="fg"><label>Название группы</label><input id="gName" /></div>
@@ -237,8 +245,21 @@
       { id:'gold', css:'linear-gradient(135deg,#0f172a,#f59e0b,#ea580c)' }
     ];
 
-    let db = { users:{}, posts:{}, comms:{}, msgs:{}, groups:{}, videos:{}, products:{}, deletedPosts:{}, deletedUsers:{} };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrack:-1 };
+    const PRESET_MUSIC = [
+      { id:'m_j1', artist:'Justice', title:'Genesis', genre:'French Electro • Official', ytId:'y6iHYTjEyKs' },
+      { id:'m_j2', artist:'Justice', title:'D.A.N.C.E.', genre:'French Electro • Official', ytId:'sy1dYFGkPUE' },
+      { id:'m_j3', artist:'Justice', title:'Phantom Pt. II', genre:'French Electro • Official', ytId:'ZR035ohVPum' },
+      { id:'m_j4', artist:'Justice', title:'Neverender (feat. Tame Impala)', genre:'Hyperdrama • 2024', ytId:'7G2T2L5-Q6Y' },
+      { id:'m_j5', artist:'Justice', title:'Generator', genre:'Hyperdrama • 2024', ytId:'5d7EbtDEjVM' },
+      { id:'m_d1', artist:'Daft Punk', title:'Around The World', genre:'French House • Classic', ytId:'K0HSD_i2DvA' },
+      { id:'m_k1', artist:'Kavinsky', title:'Nightcall', genre:'Synthwave • Outrun', ytId:'MV_3Dpw-BRY' },
+      { id:'m_m1', artist:'M83', title:'Midnight City', genre:'Electronic • Indie', ytId:'dX3k_QDnzHE' },
+      { id:'m_g1', artist:'Gesaffelstein', title:'Pursuit', genre:'Techno • Electro', ytId:'oRSijEW_cDM' },
+      { id:'m_w1', artist:'The Weeknd', title:'Blinding Lights', genre:'Synthpop • Hits', ytId:'4NRXx6U8ABQ' }
+    ];
+
+    let db = { users:{}, posts:{}, comms:{}, msgs:{}, groups:{}, videos:{}, products:{}, tracks:{}, deletedPosts:{}, deletedUsers:{} };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrackId:'', musicFilter:'all' };
     const seenEvts = new Set(), localVideoUrls = {};
     let activeGameLoop = null, bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
@@ -287,7 +308,7 @@
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
       try { const raw = getStore(DB_KEY); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
-      ['groups','videos','products','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
+      ['groups','videos','products','tracks','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', theme:'gold', status:'Создатель и владелец социальной сети tc.com 👑', city:'Казань', xp:1500, dailyClaimed:'', friends:[], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:1 });
       if (!db.comms['c_1']) db.comms['c_1'] = { id:'c_1', name:'tc.com | Официальный клуб', cat:'Технологии', desc:'Главное сообщество платформы tc.com', members:[OWNER_ID], updatedAt:1 };
       const welcome = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
@@ -334,6 +355,7 @@
       } else if (type === 'DEL_POST' && payload?.id) { db.deletedPosts[payload.id] = true; if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; } }
       else if (type === 'COMM' && payload?.id) { if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; } }
       else if (type === 'VIDEO' && payload?.id) { const prev = db.videos[payload.id]?.src || ''; if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = { ...payload, src:payload.src || prev }; ch = true; } }
+      else if (type === 'TRACK' && payload?.id) { if (!db.tracks[payload.id] || (payload.updatedAt || 0) >= (db.tracks[payload.id].updatedAt || 0)) { db.tracks[payload.id] = payload; ch = true; } }
       else if (type === 'PRODUCT' && payload?.id && !db.deletedUsers[payload.sellerId]) { const prev = db.products[payload.id]?.img || ''; if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = { ...payload, img:payload.img || prev }; ch = true; } }
       else if (type === 'GROUP' && payload?.id) { if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; } }
       else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
@@ -344,7 +366,7 @@
           if (state.view === 'messages' && act) renderChat(); else { state.unread++; syncHeader(); toast('Новое сообщение!'); }
         } else if (state.view === 'messages') renderChat();
       }
-      if (ch) { saveDB(); if (state.me && state.view !== 'games' && state.view !== 'music') render(); }
+      if (ch) { saveDB(); if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render(); }
     }
 
     function setSrvOnline(on) { const b = document.getElementById('srvBadge'); b.className = on ? 'srv on' : 'srv'; document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный'; }
@@ -360,6 +382,7 @@
       for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img:(p.img && p.img.length <= 3200) ? p.img : '' });
       for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img:(pr.img && pr.img.length <= 3200) ? pr.img : '' });
       for (const g of Object.values(db.groups)) await pubEvt('GROUP', g);
+      for (const t of Object.values(db.tracks)) await pubEvt('TRACK', t);
       for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src:(v.src && !v.src.startsWith('data:')) ? v.src : '' });
       await pollCloud('24h'); toast('✅ Синхронизация завершена!');
     }
@@ -390,12 +413,9 @@
       render();
     }
     async function setCustomUserXP(uid) {
-      const inp = document.getElementById('xp-inp-' + uid);
-      if (!inp) return;
-      const val = Number(inp.value);
-      if (isNaN(val) || val === 0) { toast('Введите число XP (например, 150 или -50)'); return; }
-      inp.value = '';
-      await adjustUserXP(uid, val);
+      const inp = document.getElementById('xp-inp-' + uid); if (!inp) return;
+      const val = Number(inp.value); if (isNaN(val) || val === 0) return;
+      inp.value = ''; await adjustUserXP(uid, val);
     }
     async function claimDailyBonus() {
       const today = new Date().toISOString().slice(0, 10);
@@ -447,7 +467,7 @@
       const salt = genSalt(); await pubEvt('USER', { ...u, salt, passHash:await hashSecret(np, salt), updatedAt:Date.now() });
       closeModal('forgotModal'); toast('✅ Пароль изменён!');
     }
-    function doLogout() { stopSynth(); delStore('tc_uid'); location.reload(); }
+    function doLogout() { delStore('tc_uid'); location.reload(); }
 
     // НАВИГАЦИЯ И UI
     function stopActiveGame() { if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; } }
@@ -792,84 +812,67 @@
     async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id:gid('c'), name, cat:document.getElementById('cCat').value.trim() || 'Клуб', desc:document.getElementById('cDesc').value.trim(), members:[state.me.id], updatedAt:Date.now() }); closeModal('commModal'); }
 
     // ========================================================================
-    // ПОЛИФОНИЧЕСКИЙ СИНТЕЗАТОР С 8 МЕЛОДИЧНЫМИ КОМПОЗИЦИЯМИ
+    // АУДИОТЕКА С ТРЕКАМИ JUSTICE, ДРУГИМИ ИСПОЛНИТЕЛЯМИ И ДОБАВЛЕНИЕМ ТРЕКОВ
     // ========================================================================
-    const TRACKS = [
-      { title:'Midnight Synthwave', genre:'Synthwave • 110 BPM', tempo:270, wave:'sawtooth', bassWave:'triangle', chords:[[220,261.6,329.6],[174.6,220,261.6],[130.8,196,261.6],[196,246.9,293.7]], melody:[440,523.3,659.3,587.3,523.3,440,392,440, 349.2,440,523.3,493.9,392,329.6,293.7,329.6] },
-      { title:'Kazan Sunset Lo-Fi', genre:'Lo-Fi Chill • 82 BPM', tempo:365, wave:'triangle', bassWave:'sine', chords:[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.7,349.2]], melody:[659.3,587.3,523.3,493.9,523.3,0,392,440, 523.3,493.9,440,392,440,0,329.6,0] },
-      { title:'Cyberpunk Horizon', genre:'Electro • 128 BPM', tempo:234, wave:'sawtooth', bassWave:'sawtooth', chords:[[146.8,220,293.7],[174.6,261.6,349.2],[130.8,196,261.6],[220,261.6,329.6]], melody:[587.3,587.3,698.5,587.3,523.3,587.3,659.3,523.3, 698.5,659.3,587.3,523.3,440,523.3,587.3,0] },
-      { title:'Crystal Rain Piano', genre:'Ambient • 76 BPM', tempo:395, wave:'sine', bassWave:'sine', chords:[[293.7,349.2,440],[220,261.6,329.6],[233.1,293.7,349.2],[196,246.9,293.7]], melody:[587.3,698.5,880,698.5,659.3,523.3,659.3,523.3, 587.3,466.2,587.3,698.5,587.3,493.9,440,0] },
-      { title:'Retro Arcade 8-Bit', genre:'Chiptune • 140 BPM', tempo:214, wave:'square', bassWave:'triangle', chords:[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]], melody:[523.3,659.3,784,1046.5,784,659.3,523.3,659.3, 587.3,784,987.8,784,659.3,523.3,440,523.3] },
-      { title:'Starlight Odyssey', genre:'Space Chill • 96 BPM', tempo:312, wave:'triangle', bassWave:'sine', chords:[[196,246.9,293.7,369.9],[164.8,196,246.9,329.6],[130.8,196,246.9,329.6],[146.8,220,261.6,329.6]], melody:[784,740,659.3,587.3,493.9,587.3,659.3,0, 659.3,587.3,493.9,440,392,440,493.9,0] },
-      { title:'Tokyo Drift Neon', genre:'Nightwave • 118 BPM', tempo:254, wave:'sawtooth', bassWave:'triangle', chords:[[164.8,246.9,329.6],[130.8,196,261.6],[146.8,220,293.7],[196,246.9,293.7]], melody:[659.3,784,987.8,784,659.3,587.3,523.3,587.3, 659.3,587.3,523.3,493.9,440,493.9,587.3,659.3] },
-      { title:'Golden Dawn', genre:'Uplifting • 105 BPM', tempo:285, wave:'triangle', bassWave:'sine', chords:[[261.6,329.6,392],[174.6,220,261.6],[220,261.6,329.6],[196,246.9,293.7]], melody:[523.3,587.3,659.3,784,880,784,659.3,587.3, 659.3,523.3,440,523.3,587.3,659.3,523.3,0] }
-    ];
-    let synthCtx = null, synthTimer = null, synthStep = 0;
+    function openTrackModal() { ['trArtist','trName','trUrl'].forEach(i => document.getElementById(i).value = ''); openModal('trkModal'); }
+    async function publishTrack() {
+      const artist = document.getElementById('trArtist').value.trim() || 'Неизвестный исполнитель';
+      const title = document.getElementById('trName').value.trim();
+      const rawUrl = document.getElementById('trUrl').value.trim();
+      if (!title || !rawUrl) { toast('Укажите название трека и ссылку на YouTube или MP3'); return; }
+      const yt = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      const tr = { id:gid('tr'), artist, title, genre:`Добавил @${state.me.username}`, ytId:yt ? yt[1] : '', audioUrl:yt ? '' : rawUrl, createdAt:Date.now(), updatedAt:Date.now() };
+      closeModal('trkModal');
+      await pubEvt('TRACK', tr);
+      state.activeTrackId = tr.id;
+      render();
+      await addXP(15, 'Новый трек в музыке');
+    }
+
+    function playLibraryTrack(id) {
+      state.activeTrackId = (state.activeTrackId === id) ? '' : id;
+      render();
+    }
 
     function musicHtml() {
+      const userTracks = Object.values(db.tracks).sort((a, b) => b.createdAt - a.createdAt);
+      const allTracks = [...userTracks, ...PRESET_MUSIC];
+      const shown = state.musicFilter === 'justice' ? allTracks.filter(t => t.artist.toLowerCase().includes('justice')) : allTracks;
+      const cur = allTracks.find(t => t.id === state.activeTrackId);
+
       return `
         <div class="card">
           <div class="ctitle">
-            <span>🎵 Аудиостудия tc.com (${TRACKS.length} треков)</span>
-            <button class="btn btn-danger btn-sm" onclick="stopSynth()">⏹ Остановить плеер</button>
+            <span>🎵 Музыка tc.com (${allTracks.length})</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm ${state.musicFilter==='all'?'':'btn-sec'}" onclick="state.musicFilter='all';render()">Все треки</button>
+              <button class="btn btn-sm ${state.musicFilter==='justice'?'':'btn-sec'}" onclick="state.musicFilter='justice';render()">✝️ Justice (${allTracks.filter(t=>t.artist.toLowerCase().includes('justice')).length})</button>
+              <button class="btn btn-sm" onclick="openTrackModal()">+ Добавить трек</button>
+            </div>
           </div>
-          <p style="font-size:12px;color:var(--sec);margin-bottom:10px;">Полифонический генератор музыки (аккорды, басовая партия и мелодия в реальном времени).</p>
-          ${TRACKS.map((tr, i) => `
-            <div class="trk-row ${state.activeTrack === i ? 'playing' : ''}">
-              <div>
-                <strong>${state.activeTrack === i ? '🔊 ' : ''}${tr.title}</strong>
-                <div style="font-size:11px;color:var(--sec);">${tr.genre}</div>
+          ${cur ? `
+            <div style="background:#0f172a;color:#fff;padding:12px;border-radius:12px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><strong>🔊 Сейчас играет: ${esc(cur.artist)} — ${esc(cur.title)}</strong><div style="font-size:11px;color:#94a3b8;">${esc(cur.genre || '')}</div></div>
+                <button class="btn btn-danger btn-sm" onclick="state.activeTrackId='';render()">⏹ Закрыть</button>
               </div>
-              <button class="btn btn-sm ${state.activeTrack === i ? 'btn-sec' : ''}" onclick="playTrack(${i})">${state.activeTrack === i ? '⏸ Играет' : '▶ Слушать'}</button>
+              ${cur.ytId
+                ? `<iframe style="width:100%;height:220px;border:none;border-radius:8px;" src="https://www.youtube.com/embed/${cur.ytId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+                : `<audio controls autoplay style="width:100%;" src="${esc(cur.audioUrl)}"></audio>`
+              }
+            </div>
+          ` : ''}
+          ${shown.map(tr => `
+            <div class="trk-row ${state.activeTrackId === tr.id ? 'playing' : ''}">
+              <div>
+                <strong>${state.activeTrackId === tr.id ? '🔊 ' : ''}${esc(tr.artist)} — ${esc(tr.title)}</strong>
+                <div style="font-size:11px;color:var(--sec);">${esc(tr.genre || '')}</div>
+              </div>
+              <button class="btn btn-sm ${state.activeTrackId === tr.id ? 'btn-sec' : ''}" onclick="playLibraryTrack('${tr.id}')">${state.activeTrackId === tr.id ? '⏸ Пауза' : '▶ Слушать'}</button>
             </div>
           `).join('')}
         </div>
       `;
-    }
-
-    function triggerNote(freq, durSec, type, vol) {
-      if (!synthCtx || !freq) return;
-      const now = synthCtx.currentTime;
-      const osc = synthCtx.createOscillator(), gain = synthCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-      osc.connect(gain); gain.connect(synthCtx.destination);
-      osc.start(now); osc.stop(now + durSec + 0.02);
-    }
-
-    function playTrack(idx) {
-      if (state.activeTrack === idx) { stopSynth(); return; }
-      stopSynth();
-      const tr = TRACKS[idx]; if (!tr) return;
-      state.activeTrack = idx; synthStep = 0;
-      synthCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const tick = () => {
-        const beat = synthStep % 16;
-        const chordIdx = Math.floor(beat / 4);
-        const chord = tr.chords[chordIdx];
-        const sec = tr.tempo / 1000;
-        if (beat % 4 === 0) {
-          chord.forEach(f => triggerNote(f, sec * 3.8, 'sine', 0.028));
-          triggerNote(chord[0] / 2, sec * 3.6, tr.bassWave, 0.055);
-        } else if (beat % 2 === 0) {
-          triggerNote(chord[0] / 2, sec * 1.6, tr.bassWave, 0.04);
-        }
-        const melFreq = tr.melody[beat];
-        if (melFreq) triggerNote(melFreq, sec * 0.9, tr.wave, 0.045);
-        synthStep++;
-      };
-      tick();
-      synthTimer = setInterval(tick, tr.tempo);
-      if (state.view === 'music') render();
-    }
-
-    function stopSynth() {
-      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-      if (synthCtx) { try { synthCtx.close(); } catch (e) {} synthCtx = null; }
-      state.activeTrack = -1;
-      if (state.view === 'music') render();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
