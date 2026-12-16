@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Редактирование постов и удаление профилей владельцем)
+# Социальная сеть tc.com (Оптимизированный код + мелодичная музыка и управление XP)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -7,122 +7,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tc.com — Социальная сеть и игровое пространство</title>
   <style>
-    :root {
-      --bg: #eef2ff; --card: rgba(255,255,255,0.93); --accent: #4f46e5; --accent2: #ec4899;
-      --grad: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
-      --text: #0f172a; --sec: #475569; --muted: #94a3b8; --border: #e2e8f0;
-      --online: #10b981; --like: #f43f5e; --r: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: radial-gradient(circle at top left, #e0e7ff, #fae8ff, #f1f5f9); min-height: 100vh; color: var(--text); font-size: 14px; }
-    a { color: var(--accent); text-decoration: none; cursor: pointer; }
-    header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
-    .h-in { width: 100%; max-width: 1120px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .logo { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; cursor: pointer; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .logo-b { background: var(--grad); -webkit-text-fill-color: #fff; color: #fff; padding: 2px 9px; border-radius: 9px; font-size: 16px; }
-    .srv { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; cursor: pointer; background: #e0f2fe; color: #0369a1; }
-    .srv.on { background: #dcfce7; color: #15803d; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .search input { width: 200px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 0 12px; outline: none; }
-    .xp-pill { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 12px; cursor: pointer; border: 1px solid #fcd34d; }
-    .owner-tag { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
-    .lvl-tag { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
-    .av { width: 38px; height: 38px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
-    .av img { width: 100%; height: 100%; object-fit: cover; }
-    .av-lg { width: 88px; height: 88px; font-size: 28px; }
-    .av-md { width: 44px; height: 44px; font-size: 16px; }
-    .av-sm { width: 28px; height: 28px; font-size: 11px; }
-    .on-dot { position: absolute; bottom: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: var(--online); border: 2px solid #fff; }
-    .wrap { width: 100%; max-width: 1120px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 205px 1fr; gap: 16px; }
-    .side { display: flex; flex-direction: column; gap: 4px; }
-    .nav { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--sec); transition: 0.15s; }
-    .nav:hover { background: rgba(255,255,255,0.65); color: var(--text); }
-    .nav.act { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(79,70,229,0.12); }
-    .bdg { background: var(--accent2); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
-    .card { background: var(--card); backdrop-filter: blur(8px); border-radius: var(--r); border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 4px 16px rgba(15,23,42,0.05); padding: 16px; margin-bottom: 16px; }
-    .card.pinned-post { border: 2px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%); }
-    .ctitle { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn { background: var(--grad); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .btn-sec { background: #ede9fe; color: #5b21b6; }
-    .btn-gray { background: #f1f5f9; color: var(--sec); }
-    .btn-danger { background: #ffe4e6; color: #e11d48; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-    input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
-    input:focus, textarea:focus { border-color: var(--accent); }
-    .fg { margin-bottom: 10px; }
-    .fg label { display: block; font-size: 12px; color: var(--sec); margin-bottom: 4px; font-weight: 600; }
-    .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .p-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px; margin: 10px 0; }
-    .pill { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; color: var(--sec); padding: 5px 12px; border-radius: 16px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; }
-    .pill.liked { background: #ffe4e6; color: var(--like); }
-    .c-item { display: flex; gap: 8px; margin-top: 8px; font-size: 13px; }
-    .c-body { background: #f8fafc; padding: 6px 10px; border-radius: 10px; flex: 1; }
-    .del-x { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; font-weight: 700; padding: 2px 5px; border-radius: 6px; }
-    .del-x:hover { color: #e11d48; background: #ffe4e6; }
-    .cover { height: 125px; border-radius: 14px 14px 0 0; background: var(--grad); margin: -16px -16px 0 -16px; }
-    .chat-box { display: grid; grid-template-columns: 245px 1fr; height: 500px; padding: 0; overflow: hidden; }
-    .chat-list { border-right: 1px solid var(--border); overflow-y: auto; }
-    .chat-u { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
-    .chat-u.act, .chat-u:hover { background: #eef2ff; }
-    .chat-main { display: flex; flex-direction: column; height: 500px; }
-    .chat-msgs { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
-    .msg { max-width: 74%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
-    .msg.in { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
-    .msg.out { background: var(--grad); color: #fff; align-self: flex-end; }
-    .auth-grid { max-width: 840px; margin: 32px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: center; }
-    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
-    .modal.open { display: flex; }
-    .mbox { background: #fff; border-radius: 14px; width: 100%; max-width: 470px; padding: 20px; max-height: 90vh; overflow-y: auto; }
-    .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    .perk-card { display: flex; justify-content: space-between; align-items: center; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: #fff; gap: 10px; }
-    .perk-card.unlocked { border-color: #86efac; background: #f0fdf4; }
-    .perk-card.locked { opacity: 0.72; background: #f8fafc; }
-    .theme-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
-    .prod-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .prod-img { width: 100%; height: 160px; object-fit: cover; background: linear-gradient(135deg, #e0e7ff, #f3e8ff); display: flex; align-items: center; justify-content: center; font-size: 38px; }
-    .vid-player { width: 100%; max-height: 350px; border-radius: 10px; background: #000; margin: 8px 0; }
-    .game-wrap { background: #090d16; border-radius: 14px; padding: 14px; color: #f8fafc; border: 1px solid #1e293b; }
-    .game-hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #111827; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
-    .game-canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #050811; border: 1px solid #334155; cursor: crosshair; touch-action: none; }
-    .game-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    @media (max-width: 768px) {
-      .wrap, .auth-grid, .chat-box { grid-template-columns: 1fr; }
-      .side { flex-direction: row; overflow-x: auto; }
-      .nav { white-space: nowrap; }
-      .search { display: none; }
-    }
+    :root { --bg:#eef2ff; --card:rgba(255,255,255,0.93); --accent:#4f46e5; --accent2:#ec4899; --grad:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899); --text:#0f172a; --sec:#475569; --muted:#94a3b8; --border:#e2e8f0; --online:#10b981; --like:#f43f5e; --r:14px; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+    body { background:radial-gradient(circle at top left,#e0e7ff,#fae8ff,#f1f5f9); min-height:100vh; color:var(--text); font-size:14px; }
+    a { color:var(--accent); text-decoration:none; cursor:pointer; }
+    header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); height:52px; display:flex; align-items:center; justify-content:center; padding:0 16px; }
+    .h-in { width:100%; max-width:1120px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .logo { display:flex; align-items:center; gap:8px; font-weight:900; font-size:20px; cursor:pointer; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .logo-b { background:var(--grad); -webkit-text-fill-color:#fff; color:#fff; padding:2px 9px; border-radius:9px; font-size:16px; }
+    .srv { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:12px; cursor:pointer; background:#e0f2fe; color:#0369a1; }
+    .srv.on { background:#dcfce7; color:#15803d; }
+    .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+    .search input { width:195px; height:34px; border-radius:10px; border:1px solid var(--border); background:#fff; padding:0 12px; outline:none; }
+    .xp-pill { background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; font-weight:800; font-size:12px; padding:4px 10px; border-radius:12px; cursor:pointer; border:1px solid #fcd34d; }
+    .owner-tag { display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:10px; }
+    .lvl-tag { display:inline-block; background:#ede9fe; color:#5b21b6; font-size:11px; font-weight:700; padding:1px 6px; border-radius:8px; margin-left:4px; }
+    .av { width:38px; height:38px; border-radius:50%; background:var(--grad); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; overflow:hidden; }
+    .av img { width:100%; height:100%; object-fit:cover; }
+    .av-lg { width:86px; height:86px; font-size:28px; }
+    .av-md { width:44px; height:44px; font-size:16px; }
+    .av-sm { width:28px; height:28px; font-size:11px; }
+    .on-dot { position:absolute; bottom:1px; right:1px; width:9px; height:9px; border-radius:50%; background:var(--online); border:2px solid #fff; }
+    .wrap { width:100%; max-width:1120px; margin:16px auto; padding:0 16px; display:grid; grid-template-columns:200px 1fr; gap:16px; }
+    .side { display:flex; flex-direction:column; gap:4px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px; cursor:pointer; font-weight:600; color:var(--sec); }
+    .nav:hover { background:rgba(255,255,255,0.65); color:var(--text); }
+    .nav.act { background:#fff; color:var(--accent); box-shadow:0 2px 8px rgba(79,70,229,0.12); }
+    .bdg { background:var(--accent2); color:#fff; font-size:11px; font-weight:800; padding:1px 6px; border-radius:10px; }
+    .card { background:var(--card); backdrop-filter:blur(8px); border-radius:var(--r); border:1px solid rgba(255,255,255,0.85); box-shadow:0 4px 16px rgba(15,23,42,0.05); padding:15px; margin-bottom:14px; }
+    .card.pinned-post { border:2px solid #f59e0b; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 35%); }
+    .ctitle { font-size:16px; font-weight:800; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn { background:var(--grad); color:#fff; border:none; padding:8px 13px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-sec { background:#ede9fe; color:#5b21b6; }
+    .btn-gray { background:#f1f5f9; color:var(--sec); }
+    .btn-danger { background:#ffe4e6; color:#e11d48; }
+    .btn-sm { padding:5px 9px; font-size:12px; }
+    input, textarea { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:10px; font-size:14px; outline:none; background:#fff; }
+    .fg { margin-bottom:9px; }
+    .fg label { display:block; font-size:12px; color:var(--sec); margin-bottom:3px; font-weight:600; }
+    .p-head { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+    .p-img { width:100%; max-height:380px; object-fit:cover; border-radius:10px; margin:9px 0; }
+    .pill { display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; color:var(--sec); padding:5px 11px; border-radius:16px; font-weight:700; font-size:13px; cursor:pointer; border:none; }
+    .pill.liked { background:#ffe4e6; color:var(--like); }
+    .c-item { display:flex; gap:8px; margin-top:8px; font-size:13px; }
+    .c-body { background:#f8fafc; padding:6px 10px; border-radius:10px; flex:1; }
+    .del-x { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:12px; font-weight:700; padding:2px 5px; border-radius:6px; }
+    .del-x:hover { color:#e11d48; background:#ffe4e6; }
+    .cover { height:120px; border-radius:14px 14px 0 0; background:var(--grad); margin:-15px -15px 0 -15px; }
+    .chat-box { display:grid; grid-template-columns:235px 1fr; height:490px; padding:0; overflow:hidden; }
+    .chat-list { border-right:1px solid var(--border); overflow-y:auto; }
+    .chat-u { display:flex; align-items:center; gap:9px; padding:10px; cursor:pointer; border-bottom:1px solid #f1f5f9; }
+    .chat-u.act, .chat-u:hover { background:#eef2ff; }
+    .chat-main { display:flex; flex-direction:column; height:490px; }
+    .chat-msgs { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; background:#f8fafc; }
+    .msg { max-width:74%; padding:8px 11px; border-radius:12px; font-size:14px; }
+    .msg.in { background:#fff; border:1px solid var(--border); align-self:flex-start; }
+    .msg.out { background:var(--grad); color:#fff; align-self:flex-end; }
+    .auth-grid { max-width:830px; margin:30px auto; padding:0 16px; display:grid; grid-template-columns:1fr 365px; gap:24px; align-items:center; }
+    .modal { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; z-index:200; padding:16px; }
+    .modal.open { display:flex; }
+    .mbox { background:#fff; border-radius:14px; width:100%; max-width:460px; padding:18px; max-height:90vh; overflow-y:auto; }
+    .tbl { width:100%; border-collapse:collapse; font-size:12px; }
+    .tbl th, .tbl td { text-align:left; padding:7px; border-bottom:1px solid var(--border); }
+    .perk-card { display:flex; justify-content:space-between; align-items:center; padding:10px; border-radius:12px; border:1px solid var(--border); background:#fff; gap:10px; }
+    .perk-card.unlocked { border-color:#86efac; background:#f0fdf4; }
+    .perk-card.locked { opacity:0.72; background:#f8fafc; }
+    .theme-btn { width:26px; height:26px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #cbd5e1; cursor:pointer; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:13px; }
+    .prod-card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+    .prod-img { width:100%; height:155px; object-fit:cover; background:linear-gradient(135deg,#e0e7ff,#f3e8ff); display:flex; align-items:center; justify-content:center; font-size:36px; }
+    .vid-player { width:100%; max-height:340px; border-radius:10px; background:#000; margin:8px 0; }
+    .game-wrap { background:#090d16; border-radius:14px; padding:13px; color:#f8fafc; border:1px solid #1e293b; }
+    .game-hud { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:#111827; padding:9px 11px; border-radius:10px; margin-bottom:10px; font-size:13px; font-weight:700; }
+    .game-canvas { width:100%; height:auto; display:block; border-radius:10px; background:#050811; border:1px solid #334155; cursor:crosshair; touch-action:none; }
+    .game-bar { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+    .trk-row { display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border-bottom:1px solid var(--border); border-radius:8px; }
+    .trk-row.playing { background:#eef2ff; }
+    @media (max-width:768px) { .wrap,.auth-grid,.chat-box{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} .search{display:none;} }
   </style>
 </head>
 <body>
   <header>
     <div class="h-in">
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
         <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
         <span class="srv" id="srvBadge" onclick="openModal('netModal')"><span class="dot"></span><span id="srvTxt">Локальный</span></span>
       </div>
       <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск по имени или @логину..." oninput="onSearch(this.value)" /></div>
-      <div style="display:none; align-items:center; gap:10px;" id="hRight">
+      <div style="display:none;align-items:center;gap:10px;" id="hRight">
         <span class="xp-pill" id="xpBadge" onclick="nav('quests')">⚡ 0 XP • Ур. 1</span>
-        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="nav('profile', state.me.id)">
-          <span id="hName" style="font-weight:700;"></span>
-          <div id="hAv"></div>
-        </div>
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile', state.me.id)"><span id="hName" style="font-weight:700;"></span><div id="hAv"></div></div>
       </div>
     </div>
   </header>
 
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
-      <h1 style="font-size:28px; font-weight:900; margin-bottom:10px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">tc.com — вход по @логину, игры и уровни</h1>
-      <p style="color:var(--sec); font-size:14px; margin-bottom:14px;">Придумывай уникальный <strong>@логин</strong>, общайся, смотри VK Видео, торгуй в магазине и играй во встроенные игры <strong>«Бастион 2.0»</strong> и <strong>«Нео-Сити»</strong>!</p>
+      <h1 style="font-size:27px;font-weight:900;margin-bottom:10px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — вход по @логину, игры и музыка</h1>
+      <p style="color:var(--sec);margin-bottom:13px;">Придумывай уникальный <strong>@логин</strong>, общайся, смотри VK Видео, торгуй в магазине, слушай мелодичную музыку и играй в <strong>«Бастион 2.0»</strong> и <strong>«Нео-Сити»</strong>!</p>
       <div class="card" style="background:rgba(255,255,255,0.78);">
         <strong>🎁 Привилегии уровней tc.com:</strong>
-        <ul style="margin:8px 0 0 18px; color:var(--sec); font-size:13px; line-height:1.65;">
-          <li><strong>Ур. 2 (100 XP):</strong> 🎨 Выбор цветных тем профиля.</li>
+        <ul style="margin:7px 0 0 18px;color:var(--sec);font-size:13px;line-height:1.6;">
+          <li><strong>Ур. 2 (100 XP):</strong> 🎨 Цветные темы профиля.</li>
           <li><strong>Ур. 3 (200 XP):</strong> 📌 Закрепление поста в топе ленты.</li>
           <li><strong>Ур. 4 (300 XP):</strong> ✨ VIP-свечение имени по всей сети.</li>
           <li><strong>Ур. 5 (400 XP):</strong> 🚀 Создание собственных сообществ.</li>
@@ -135,15 +122,15 @@
         <div class="fg"><label>Ваш @логин</label><input id="lUser" placeholder="Например: alex" autocomplete="username" /></div>
         <div class="fg"><label>Пароль</label><input type="password" id="lPass" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" /></div>
         <button class="btn" style="width:100%;" onclick="doLogin()">Войти в аккаунт</button>
-        <div style="text-align:center; margin-top:8px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Сброс по секретному слову</a></div>
+        <div style="text-align:center;margin-top:8px;"><a style="font-size:12px;" onclick="openForgot()">Забыли пароль? Сброс по секретному слову</a></div>
       </div>
       <div class="card">
         <div class="ctitle">Быстрая регистрация</div>
         <div class="fg"><input id="rName" placeholder="Имя и фамилия" /></div>
-        <div class="fg"><input id="rUser" placeholder="Придумайте @логин (латиница, от 3 букв)" autocomplete="off" /></div>
+        <div class="fg"><input id="rUser" placeholder="Придумайте @логин (от 3 букв)" autocomplete="off" /></div>
         <div class="fg"><input id="rCity" placeholder="Город" /></div>
         <div class="fg"><input type="password" id="rPass" placeholder="Пароль (от 6 символов)" autocomplete="new-password" /></div>
-        <div class="fg"><input id="rSecret" placeholder="Секретное слово (для сброса пароля)" autocomplete="off" /></div>
+        <div class="fg"><input id="rSecret" placeholder="Секретное слово (для сброса)" autocomplete="off" /></div>
         <button class="btn btn-sec" style="width:100%;" onclick="registerNow()">Создать аккаунт (+100 ⚡)</button>
       </div>
     </div>
@@ -161,8 +148,8 @@
       <div class="nav" id="n-friends" onclick="nav('friends')"><span>👥 Друзья</span><span class="bdg" id="frBdg" style="display:none;">0</span></div>
       <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Сообщества</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
-      <div class="nav" id="n-owner_panel" style="display:none; color:#c2410c; background:#fff7ed;" onclick="nav('owner_panel')">👑 Владелец</div>
-      <div class="nav" onclick="openModal('netModal')" style="font-size:12px; color:var(--accent);">📡 Облако</div>
+      <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Владелец</div>
+      <div class="nav" onclick="openModal('netModal')" style="font-size:12px;color:var(--accent);">📡 Облако</div>
       <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
     <main id="main"></main>
@@ -178,12 +165,8 @@
 
   <div class="modal" id="editPostModal"><div class="mbox">
     <div class="ctitle"><span>✏️ Редактировать запись</span><span style="cursor:pointer;" onclick="closeModal('editPostModal')">✕</span></div>
-    <div class="fg"><label>Текст записи</label><textarea id="epTxt" rows="4" placeholder="Введите текст..."></textarea></div>
-    <div id="epImgWrap" class="fg" style="display:none;">
-      <label>Прикреплённое фото</label>
-      <img id="epImgPrev" style="max-height:140px; border-radius:8px; display:block; margin-bottom:6px;" />
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeEditPostImg()">Удалить фото из записи</button>
-    </div>
+    <div class="fg"><label>Текст записи</label><textarea id="epTxt" rows="4"></textarea></div>
+    <div id="epImgWrap" class="fg" style="display:none;"><img id="epImgPrev" style="max-height:130px;border-radius:8px;display:block;margin-bottom:6px;" /><button type="button" class="btn btn-danger btn-sm" onclick="removeEditPostImg()">Удалить фото</button></div>
     <div class="fg"><label>Заменить / добавить фото</label><input type="file" id="epFile" accept="image/*" onchange="pickEditPostImg(this)" /></div>
     <button class="btn" style="width:100%;" onclick="saveEditedPost()">💾 Сохранить изменения</button>
   </div></div>
@@ -193,7 +176,7 @@
     <div class="fg"><label>Имя</label><input id="eName" /></div>
     <div class="fg"><label>Статус</label><input id="eStatus" /></div>
     <div class="fg"><label>Город</label><input id="eCity" /></div>
-    <div class="fg"><label>🎨 Тема обложки (со 2-го уровня)</label><div style="display:flex; gap:10px; margin-top:4px;" id="themeSwatches"></div></div>
+    <div class="fg"><label>🎨 Тема обложки (со 2-го уровня)</label><div style="display:flex;gap:10px;margin-top:4px;" id="themeSwatches"></div></div>
     <div class="fg"><label>Аватарка</label><input type="file" id="eFile" accept="image/*" /></div>
     <button class="btn" style="width:100%;" onclick="saveProfile()">Сохранить</button>
   </div></div>
@@ -208,83 +191,69 @@
 
   <div class="modal" id="vidModal"><div class="mbox">
     <div class="ctitle"><span>🎬 Загрузить видео (до 30 минут)</span><span style="cursor:pointer;" onclick="closeModal('vidModal')">✕</span></div>
-    <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Например: Обзор Казани" /></div>
-    <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2" placeholder="О чём это видео?"></textarea></div>
-    <div class="fg"><label>1. Ссылка на VK Видео / YouTube / MP4 (работает на всех устройствах)</label><input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." /></div>
-    <div class="fg"><label>2. Или видеофайл с устройства (до 30:00)</label><input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" /><div id="vInfo" style="font-size:12px; color:var(--sec); margin-top:4px;"></div></div>
-    <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать видео (+30 ⚡)</button>
+    <div class="fg"><label>Название видео</label><input id="vTitle" placeholder="Название" /></div>
+    <div class="fg"><label>Описание</label><textarea id="vDesc" rows="2"></textarea></div>
+    <div class="fg"><label>1. Ссылка на VK Видео / YouTube / MP4</label><input id="vUrl" placeholder="https://vk.com/video-12345_67890 или https://vkvideo.ru/video..." /></div>
+    <div class="fg"><label>2. Или файл с устройства (до 30:00)</label><input type="file" id="vFile" accept="video/*" onchange="checkVideoFile(this)" /><div id="vInfo" style="font-size:12px;color:var(--sec);margin-top:4px;"></div></div>
+    <button class="btn" id="vSubBtn" style="width:100%;" onclick="publishVideo()">Опубликовать (+30 ⚡)</button>
   </div></div>
 
   <div class="modal" id="grpModal"><div class="mbox">
-    <div class="ctitle"><span>🔒 Закрытая группа в мессенджере</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
-    <div class="fg"><label>Название группы</label><input id="gName" placeholder="Например: Секретный штаб" /></div>
-    <div class="fg"><label>Участники:</label><div id="gMembersList" style="max-height:170px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:8px;"></div></div>
-    <button class="btn" style="width:100%;" onclick="createPrivateGroup()">Создать закрытый чат</button>
+    <div class="ctitle"><span>🔒 Закрытая группа</span><span style="cursor:pointer;" onclick="closeModal('grpModal')">✕</span></div>
+    <div class="fg"><label>Название группы</label><input id="gName" /></div>
+    <div class="fg"><label>Участники:</label><div id="gMembersList" style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;"></div></div>
+    <button class="btn" style="width:100%;" onclick="createPrivateGroup()">Создать чат</button>
   </div></div>
 
   <div class="modal" id="prodModal"><div class="mbox">
     <div class="ctitle"><span>🛍️ Выставить товар</span><span style="cursor:pointer;" onclick="closeModal('prodModal')">✕</span></div>
-    <div class="fg"><label>Название товара</label><input id="prTitle" placeholder="Например: Наушники или Дизайн" /></div>
-    <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" placeholder="1500" /></div>
-    <div class="fg"><label>Описание</label><textarea id="prDesc" rows="2" placeholder="Состояние, город..."></textarea></div>
-    <div class="fg"><label>Фото товара</label><input type="file" id="prFile" accept="image/*" /></div>
+    <div class="fg"><label>Название</label><input id="prTitle" /></div>
+    <div class="fg"><label>Цена (₽)</label><input type="number" id="prPrice" min="0" /></div>
+    <div class="fg"><label>Описание</label><textarea id="prDesc" rows="2"></textarea></div>
+    <div class="fg"><label>Фото</label><input type="file" id="prFile" accept="image/*" /></div>
     <button class="btn" id="prSubBtn" style="width:100%;" onclick="publishProduct()">Разместить (+20 ⚡)</button>
   </div></div>
 
   <div class="modal" id="netModal"><div class="mbox">
-    <div class="ctitle"><span>Облачная синхронизация tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
-    <p style="font-size:12px; color:var(--sec); margin-bottom:10px;">Укажите одинаковый топик на разных устройствах.</p>
+    <div class="ctitle"><span>Облачная синхронизация</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
     <div class="fg"><input id="topicInp" /></div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-sm" onclick="saveTopic()">Сохранить</button>
-      <button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button>
-    </div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-sm" onclick="saveTopic()">Сохранить</button><button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button></div>
   </div></div>
 
-  <div id="toasts" style="position:fixed; bottom:18px; right:18px; z-index:300; display:flex; flex-direction:column; gap:8px;"></div>
+  <div id="toasts" style="position:fixed;bottom:18px;right:18px;z-index:300;display:flex;flex-direction:column;gap:8px;"></div>
 
   <script>
     const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
     const DB_KEY = 'tc_db_' + TOPIC;
-    const OWNER_ID = 'u_owner';
-    const OWNER_USERNAME = 'owner';
-    const OWNER_SALT = 'tc_owner_salt_2026';
+    const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
     let OWNER_HASH = '';
 
     const COVER_THEMES = [
-      { id: 'default', name: 'Классика', css: 'linear-gradient(135deg, #4f46e5, #9333ea, #ec4899)' },
-      { id: 'ocean', name: 'Океан', css: 'linear-gradient(135deg, #0284c7, #06b6d4, #10b981)' },
-      { id: 'sunset', name: 'Закат', css: 'linear-gradient(135deg, #f43f5e, #fb923c, #facc15)' },
-      { id: 'cyber', name: 'Киберпанк', css: 'linear-gradient(135deg, #0f172a, #7e22ce, #ec4899)' },
-      { id: 'gold', name: 'Империя', css: 'linear-gradient(135deg, #0f172a, #f59e0b, #ea580c)' }
+      { id:'default', css:'linear-gradient(135deg,#4f46e5,#9333ea,#ec4899)' },
+      { id:'ocean', css:'linear-gradient(135deg,#0284c7,#06b6d4,#10b981)' },
+      { id:'sunset', css:'linear-gradient(135deg,#f43f5e,#fb923c,#facc15)' },
+      { id:'cyber', css:'linear-gradient(135deg,#0f172a,#7e22ce,#ec4899)' },
+      { id:'gold', css:'linear-gradient(135deg,#0f172a,#f59e0b,#ea580c)' }
     ];
 
-    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {}, deletedPosts: {}, deletedUsers: {} };
-    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, gameTab: 'bastion', chatType: 'user', chatId: null, unread: 0, q: '', img: '', editPostId: null, editPostImg: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
-    const seenEvts = new Set();
-    const localVideoUrls = {};
-    const videoChunkStore = {};
-    let activeGameLoop = null;
-    let bus = null;
+    let db = { users:{}, posts:{}, comms:{}, msgs:{}, groups:{}, videos:{}, products:{}, deletedPosts:{}, deletedUsers:{} };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrack:-1 };
+    const seenEvts = new Set(), localVideoUrls = {};
+    let activeGameLoop = null, bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
-
-    async function hashSecret(str, salt) {
-      const data = new TextEncoder().encode(salt + ':' + str);
-      const buf = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    async function hashSecret(str, salt) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + str)); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function genSalt() { return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function gid(p) { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function normUser(s) { return String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, ''); }
-    function fmtDur(sec) { const m = Math.floor(sec / 60); const s = Math.floor(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+    function fmtDur(sec) { return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`; }
     function isOwnerUser(u) { return Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME)); }
-    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4200); }
+    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4000); }
 
     async function fetchT(url, opt = {}, ms = 6000) {
       const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -298,272 +267,189 @@
           const img = new Image();
           img.onload = () => {
             const scale = Math.min(1, maxW / Math.max(img.width, img.height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            let res = canvas.toDataURL('image/jpeg', quality);
-            if (res.length > 3200) res = canvas.toDataURL('image/jpeg', 0.35);
+            const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * scale)); cv.height = Math.max(1, Math.round(img.height * scale));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            let res = cv.toDataURL('image/jpeg', quality);
+            if (res.length > 3200) res = cv.toDataURL('image/jpeg', 0.35);
             resolve(res.length <= 3600 ? res : '');
           };
-          img.onerror = () => resolve('');
-          img.src = ev.target.result;
+          img.onerror = () => resolve(''); img.src = ev.target.result;
         };
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(file);
+        reader.onerror = () => resolve(''); reader.readAsDataURL(file);
       });
     }
 
     function guardOwner(u) {
       if (!u || (u.id !== OWNER_ID && normUser(u.username) !== OWNER_USERNAME)) return u;
-      return { ...u, id: OWNER_ID, username: OWNER_USERNAME, salt: OWNER_SALT, passHash: OWNER_HASH, secretHash: null, isOwner: true, noPasswordReset: true };
+      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, salt:OWNER_SALT, passHash:OWNER_HASH, secretHash:null, isOwner:true, noPasswordReset:true };
     }
 
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
       try { const raw = getStore(DB_KEY); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
-      if (!db.groups) db.groups = {};
-      if (!db.videos) db.videos = {};
-      if (!db.products) db.products = {};
-      if (!db.deletedPosts) db.deletedPosts = {};
-      if (!db.deletedUsers) db.deletedUsers = {};
-
-      if (!db.users[OWNER_ID]) {
-        db.users[OWNER_ID] = guardOwner({
-          id: OWNER_ID, name: 'Создатель tc.com', username: OWNER_USERNAME, avatar: '', theme: 'gold',
-          status: 'Создатель и владелец социальной сети tc.com 👑', city: 'Казань',
-          xp: 1500, dailyClaimed: '', friends: [], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: 1
-        });
-      } else { db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID]); }
-
-      if (!db.comms['c_1']) db.comms['c_1'] = { id: 'c_1', name: 'tc.com | Официальный клуб', cat: 'Технологии', desc: 'Главное сообщество платформы tc.com', members: [OWNER_ID], updatedAt: 1 };
-      const welcomePostText = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
-      if (!db.posts['p_1'] && !db.deletedPosts['p_1']) {
-        db.posts['p_1'] = { id: 'p_1', authorId: OWNER_ID, commId: '', pinned: true, text: welcomePostText, img: '', likes: [], comments: [], createdAt: Date.now() - 3600000, updatedAt: 2 };
-      } else if (db.posts['p_1'] && (db.posts['p_1'].updatedAt || 0) < 2) {
-        db.posts['p_1'].text = welcomePostText;
-        db.posts['p_1'].updatedAt = 2;
-      }
+      ['groups','videos','products','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
+      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', theme:'gold', status:'Создатель и владелец социальной сети tc.com 👑', city:'Казань', xp:1500, dailyClaimed:'', friends:[], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:1 });
+      if (!db.comms['c_1']) db.comms['c_1'] = { id:'c_1', name:'tc.com | Официальный клуб', cat:'Технологии', desc:'Главное сообщество платформы tc.com', members:[OWNER_ID], updatedAt:1 };
+      const welcome = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
+      if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, commId:'', pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
+      else if (db.posts['p_1'] && (db.posts['p_1'].updatedAt || 0) < 2) { db.posts['p_1'].text = welcome; db.posts['p_1'].updatedAt = 2; }
       saveDB();
     }
-
     function saveDB() { try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) {} }
 
     async function sendRawCloud(evt) {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
-      try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: JSON.stringify(evt) }, 6000);
-        if (r.ok) { setSrvOnline(true); return true; }
-      } catch (e) {}
+      try { const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method:'POST', body:JSON.stringify(evt) }, 6000); if (r.ok) { setSrvOnline(true); return true; } } catch (e) {}
       return false;
     }
-
     async function pubEvt(type, payload) {
       if (type === 'USER') payload = guardOwner(payload);
-      const evt = { id: gid('e'), type, payload, ts: Date.now() };
-      applyEvt(evt, true);
-      const ok = await sendRawCloud(evt);
-      if (!ok && payload && payload.img) await sendRawCloud({ id: gid('e'), type, payload: { ...payload, img: '' }, ts: Date.now() });
+      const evt = { id:gid('e'), type, payload, ts:Date.now() }; applyEvt(evt, true);
+      if (!(await sendRawCloud(evt)) && payload?.img) await sendRawCloud({ id:gid('e'), type, payload:{ ...payload, img:'' }, ts:Date.now() });
     }
 
     function purgeUserLocal(uid) {
       if (!uid || uid === OWNER_ID) return;
-      db.deletedUsers[uid] = true;
-      delete db.users[uid];
+      db.deletedUsers[uid] = true; delete db.users[uid];
       for (const [pid, p] of Object.entries(db.posts)) {
-        if (p.authorId === uid) {
-          db.deletedPosts[pid] = true;
-          delete db.posts[pid];
-        } else if (p.comments && p.comments.some(c => c.authorId === uid)) {
-          p.comments = p.comments.filter(c => c.authorId !== uid);
-        }
+        if (p.authorId === uid) { db.deletedPosts[pid] = true; delete db.posts[pid]; }
+        else if (p.comments) p.comments = p.comments.filter(c => c.authorId !== uid);
       }
-      for (const [prid, pr] of Object.entries(db.products)) {
-        if (pr.sellerId === uid) delete db.products[prid];
-      }
-      for (const u of Object.values(db.users)) {
-        if (u.friends) u.friends = u.friends.filter(fid => fid !== uid);
-      }
+      for (const [prid, pr] of Object.entries(db.products)) if (pr.sellerId === uid) delete db.products[prid];
+      for (const u of Object.values(db.users)) if (u.friends) u.friends = u.friends.filter(fid => fid !== uid);
       if (state.chatType === 'user' && state.chatId === uid) state.chatId = null;
       if (state.view === 'profile' && state.param === uid) { state.view = 'feed'; state.param = null; }
-      if (state.uid === uid) {
-        delStore('tc_uid');
-        location.reload();
-      }
+      if (state.uid === uid) { delStore('tc_uid'); location.reload(); }
     }
 
     function applyEvt(evt, local) {
-      if (!evt || !evt.id || seenEvts.has(evt.id)) return;
-      seenEvts.add(evt.id);
-      const { type, payload } = evt;
-      let ch = false;
-      if (type === 'USER' && payload?.id) {
-        if (db.deletedUsers[payload.id] && payload.id !== OWNER_ID) return;
+      if (!evt?.id || seenEvts.has(evt.id)) return;
+      seenEvts.add(evt.id); const { type, payload } = evt; let ch = false;
+      if (type === 'USER' && payload?.id && !(db.deletedUsers[payload.id] && payload.id !== OWNER_ID)) {
         const u = guardOwner(payload);
-        if (!db.users[u.id] || (u.updatedAt || 0) >= (db.users[u.id].updatedAt || 0)) {
-          db.users[u.id] = u; ch = true;
-          if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); }
-        }
-      } else if (type === 'DEL_USER' && payload?.id) {
-        if (payload.id !== OWNER_ID) {
-          purgeUserLocal(payload.id);
-          ch = true;
-        }
-      } else if (type === 'POST' && payload?.id) {
-        if (!db.deletedPosts[payload.id] && !db.deletedUsers[payload.authorId] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) { db.posts[payload.id] = payload; ch = true; }
-      } else if (type === 'DEL_POST' && payload?.id) {
-        db.deletedPosts[payload.id] = true;
-        if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; }
-      } else if (type === 'COMM' && payload?.id) {
-        if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; }
-      } else if (type === 'VIDEO' && payload?.id) {
-        const prevSrc = db.videos[payload.id]?.src || '';
-        if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = { ...payload, src: payload.src || prevSrc }; ch = true; }
-      } else if (type === 'VID_CHUNK' && payload?.vidId) {
-        const { vidId, idx, total, data, mime } = payload;
-        if (!videoChunkStore[vidId]) videoChunkStore[vidId] = { total, mime: mime || 'video/mp4', parts: {} };
-        videoChunkStore[vidId].parts[idx] = data;
-        if (Object.keys(videoChunkStore[vidId].parts).length === total) {
-          let fullB64 = '';
-          for (let i = 0; i < total; i++) fullB64 += (videoChunkStore[vidId].parts[i] || '');
-          const dataUrl = `data:${videoChunkStore[vidId].mime};base64,${fullB64}`;
-          localVideoUrls[vidId] = dataUrl;
-          if (db.videos[vidId]) { db.videos[vidId].src = dataUrl; ch = true; }
-        }
-      } else if (type === 'PRODUCT' && payload?.id) {
-        if (db.deletedUsers[payload.sellerId]) return;
-        const prevImg = db.products[payload.id]?.img || '';
-        if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = { ...payload, img: payload.img || prevImg }; ch = true; }
-      } else if (type === 'GROUP' && payload?.id) {
-        if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; }
-      } else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
+        if (!db.users[u.id] || (u.updatedAt || 0) >= (db.users[u.id].updatedAt || 0)) { db.users[u.id] = u; ch = true; if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); } }
+      } else if (type === 'DEL_USER' && payload?.id && payload.id !== OWNER_ID) { purgeUserLocal(payload.id); ch = true; }
+      else if (type === 'POST' && payload?.id && !db.deletedPosts[payload.id] && !db.deletedUsers[payload.authorId]) {
+        if (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0)) { db.posts[payload.id] = payload; ch = true; }
+      } else if (type === 'DEL_POST' && payload?.id) { db.deletedPosts[payload.id] = true; if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; } }
+      else if (type === 'COMM' && payload?.id) { if (!db.comms[payload.id] || (payload.updatedAt || 0) >= (db.comms[payload.id].updatedAt || 0)) { db.comms[payload.id] = payload; ch = true; } }
+      else if (type === 'VIDEO' && payload?.id) { const prev = db.videos[payload.id]?.src || ''; if (!db.videos[payload.id] || (payload.updatedAt || 0) >= (db.videos[payload.id].updatedAt || 0)) { db.videos[payload.id] = { ...payload, src:payload.src || prev }; ch = true; } }
+      else if (type === 'PRODUCT' && payload?.id && !db.deletedUsers[payload.sellerId]) { const prev = db.products[payload.id]?.img || ''; if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = { ...payload, img:payload.img || prev }; ch = true; } }
+      else if (type === 'GROUP' && payload?.id) { if (!db.groups[payload.id] || (payload.updatedAt || 0) >= (db.groups[payload.id].updatedAt || 0)) { db.groups[payload.id] = payload; ch = true; } }
+      else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
         db.msgs[payload.id] = payload; ch = true;
-        const isForMe = payload.groupId ? (db.groups[payload.groupId]?.members || []).includes(state.me?.id) && payload.fromId !== state.me?.id : (state.me && payload.toId === state.me.id);
-        if (!local && isForMe && Date.now() - payload.createdAt < 60000) {
-          const activeTarget = payload.groupId ? (state.chatType === 'group' && state.chatId === payload.groupId) : (state.chatType === 'user' && state.chatId === payload.fromId);
-          if (state.view === 'messages' && activeTarget) renderChat();
-          else { state.unread++; syncHeader(); toast(payload.groupId ? 'Сообщение в закрытой группе!' : 'Новое сообщение!'); }
+        const forMe = payload.groupId ? (db.groups[payload.groupId]?.members || []).includes(state.me?.id) && payload.fromId !== state.me?.id : (state.me && payload.toId === state.me.id);
+        if (!local && forMe && Date.now() - payload.createdAt < 60000) {
+          const act = payload.groupId ? (state.chatType === 'group' && state.chatId === payload.groupId) : (state.chatType === 'user' && state.chatId === payload.fromId);
+          if (state.view === 'messages' && act) renderChat(); else { state.unread++; syncHeader(); toast('Новое сообщение!'); }
         } else if (state.view === 'messages') renderChat();
       }
-      if (ch) { saveDB(); if (state.me && state.view !== 'games') render(); }
+      if (ch) { saveDB(); if (state.me && state.view !== 'games' && state.view !== 'music') render(); }
     }
 
-    function setSrvOnline(on) {
-      const b = document.getElementById('srvBadge');
-      b.className = on ? 'srv on' : 'srv';
-      document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный';
-    }
-
+    function setSrvOnline(on) { const b = document.getElementById('srvBadge'); b.className = on ? 'srv on' : 'srv'; document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный'; }
     async function pollCloud(since = '24h') {
       try {
         const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 5000);
-        if (r.ok) {
-          setSrvOnline(true);
-          for (const l of (await r.text()).trim().split('\n')) {
-            if (!l) continue;
-            try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {}
-          }
-        }
+        if (r.ok) { setSrvOnline(true); for (const l of (await r.text()).trim().split('\n')) { if (!l) continue; try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {} } }
       } catch (e) { setSrvOnline(false); }
     }
-
     async function syncAll() {
-      toast('Синхронизация с облаком...');
-      for (const u of Object.values(db.users)) await pubEvt('USER', { ...u, avatar: (u.avatar && u.avatar.length <= 3200) ? u.avatar : '' });
-      for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img: (p.img && p.img.length <= 3200) ? p.img : '' });
-      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img: (pr.img && pr.img.length <= 3200) ? pr.img : '' });
+      toast('Синхронизация...');
+      for (const u of Object.values(db.users)) await pubEvt('USER', { ...u, avatar:(u.avatar && u.avatar.length <= 3200) ? u.avatar : '' });
+      for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img:(p.img && p.img.length <= 3200) ? p.img : '' });
+      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img:(pr.img && pr.img.length <= 3200) ? pr.img : '' });
       for (const g of Object.values(db.groups)) await pubEvt('GROUP', g);
-      for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src: (v.src && !v.src.startsWith('data:')) ? v.src : '' });
-      await pollCloud('24h');
-      toast('✅ Синхронизация завершена!');
+      for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src:(v.src && !v.src.startsWith('data:')) ? v.src : '' });
+      await pollCloud('24h'); toast('✅ Синхронизация завершена!');
     }
-    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('24h'); toast('Топик обновлён'); }
+    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('24h'); }
 
-    // УРОВНИ И ПРИВИЛЕГИИ
+    // УРОВНИ И УПРАВЛЕНИЕ ОПЫТОМ (XP)
     function getLevelInfo(xp = 0) {
-      const lvl = Math.floor(xp / 100) + 1;
-      const titles = ['Новичок', 'Стилист (Темы)', 'Лидер мнений (Закреп)', 'VIP-звезда (Свечение)', 'Архитектор (Клубы)', 'Легенда tc.com'];
-      return { lvl, title: titles[Math.min(lvl - 1, titles.length - 1)], progress: xp % 100 };
+      const safeXp = Math.max(0, Number(xp) || 0);
+      const lvl = Math.floor(safeXp / 100) + 1;
+      const titles = ['Новичок','Стилист (Темы)','Лидер мнений (Закреп)','VIP-звезда (Свечение)','Архитектор (Клубы)','Легенда tc.com'];
+      return { lvl, title:titles[Math.min(lvl - 1, titles.length - 1)], progress:safeXp % 100 };
     }
     function hasLevel(minLvl) { return state.me ? (isOwnerUser(state.me) || getLevelInfo(state.me.xp || 0).lvl >= minLvl) : false; }
     async function addXP(amount, reason) {
       if (!state.me) return;
       const prevLvl = getLevelInfo(state.me.xp || 0).lvl;
-      const newXp = (state.me.xp || 0) + amount;
-      const newLvl = getLevelInfo(newXp).lvl;
-      await pubEvt('USER', { ...state.me, xp: newXp, updatedAt: Date.now() });
-      toast(newLvl > prevLvl ? `🎉 НОВЫЙ УРОВЕНЬ ${newLvl}!` : `+${amount} ⚡ XP: ${reason}`);
+      const newXp = Math.max(0, (state.me.xp || 0) + amount);
+      await pubEvt('USER', { ...state.me, xp:newXp, updatedAt:Date.now() });
+      toast(getLevelInfo(newXp).lvl > prevLvl ? `🎉 НОВЫЙ УРОВЕНЬ ${getLevelInfo(newXp).lvl}!` : `${amount >= 0 ? '+' : ''}${amount} ⚡ XP: ${reason}`);
+    }
+    async function adjustUserXP(uid, delta) {
+      if (!isOwnerUser(state.me)) { toast('⛔ Только Создатель может изменять опыт!'); return; }
+      const u = db.users[uid]; if (!u) return;
+      const d = Number(delta); if (isNaN(d) || d === 0) return;
+      const nextXp = Math.max(0, (u.xp || 0) + d);
+      await pubEvt('USER', { ...u, xp:nextXp, updatedAt:Date.now() });
+      toast(`⚡ Опыт @${u.username}: ${d > 0 ? '+' : ''}${d} XP (итого: ${nextXp} XP)`);
+      render();
+    }
+    async function setCustomUserXP(uid) {
+      const inp = document.getElementById('xp-inp-' + uid);
+      if (!inp) return;
+      const val = Number(inp.value);
+      if (isNaN(val) || val === 0) { toast('Введите число XP (например, 150 или -50)'); return; }
+      inp.value = '';
+      await adjustUserXP(uid, val);
     }
     async function claimDailyBonus() {
       const today = new Date().toISOString().slice(0, 10);
-      if (state.me.dailyClaimed === today) { toast('Сегодня бонус уже получен!'); return; }
-      await pubEvt('USER', { ...state.me, xp: (state.me.xp || 0) + 50, dailyClaimed: today, updatedAt: Date.now() });
-      toast('⚡ +50 XP за ежедневный вход!');
+      if (state.me.dailyClaimed === today) return;
+      await pubEvt('USER', { ...state.me, xp:(state.me.xp || 0) + 50, dailyClaimed:today, updatedAt:Date.now() });
+      toast('⚡ +50 XP получено!');
     }
 
     // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
     async function boot() {
-      document.getElementById('topicInp').value = TOPIC;
-      await initDB();
-      pollCloud('24h');
-      setInterval(() => pollCloud('3m'), 5000);
+      document.getElementById('topicInp').value = TOPIC; await initDB();
+      pollCloud('24h'); setInterval(() => pollCloud('3m'), 5000);
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
-
     function enterApp(u) {
       state.me = u;
-      document.getElementById('authView').style.display = 'none';
-      document.getElementById('appView').style.display = 'grid';
-      document.getElementById('hSearch').style.display = 'block';
-      document.getElementById('hRight').style.display = 'flex';
+      document.getElementById('authView').style.display = 'none'; document.getElementById('appView').style.display = 'grid';
+      document.getElementById('hSearch').style.display = 'block'; document.getElementById('hRight').style.display = 'flex';
       document.getElementById('n-owner_panel').style.display = isOwnerUser(u) ? 'flex' : 'none';
       syncHeader(); render();
     }
-
     async function doLogin() {
-      if (Date.now() < state.lockUntil) { toast('Подождите 30 секунд.'); return; }
+      if (Date.now() < state.lockUntil) { toast('Подождите 30 сек.'); return; }
       const uname = normUser(document.getElementById('lUser').value);
       const u = Object.values(db.users).find(x => normUser(x.username) === uname);
       if (!u || (await hashSecret(document.getElementById('lPass').value, u.salt || '')) !== u.passHash) {
-        state.loginFails++;
-        if (state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Блокировка на 30 сек.'); }
-        else toast('Неверный @логин или пароль');
+        if (++state.loginFails >= 5) { state.lockUntil = Date.now() + 30000; state.loginFails = 0; toast('Блокировка на 30 сек.'); } else toast('Неверный @логин или пароль');
         return;
       }
       state.loginFails = 0; state.uid = u.id; setStore('tc_uid', u.id); enterApp(u);
     }
-
     async function registerNow() {
-      const name = document.getElementById('rName').value.trim();
-      const uname = normUser(document.getElementById('rUser').value);
-      const city = document.getElementById('rCity').value.trim() || 'Не указан';
-      const pass = document.getElementById('rPass').value;
-      const sec = document.getElementById('rSecret').value.trim().toLowerCase();
-      if (!name || uname.length < 3 || pass.length < 6 || !sec) { toast('Заполните все поля (логин от 3 букв, пароль от 6 символов)'); return; }
-      if (Object.values(db.users).some(u => normUser(u.username) === uname)) { toast(`Логин @${uname} уже занят!`); return; }
-      const salt = genSalt(); const id = gid('u');
-      const u = { id, name, username: uname, salt, theme: 'default', passHash: await hashSecret(pass, salt), secretHash: await hashSecret(sec, salt), isOwner: false, noPasswordReset: false, avatar: '', status: 'Новый участник tc.com ⚡', city, xp: 100, dailyClaimed: '', friends: [OWNER_ID], reqs: [], createdAt: Date.now(), lastSeen: Date.now(), updatedAt: Date.now() };
+      const name = document.getElementById('rName').value.trim(), uname = normUser(document.getElementById('rUser').value), city = document.getElementById('rCity').value.trim() || 'Не указан', pass = document.getElementById('rPass').value, sec = document.getElementById('rSecret').value.trim().toLowerCase();
+      if (!name || uname.length < 3 || pass.length < 6 || !sec) { toast('Заполните все поля'); return; }
+      if (Object.values(db.users).some(u => normUser(u.username) === uname)) { toast(`Логин @${uname} занят!`); return; }
+      const salt = genSalt(), id = gid('u');
+      const u = { id, name, username:uname, salt, theme:'default', passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, noPasswordReset:false, avatar:'', status:'Новый участник tc.com ⚡', city, xp:100, dailyClaimed:'', friends:[OWNER_ID], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:Date.now() };
       db.users[id] = u; saveDB(); state.uid = id; setStore('tc_uid', id); enterApp(u); pubEvt('USER', u);
-      toast(`🎉 Добро пожаловать, @${uname}! Вы получили 2-й уровень (100 XP)!`);
+      toast(`🎉 Добро пожаловать, @${uname}!`);
     }
-
     function openForgot() { ['fUser','fSecWord','fSecPass'].forEach(i => document.getElementById(i).value = ''); openModal('forgotModal'); }
     async function confirmSecReset() {
-      const uname = normUser(document.getElementById('fUser').value);
-      const ans = document.getElementById('fSecWord').value.trim().toLowerCase();
-      const np = document.getElementById('fSecPass').value;
+      const uname = normUser(document.getElementById('fUser').value), ans = document.getElementById('fSecWord').value.trim().toLowerCase(), np = document.getElementById('fSecPass').value;
       const u = Object.values(db.users).find(x => normUser(x.username) === uname);
-      if (!u || np.length < 6) { toast('Проверьте данные'); return; }
-      if (isOwnerUser(u) || u.noPasswordReset) { toast('⛔ Сброс пароля для Создателя заблокирован!'); return; }
+      if (!u || np.length < 6) return;
+      if (isOwnerUser(u) || u.noPasswordReset) { toast('⛔ Сброс для Создателя заблокирован!'); return; }
       if ((await hashSecret(ans, u.salt || '')) !== u.secretHash) { toast('Неверное секретное слово!'); return; }
-      const salt = genSalt();
-      await pubEvt('USER', { ...u, salt, passHash: await hashSecret(np, salt), updatedAt: Date.now() });
-      closeModal('forgotModal'); document.getElementById('lUser').value = uname; toast('✅ Пароль изменён!');
+      const salt = genSalt(); await pubEvt('USER', { ...u, salt, passHash:await hashSecret(np, salt), updatedAt:Date.now() });
+      closeModal('forgotModal'); toast('✅ Пароль изменён!');
     }
-    function doLogout() { delStore('tc_uid'); location.reload(); }
+    function doLogout() { stopSynth(); delStore('tc_uid'); location.reload(); }
 
-    // НАВИГАЦИЯ И РЕНДЕР
+    // НАВИГАЦИЯ И UI
     function stopActiveGame() { if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; } }
     function syncHeader() {
       if (!state.me) return;
@@ -571,35 +457,20 @@
       document.getElementById('xpBadge').textContent = `⚡ ${state.me.xp || 0} XP • Ур. ${info.lvl}`;
       document.getElementById('hName').innerHTML = esc(state.me.name) + (isOwnerUser(state.me) ? ' 👑' : '');
       document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
-      const rb = document.getElementById('frBdg'); const rc = (state.me.reqs || []).length;
-      rb.style.display = rc ? 'inline-block' : 'none'; rb.textContent = rc;
-      const mb = document.getElementById('msgBdg');
-      mb.style.display = state.unread ? 'inline-block' : 'none'; mb.textContent = state.unread;
+      const mb = document.getElementById('msgBdg'); mb.style.display = state.unread ? 'inline-block' : 'none'; mb.textContent = state.unread;
     }
-    function nameHtml(u) {
-      if (!u) return 'Пользователь';
-      const vip = (getLevelInfo(u.xp || 0).lvl >= 4 || isOwnerUser(u)) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : '';
-      return `<span ${vip}>${esc(u.name)}</span>`;
-    }
-    function badgesHtml(u) {
-      if (!u) return '';
-      return `${isOwnerUser(u) ? ' <span class="owner-tag">👑 Создатель</span>' : ''}<span class="lvl-tag">⚡ Ур. ${getLevelInfo(u.xp || 0).lvl}</span>`;
-    }
+    function nameHtml(u) { if (!u) return 'Пользователь'; const vip = (getLevelInfo(u.xp || 0).lvl >= 4 || isOwnerUser(u)) ? 'style="background:linear-gradient(90deg,#d97706,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"' : ''; return `<span ${vip}>${esc(u.name)}</span>`; }
+    function badgesHtml(u) { return u ? `${isOwnerUser(u) ? ' <span class="owner-tag">👑 Создатель</span>' : ''}<span class="lvl-tag">⚡ Ур. ${getLevelInfo(u.xp || 0).lvl}</span>` : ''; }
     function avHtml(u, cls = '') {
       if (!u) return `<div class="av ${cls}">?</div>`;
-      const ini = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const st = isOwnerUser(u) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
+      const ini = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(), st = isOwnerUser(u) ? 'style="background:linear-gradient(135deg,#f59e0b,#ea580c);"' : '';
       return u.avatar ? `<div class="av ${cls}" ${st}><img src="${u.avatar}"/><span class="on-dot"></span></div>` : `<div class="av ${cls}" ${st}>${esc(ini)}<span class="on-dot"></span></div>`;
     }
     function nav(v, p = null) {
-      stopActiveGame();
-      state.view = v; state.param = p; state.q = ''; document.getElementById('qInput').value = '';
+      stopActiveGame(); state.view = v; state.param = p; state.q = ''; document.getElementById('qInput').value = '';
       document.querySelectorAll('.nav').forEach(x => x.classList.remove('act'));
       const el = document.getElementById('n-' + v); if (el) el.classList.add('act');
-      if (v === 'messages') {
-        state.unread = 0; syncHeader();
-        if (!state.chatId) { const o = Object.values(db.users).find(x => x.id !== state.me.id); if (o) { state.chatType = 'user'; state.chatId = o.id; } }
-      }
+      if (v === 'messages') { state.unread = 0; syncHeader(); if (!state.chatId) { const o = Object.values(db.users).find(x => x.id !== state.me.id); if (o) { state.chatType = 'user'; state.chatId = o.id; } } }
       render();
     }
     function onSearch(v) { stopActiveGame(); state.q = v.trim().toLowerCase(); render(); }
@@ -609,7 +480,7 @@
       if (state.q) {
         const us = Object.values(db.users).filter(u => u.name.toLowerCase().includes(state.q) || normUser(u.username).includes(state.q));
         const ps = Object.values(db.posts).filter(p => p.text.toLowerCase().includes(state.q));
-        m.innerHTML = `<div class="card"><div class="ctitle">Поиск: «${esc(state.q)}»</div>${us.map(u => userRow(u)).join('') || 'Люди не найдены'}</div>` + postsHtml(ps);
+        m.innerHTML = `<div class="card"><div class="ctitle">Поиск: «${esc(state.q)}»</div>${us.map(u => userRow(u)).join('') || 'Не найдено'}</div>` + postsHtml(ps);
         return;
       }
       if (state.view === 'feed') m.innerHTML = postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt));
@@ -625,600 +496,277 @@
       else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
 
-    // ========================================================================
-    // ВСТРОЕННЫЕ ИГРЫ: «БАСТИОН 2.0» И «НЕО-СИТИ» (СОХРАНЕНИЕ ПРОГРЕССА + XP)
-    // ========================================================================
+    // ИГРЫ: БАСТИОН 2.0 И НЕО-СИТИ
     function switchGameTab(tab) { stopActiveGame(); state.gameTab = tab; render(); }
-
     function gamesHtml() {
-      const bRec = Number(getStore('tc_bastion_best') || 0);
-      const nRec = Number(getStore('tc_neocity_best') || 0);
       return `
         <div class="card">
-          <div class="ctitle">
-            <span>🎮 Игровой центр tc.com</span>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-sm ${state.gameTab === 'bastion' ? '' : 'btn-sec'}" onclick="switchGameTab('bastion')">🏰 Бастион 2.0 (Рекорд: Волна ${bRec})</button>
-              <button class="btn btn-sm ${state.gameTab === 'neocity' ? '' : 'btn-sec'}" onclick="switchGameTab('neocity')">🌆 Нео-Сити (Рекорд: ${nRec} жителей)</button>
+          <div class="ctitle"><span>🎮 Игровой центр tc.com</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm ${state.gameTab==='bastion'?'':'btn-sec'}" onclick="switchGameTab('bastion')">🏰 Бастион 2.0 (Волна ${getStore('tc_bastion_best')||0})</button>
+              <button class="btn btn-sm ${state.gameTab==='neocity'?'':'btn-sec'}" onclick="switchGameTab('neocity')">🌆 Нео-Сити (${getStore('tc_neocity_best')||0} жит.)</button>
             </div>
           </div>
-          <p style="font-size:12px; color:var(--sec);">За успехи в играх начисляется энергия <strong>⚡ XP</strong> в ваш профиль tc.com, а прогресс и рекорды сохраняются автоматически!</p>
-        </div>
-        <div id="gameStage"></div>
+        </div><div id="gameStage"></div>
       `;
     }
-
-    function mountGame(tab) {
-      const stage = document.getElementById('gameStage');
-      if (!stage) return;
-      if (tab === 'bastion') initBastionGame(stage);
-      else initNeoCityGame(stage);
-    }
+    function mountGame(tab) { const st = document.getElementById('gameStage'); if (!st) return; if (tab === 'bastion') initBastionGame(st); else initNeoCityGame(st); }
 
     function initBastionGame(stage) {
-      let save = null;
-      try { save = JSON.parse(getStore('tc_bastion_save') || 'null'); } catch (e) {}
-      const g = save || { wave: 1, gold: 160, hp: 100, maxHp: 100, tool: 'laser', towers: [], walls: [] };
-      let enemies = [], bullets = [], particles = [], spawnLeft = 0, spawnTimer = 0, waveActive = false;
-
+      let g = null; try { g = JSON.parse(getStore('tc_bastion_save') || 'null'); } catch (e) {}
+      if (!g) g = { wave:1, gold:160, hp:100, maxHp:100, tool:'laser', towers:[], walls:[] };
+      let enemies = [], bullets = [], spawnLeft = 0, spawnTimer = 0, waveActive = false;
       stage.innerHTML = `
         <div class="game-wrap">
-          <div class="game-hud">
-            <span>🏰 Бастион 2.0</span>
-            <span id="bStats">❤️ Цитадель: ${g.hp}/${g.maxHp} • 💰 Золото: ${g.gold} • 🌊 Волна: ${g.wave}</span>
-            <button class="btn btn-sm" id="bWaveBtn" onclick="window._bStartWave()">⚔️ Запустить волну ${g.wave}</button>
-          </div>
-          <canvas id="bCanvas" class="game-canvas" width="760" height="380"></canvas>
+          <div class="game-hud"><span>🏰 Бастион 2.0</span><span id="bStats">❤️ ${g.hp}/${g.maxHp} • 💰 ${g.gold} • 🌊 Волна ${g.wave}</span><button class="btn btn-sm" id="bWaveBtn" onclick="window._bStartWave()">⚔️ Волна ${g.wave}</button></div>
+          <canvas id="bCanvas" class="game-canvas" width="760" height="360"></canvas>
           <div class="game-bar">
-            <button class="btn btn-sm ${g.tool === 'laser' ? '' : 'btn-gray'}" id="bt-laser" onclick="window._bTool('laser')">🔫 Лазерная турель (50💰)</button>
-            <button class="btn btn-sm ${g.tool === 'tesla' ? '' : 'btn-gray'}" id="bt-tesla" onclick="window._bTool('tesla')">⚡ Тесла-башня (85💰)</button>
-            <button class="btn btn-sm ${g.tool === 'wall' ? '' : 'btn-gray'}" id="bt-wall" onclick="window._bTool('wall')">🧱 Баррикада (25💰)</button>
-            <button class="btn btn-sec btn-sm" onclick="window._bRepair()">🔧 Ремонт цитадели +30 HP (40💰)</button>
-            <button class="btn btn-danger btn-sm" onclick="window._bReset()">🔄 Новая игра</button>
+            <button class="btn btn-sm ${g.tool==='laser'?'':'btn-gray'}" id="bt-laser" onclick="window._bTool('laser')">🔫 Лазер (50💰)</button>
+            <button class="btn btn-sm ${g.tool==='tesla'?'':'btn-gray'}" id="bt-tesla" onclick="window._bTool('tesla')">⚡ Тесла (85💰)</button>
+            <button class="btn btn-sm ${g.tool==='wall'?'':'btn-gray'}" id="bt-wall" onclick="window._bTool('wall')">🧱 Стена (25💰)</button>
+            <button class="btn btn-sec btn-sm" onclick="window._bRepair()">🔧 Ремонт +30 HP (40💰)</button>
+            <button class="btn btn-danger btn-sm" onclick="delStore('tc_bastion_save');switchGameTab('bastion')">🔄 Сброс</button>
           </div>
-          <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Нажимайте на поле, чтобы ставить турели и баррикады на пути врагов. За каждую пройденную волну вы получаете +15 ⚡ XP!</div>
         </div>
       `;
-
-      const cv = document.getElementById('bCanvas');
-      const ctx = cv.getContext('2d');
-      const pathY = 190;
-
-      function saveBastion() {
-        setStore('tc_bastion_save', JSON.stringify(g));
-        const best = Number(getStore('tc_bastion_best') || 0);
-        if (g.wave > best) setStore('tc_bastion_best', String(g.wave));
-      }
-
-      function updateHud() {
-        const el = document.getElementById('bStats');
-        if (el) el.textContent = `❤️ Цитадель: ${Math.max(0, Math.round(g.hp))}/${g.maxHp} • 💰 Золото: ${g.gold} • 🌊 Волна: ${g.wave}`;
-        const wb = document.getElementById('bWaveBtn');
-        if (wb) { wb.disabled = waveActive; wb.textContent = waveActive ? `⚔️ Идёт бой (осталось: ${spawnLeft + enemies.length})` : `⚔️ Запустить волну ${g.wave}`; }
-      }
-
-      window._bTool = t => {
-        g.tool = t;
-        ['laser', 'tesla', 'wall'].forEach(k => {
-          const b = document.getElementById('bt-' + k);
-          if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray');
-        });
-      };
-
-      window._bRepair = () => {
-        if (g.gold < 40 || g.hp >= g.maxHp) { toast('Недостаточно золота или цитадель цела'); return; }
-        g.gold -= 40; g.hp = Math.min(g.maxHp, g.hp + 30); saveBastion(); updateHud();
-      };
-
-      window._bReset = () => { delStore('tc_bastion_save'); switchGameTab('bastion'); };
-
-      window._bStartWave = () => {
-        if (waveActive) return;
-        waveActive = true; spawnLeft = 5 + g.wave * 3; spawnTimer = 0; updateHud();
-      };
-
+      const cv = document.getElementById('bCanvas'), ctx = cv.getContext('2d'), pathY = 180;
+      const saveB = () => { setStore('tc_bastion_save', JSON.stringify(g)); if (g.wave > Number(getStore('tc_bastion_best') || 0)) setStore('tc_bastion_best', String(g.wave)); };
+      const hud = () => { const e = document.getElementById('bStats'), w = document.getElementById('bWaveBtn'); if (e) e.textContent = `❤️ ${Math.max(0,Math.round(g.hp))}/${g.maxHp} • 💰 ${g.gold} • 🌊 Волна ${g.wave}`; if (w) { w.disabled = waveActive; w.textContent = waveActive ? `⚔️ Бой (${spawnLeft+enemies.length})` : `⚔️ Волна ${g.wave}`; } };
+      window._bTool = t => { g.tool = t; ['laser','tesla','wall'].forEach(k => { const b = document.getElementById('bt-'+k); if (b) b.className = 'btn btn-sm ' + (k===t?'':'btn-gray'); }); };
+      window._bRepair = () => { if (g.gold >= 40 && g.hp < g.maxHp) { g.gold -= 40; g.hp = Math.min(g.maxHp, g.hp + 30); saveB(); hud(); } };
+      window._bStartWave = () => { if (!waveActive) { waveActive = true; spawnLeft = 5 + g.wave * 3; hud(); } };
       cv.onclick = e => {
-        const rect = cv.getBoundingClientRect();
-        const x = (e.clientX - rect.left) * (cv.width / rect.width);
-        const y = (e.clientY - rect.top) * (cv.height / rect.height);
-        if (x > 640) { toast('Нельзя строить внутри цитадели'); return; }
-        if (g.tool === 'wall') {
-          if (g.gold < 25) { toast('Нужно 25 золота'); return; }
-          g.gold -= 25; g.walls.push({ x, y, hp: 90 });
-        } else {
-          if (Math.abs(y - pathY) < 28) { toast('Ставьте турели выше или ниже дороги!'); return; }
-          const cost = g.tool === 'tesla' ? 85 : 50;
-          if (g.gold < cost) { toast(`Нужно ${cost} золота`); return; }
-          g.gold -= cost; g.towers.push({ x, y, type: g.tool, cd: 0 });
-        }
-        saveBastion(); updateHud();
+        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (cv.width / r.width), y = (e.clientY - r.top) * (cv.height / r.height);
+        if (x > 640) return;
+        if (g.tool === 'wall') { if (g.gold < 25) return; g.gold -= 25; g.walls.push({ x, y, hp:90 }); }
+        else { if (Math.abs(y - pathY) < 26) return; const c = g.tool === 'tesla' ? 85 : 50; if (g.gold < c) return; g.gold -= c; g.towers.push({ x, y, type:g.tool, cd:0 }); }
+        saveB(); hud();
       };
-
       function loop() {
         if (state.view !== 'games' || state.gameTab !== 'bastion') return;
         ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = '#111827';
-        for (let x = 0; x < cv.width; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
-        for (let y = 0; y < cv.height; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, pathY - 22, 660, 44);
-        ctx.fillStyle = '#4f46e5'; ctx.fillRect(660, 110, 82, 160);
-        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3; ctx.strokeRect(660, 110, 82, 160);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('БАСТИОН', 670, 195);
-
-        if (waveActive && spawnLeft > 0) {
-          spawnTimer--;
-          if (spawnTimer <= 0) {
-            const isBoss = spawnLeft === 1 && g.wave % 3 === 0;
-            enemies.push({
-              x: 10, y: pathY + (Math.random() * 18 - 9),
-              hp: (28 + g.wave * 14) * (isBoss ? 3 : 1),
-              maxHp: (28 + g.wave * 14) * (isBoss ? 3 : 1),
-              spd: isBoss ? 0.65 : (1.05 + Math.min(1.2, g.wave * 0.06)),
-              r: isBoss ? 15 : 10, reward: isBoss ? 35 : 12
-            });
-            spawnLeft--; spawnTimer = 42;
-          }
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, pathY - 20, 660, 40);
+        ctx.fillStyle = '#4f46e5'; ctx.fillRect(660, 100, 80, 160);
+        if (waveActive && spawnLeft > 0 && --spawnTimer <= 0) {
+          const boss = spawnLeft === 1 && g.wave % 3 === 0;
+          enemies.push({ x:10, y:pathY+(Math.random()*16-8), hp:(28+g.wave*14)*(boss?3:1), maxHp:(28+g.wave*14)*(boss?3:1), spd:boss?0.7:1.1+Math.min(1.1,g.wave*0.05), r:boss?14:9, rew:boss?35:12 });
+          spawnLeft--; spawnTimer = 40;
         }
-
         g.walls = g.walls.filter(w => w.hp > 0);
-        for (const w of g.walls) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(w.x - 8, w.y - 18, 16, 36); }
-
+        for (const w of g.walls) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(w.x - 7, w.y - 16, 14, 32); }
         for (const en of enemies) {
-          let blocked = false;
-          for (const w of g.walls) { if (Math.hypot(en.x - w.x, en.y - w.y) < 22) { w.hp -= 0.45; blocked = true; break; } }
-          if (!blocked) en.x += en.spd;
+          let blk = false; for (const w of g.walls) if (Math.hypot(en.x - w.x, en.y - w.y) < 20) { w.hp -= 0.45; blk = true; break; }
+          if (!blk) en.x += en.spd;
           ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#10b981'; ctx.fillRect(en.x - 12, en.y - en.r - 7, 24 * Math.max(0, en.hp / en.maxHp), 4);
-          if (en.x >= 660) {
-            g.hp -= 15; en.hp = 0; updateHud();
-            if (g.hp <= 0) {
-              toast('💥 Цитадель пала! Запущено восстановление.');
-              g.hp = 100; g.gold = Math.max(120, g.gold); waveActive = false; enemies = []; spawnLeft = 0; saveBastion(); updateHud();
-            }
-          }
+          if (en.x >= 660) { g.hp -= 15; en.hp = 0; hud(); if (g.hp <= 0) { g.hp = 100; g.gold = Math.max(120, g.gold); waveActive = false; enemies = []; spawnLeft = 0; saveB(); hud(); } }
         }
-        enemies = enemies.filter(en => {
-          if (en.hp <= 0 && en.x < 660) {
-            g.gold += en.reward;
-            for (let i = 0; i < 6; i++) particles.push({ x: en.x, y: en.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 18 });
-            updateHud(); return false;
-          }
-          return en.hp > 0;
-        });
-
+        enemies = enemies.filter(en => { if (en.hp <= 0 && en.x < 660) { g.gold += en.rew; hud(); return false; } return en.hp > 0; });
         for (const tw of g.towers) {
-          ctx.fillStyle = tw.type === 'tesla' ? '#06b6d4' : '#a855f7';
-          ctx.beginPath(); ctx.arc(tw.x, tw.y, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = tw.type === 'tesla' ? '#06b6d4' : '#a855f7'; ctx.beginPath(); ctx.arc(tw.x, tw.y, 12, 0, Math.PI * 2); ctx.fill();
           if (tw.cd > 0) { tw.cd--; continue; }
-          const range = tw.type === 'tesla' ? 145 : 185;
-          const target = enemies.find(en => Math.hypot(en.x - tw.x, en.y - tw.y) <= range);
-          if (target) {
-            tw.cd = tw.type === 'tesla' ? 34 : 20;
-            bullets.push({ x: tw.x, y: tw.y, tx: target.x, ty: target.y, dmg: tw.type === 'tesla' ? 26 : 14, splash: tw.type === 'tesla', life: 8 });
-            if (tw.type === 'tesla') enemies.forEach(en => { if (Math.hypot(en.x - target.x, en.y - target.y) < 55) en.hp -= 24; });
-            else target.hp -= 14;
-          }
+          const t = enemies.find(en => Math.hypot(en.x - tw.x, en.y - tw.y) <= (tw.type === 'tesla' ? 145 : 185));
+          if (t) { tw.cd = tw.type === 'tesla' ? 32 : 20; bullets.push({ x:tw.x, y:tw.y, tx:t.x, ty:t.y, sp:tw.type==='tesla', life:7 }); if (tw.type === 'tesla') enemies.forEach(en => { if (Math.hypot(en.x - t.x, en.y - t.y) < 55) en.hp -= 24; }); else t.hp -= 14; }
         }
-
         bullets = bullets.filter(b => --b.life > 0);
-        for (const b of bullets) { ctx.strokeStyle = b.splash ? '#22d3ee' : '#e879f9'; ctx.lineWidth = b.splash ? 3 : 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke(); }
-        particles = particles.filter(p => --p.life > 0);
-        for (const p of particles) { p.x += p.vx; p.y += p.vy; ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x, p.y, 3, 3); }
-
-        if (waveActive && spawnLeft === 0 && enemies.length === 0) {
-          waveActive = false; g.wave++; g.gold += 45; saveBastion(); updateHud();
-          addXP(15, `Победа в волне ${g.wave - 1} (Бастион 2.0)`);
-        }
+        for (const b of bullets) { ctx.strokeStyle = b.sp ? '#22d3ee' : '#e879f9'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke(); }
+        if (waveActive && spawnLeft === 0 && enemies.length === 0) { waveActive = false; g.wave++; g.gold += 45; saveB(); hud(); addXP(15, `Волна ${g.wave - 1} (Бастион 2.0)`); }
         activeGameLoop = requestAnimationFrame(loop);
       }
       activeGameLoop = requestAnimationFrame(loop);
     }
 
     function initNeoCityGame(stage) {
-      let city = null;
-      try { city = JSON.parse(getStore('tc_neocity_save') || 'null'); } catch (e) {}
-      if (!city) city = { credits: 250, pop: 20, energy: 25, tool: 'tower', grid: Array(40).fill(null) };
-
-      const BLD = {
-        tower: { name: 'Небоскрёб', icon: '🏙️', cost: 40, pop: 18, energy: -4, income: 6, color: '#6366f1' },
-        reactor: { name: 'Реактор', icon: '⚡', cost: 55, pop: 0, energy: 16, income: -2, color: '#06b6d4' },
-        hub: { name: 'Техно-хаб', icon: '💎', cost: 70, pop: 6, energy: -6, income: 18, color: '#ec4899' },
-        park: { name: 'Био-купол', icon: '🌳', cost: 35, pop: 12, energy: -1, income: 3, color: '#10b981' }
-      };
-
+      let city = null; try { city = JSON.parse(getStore('tc_neocity_save') || 'null'); } catch (e) {}
+      if (!city) city = { credits:250, pop:20, energy:25, tool:'tower', grid:Array(40).fill(null) };
+      const BLD = { tower:{ name:'Небоскрёб', icon:'🏙️', cost:40, pop:18, en:-4, inc:6, c:'#6366f1' }, reactor:{ name:'Реактор', icon:'⚡', cost:55, pop:0, en:16, inc:-2, c:'#06b6d4' }, hub:{ name:'Техно-хаб', icon:'💎', cost:70, pop:6, en:-6, inc:18, c:'#ec4899' }, park:{ name:'Био-купол', icon:'🌳', cost:35, pop:12, en:-1, inc:3, c:'#10b981' } };
       stage.innerHTML = `
         <div class="game-wrap">
-          <div class="game-hud">
-            <span>🌆 Нео-Сити</span>
-            <span id="nStats">💎 Кредиты: ${city.credits} • 👥 Жители: ${city.pop} • ⚡ Энергия: ${city.energy}</span>
-            <button class="btn btn-sm" onclick="window._nCollect()">💰 Собрать доход цикла</button>
-          </div>
-          <div id="nGrid" style="display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; background:#050811; padding:10px; border-radius:10px; border:1px solid #334155;"></div>
-          <div class="game-bar">
-            ${Object.entries(BLD).map(([k, v]) => `<button class="btn btn-sm ${city.tool === k ? '' : 'btn-gray'}" id="nt-${k}" onclick="window._nTool('${k}')">${v.icon} ${v.name} (${v.cost}💎)</button>`).join('')}
-            <button class="btn btn-danger btn-sm" onclick="window._nDemolish()">🧨 Снос</button>
-          </div>
-          <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Стройте кварталы Нео-Сити: следите, чтобы энергия ⚡ не уходила в минус! За каждые +50 новых жителей вы получаете +20 ⚡ XP.</div>
+          <div class="game-hud"><span>🌆 Нео-Сити</span><span id="nStats"></span><button class="btn btn-sm" onclick="window._nCollect()">💰 Собрать доход</button></div>
+          <div id="nGrid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;background:#050811;padding:10px;border-radius:10px;"></div>
+          <div class="game-bar">${Object.entries(BLD).map(([k,v]) => `<button class="btn btn-sm ${city.tool===k?'':'btn-gray'}" id="nt-${k}" onclick="window._nTool('${k}')">${v.icon} ${v.name} (${v.cost}💎)</button>`).join('')}<button class="btn btn-danger btn-sm" onclick="city.tool='demolish'">🧨 Снос</button></div>
         </div>
       `;
-
-      function saveCity() {
-        setStore('tc_neocity_save', JSON.stringify(city));
-        const best = Number(getStore('tc_neocity_best') || 0);
-        if (city.pop > best) setStore('tc_neocity_best', String(city.pop));
+      const saveC = () => { setStore('tc_neocity_save', JSON.stringify(city)); if (city.pop > Number(getStore('tc_neocity_best') || 0)) setStore('tc_neocity_best', String(city.pop)); };
+      function drawC() {
+        let pop = 20, en = 25, inc = 10; city.grid.forEach(t => { if (t && BLD[t]) { pop += BLD[t].pop; en += BLD[t].en; inc += BLD[t].inc; } });
+        city.pop = pop; city.energy = en; city.income = inc;
+        document.getElementById('nStats').textContent = `💎 ${city.credits} (+${inc}) • 👥 ${pop} • ⚡ ${en}`;
+        document.getElementById('nGrid').innerHTML = city.grid.map((cell, idx) => { const b = cell ? BLD[cell] : null; return `<div onclick="window._nCell(${idx})" style="aspect-ratio:1/1;border-radius:8px;background:${b?b.c:'#0f172a'};border:1px solid ${b?'#fff':'#1e293b'};display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;">${b?b.icon:'·'}</div>`; }).join('');
       }
-
-      function recalc() {
-        let pop = 20, energy = 25, income = 10;
-        city.grid.forEach(t => { if (t && BLD[t]) { pop += BLD[t].pop; energy += BLD[t].energy; income += BLD[t].income; } });
-        city.pop = pop; city.energy = energy; city.income = income;
-        const st = document.getElementById('nStats');
-        if (st) st.textContent = `💎 Кредиты: ${city.credits} (+${income}/цикл) • 👥 Жители: ${pop} • ⚡ Энергия: ${energy}`;
-      }
-
-      function renderGrid() {
-        recalc();
-        const el = document.getElementById('nGrid');
-        if (!el) return;
-        el.innerHTML = city.grid.map((cell, idx) => {
-          const b = cell ? BLD[cell] : null;
-          return `<div onclick="window._nCell(${idx})" style="aspect-ratio:1/1; border-radius:8px; background:${b ? b.color : '#0f172a'}; border:1px solid ${b ? '#fff' : '#1e293b'}; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-size:20px; user-select:none;"><span>${b ? b.icon : '·'}</span></div>`;
-        }).join('');
-      }
-
-      window._nTool = t => { city.tool = t; Object.keys(BLD).forEach(k => { const b = document.getElementById('nt-' + k); if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray'); }); };
-      window._nDemolish = () => { city.tool = 'demolish'; toast('Режим сноса: нажмите на здание'); };
-
+      window._nTool = t => { city.tool = t; Object.keys(BLD).forEach(k => { const b = document.getElementById('nt-'+k); if (b) b.className = 'btn btn-sm ' + (k===t?'':'btn-gray'); }); };
       window._nCell = idx => {
-        if (city.tool === 'demolish') { if (!city.grid[idx]) return; city.grid[idx] = null; city.credits += 15; saveCity(); renderGrid(); return; }
-        if (city.grid[idx]) { toast('Участок уже застроен!'); return; }
-        const b = BLD[city.tool];
-        if (!b || city.credits < b.cost) { toast('Недостаточно кредитов 💎!'); return; }
-        if (city.energy + b.energy < 0) { toast('⚡ Не хватает энергии! Постройте Реактор.'); return; }
-        const prevPop = city.pop;
-        city.credits -= b.cost; city.grid[idx] = city.tool; recalc(); saveCity(); renderGrid();
-        if (Math.floor(city.pop / 50) > Math.floor(prevPop / 50)) addXP(20, 'Рост населения Нео-Сити');
+        if (city.tool === 'demolish') { if (city.grid[idx]) { city.grid[idx] = null; city.credits += 15; saveC(); drawC(); } return; }
+        const b = BLD[city.tool]; if (!b || city.grid[idx] || city.credits < b.cost || city.energy + b.en < 0) { toast('Не хватает ресурсов или энергии!'); return; }
+        const prev = city.pop; city.credits -= b.cost; city.grid[idx] = city.tool; drawC(); saveC();
+        if (Math.floor(city.pop / 50) > Math.floor(prev / 50)) addXP(20, 'Рост Нео-Сити');
       };
-
-      window._nCollect = () => {
-        if (city.energy < 0) { toast('⚡ Блэкаут! Постройте Реактор, чтобы получать доход.'); return; }
-        city.credits += (city.income || 10); saveCity(); renderGrid(); toast(`💰 Получено +${city.income || 10} кредитов!`);
-      };
-
-      renderGrid();
+      window._nCollect = () => { if (city.energy >= 0) { city.credits += (city.income || 10); saveC(); drawC(); toast(`+${city.income || 10} 💎`); } };
+      drawC();
     }
 
-    // ========================================================================
-    // ВИДЕО (VK ВИДЕО, YOUTUBE, ЗАГРУЗКА ДО 30 МИН), МАГАЗИН И МЕССЕНДЖЕР
-    // ========================================================================
-    function openVideoUpload() {
-      state.vidMeta = null;
-      ['vTitle','vDesc','vFile','vUrl'].forEach(i => document.getElementById(i).value = '');
-      document.getElementById('vInfo').textContent = '';
-      openModal('vidModal');
-    }
-
+    // ВИДЕО, МАГАЗИН И МЕССЕНДЖЕР
+    function openVideoUpload() { state.vidMeta = null; ['vTitle','vDesc','vFile','vUrl'].forEach(i => document.getElementById(i).value = ''); document.getElementById('vInfo').textContent = ''; openModal('vidModal'); }
     function checkVideoFile(inp) {
-      const f = inp.files?.[0];
-      const infoEl = document.getElementById('vInfo');
-      if (!f) { state.vidMeta = null; infoEl.textContent = ''; return; }
-      const objUrl = URL.createObjectURL(f);
-      const probe = document.createElement('video');
-      probe.preload = 'metadata';
-      probe.onloadedmetadata = () => {
-        const dur = probe.duration || 0;
-        if (dur > 1800) { toast('⛔ Лимит видео — 30 минут!'); inp.value = ''; state.vidMeta = null; URL.revokeObjectURL(objUrl); return; }
-        state.vidMeta = { file: f, objUrl, duration: dur };
-        infoEl.textContent = `✅ Файл готов: ${f.name} (${fmtDur(dur)} / 30:00)`;
-      };
-      probe.src = objUrl;
+      const f = inp.files?.[0]; if (!f) return; const url = URL.createObjectURL(f), p = document.createElement('video'); p.preload = 'metadata';
+      p.onloadedmetadata = () => { if (p.duration > 1800) { toast('⛔ Лимит 30 мин!'); inp.value = ''; return; } state.vidMeta = { file:f, objUrl:url, duration:p.duration }; document.getElementById('vInfo').textContent = `✅ ${f.name} (${fmtDur(p.duration)})`; };
+      p.src = url;
     }
-
     function extractEmbedUrl(url) {
       if (!url) return '';
       const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
       if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
       if (/vk\.com\/video_ext\.php|vkvideo\.ru\/video_ext\.php/i.test(url)) return url;
       const vk = url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/i);
-      if (vk) return `https://vkvideo.ru/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`;
-      return '';
+      return vk ? `https://vkvideo.ru/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2` : '';
     }
-
     async function publishVideo() {
-      const title = document.getElementById('vTitle').value.trim();
-      const desc = document.getElementById('vDesc').value.trim();
-      const urlInp = document.getElementById('vUrl').value.trim();
-      if (!title || (!state.vidMeta && !urlInp)) { toast('Введите название и ссылку на VK Видео / YouTube или файл'); return; }
-      const id = gid('v');
-      let src = urlInp;
-      const durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
+      const title = document.getElementById('vTitle').value.trim(), desc = document.getElementById('vDesc').value.trim(), urlInp = document.getElementById('vUrl').value.trim();
+      if (!title || (!state.vidMeta && !urlInp)) return;
+      const id = gid('v'); let src = urlInp;
+      const durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео');
       if (state.vidMeta && !urlInp) { localVideoUrls[id] = state.vidMeta.objUrl; src = ''; }
-      await pubEvt('VIDEO', { id, authorId: state.me.id, title, desc, src, duration: durText, likes: [], createdAt: Date.now(), updatedAt: Date.now() });
-      closeModal('vidModal'); render(); await addXP(30, 'Публикация видео');
+      await pubEvt('VIDEO', { id, authorId:state.me.id, title, desc, src, duration:durText, likes:[], createdAt:Date.now(), updatedAt:Date.now() });
+      closeModal('vidModal'); render(); await addXP(30, 'Видео');
     }
-
     function videosHtml() {
       const vids = Object.values(db.videos).sort((a, b) => b.createdAt - a.createdAt);
-      return `
-        <div class="card">
-          <div class="ctitle"><span>🎬 Видео tc.com (${vids.length})</span><button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button></div>
-          <p style="font-size:12px; color:var(--sec);">Поддерживаются ссылки <strong>VK Видео</strong> (<code>vk.com/video...</code> / <code>vkvideo.ru/...</code>), <strong>YouTube</strong> и локальные файлы до 30 минут.</p>
-        </div>
-        ${vids.map(v => {
-          const a = db.users[v.authorId];
-          const playSrc = localVideoUrls[v.id] || v.src;
-          const embedUrl = extractEmbedUrl(playSrc);
-          const liked = (v.likes || []).includes(state.me.id);
-          return `
-            <div class="card">
-              <div class="p-head">
-                <div style="cursor:pointer;" onclick="nav('profile','${v.authorId}')">${avHtml(a)}</div>
-                <div>
-                  <div style="font-weight:800;">${esc(v.title)} <span class="lvl-tag">⏱ ${esc(v.duration || 'до 30:00')}</span></div>
-                  <div style="font-size:12px; color:var(--sec);">Автор: <strong>${nameHtml(a)}</strong>${badgesHtml(a)}</div>
-                </div>
-              </div>
-              ${embedUrl
-                ? `<iframe class="vid-player" style="height:340px;border:none;" src="${embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                   <div style="text-align:right;"><a href="${esc(playSrc)}" target="_blank" rel="noopener" style="font-size:12px;">↗ Открыть оригинал в новой вкладке</a></div>`
-                : (playSrc ? `<video class="vid-player" controls playsinline preload="metadata" src="${playSrc}"></video>` : `<div style="padding:16px;background:#0f172a;color:#fff;border-radius:10px;text-align:center;">📁 Локальный ролик автора (${esc(v.duration)})</div>`)
-              }
-              ${v.desc ? `<div style="font-size:13px; color:var(--sec); margin-top:6px;">${esc(v.desc)}</div>` : ''}
-              <div style="margin-top:8px;"><button class="pill ${liked ? 'liked' : ''}" onclick="likeVideo('${v.id}')">❤️ ${(v.likes || []).length}</button></div>
-            </div>
-          `;
-        }).join('') || '<div class="card" style="text-align:center; color:var(--muted);">Видео пока нет</div>'}
-      `;
+      return `<div class="card"><div class="ctitle"><span>🎬 Видео (${vids.length})</span><button class="btn btn-sm" onclick="openVideoUpload()">+ Загрузить видео (до 30 мин)</button></div></div>` + vids.map(v => {
+        const a = db.users[v.authorId], playSrc = localVideoUrls[v.id] || v.src, emb = extractEmbedUrl(playSrc), liked = (v.likes || []).includes(state.me.id);
+        return `<div class="card"><div class="p-head"><div>${avHtml(a)}</div><div><strong>${esc(v.title)}</strong> <span class="lvl-tag">⏱ ${esc(v.duration)}</span><div style="font-size:12px;color:var(--sec);">Автор: ${nameHtml(a)}${badgesHtml(a)}</div></div></div>${emb ? `<iframe class="vid-player" style="height:330px;border:none;" src="${emb}" allowfullscreen></iframe><div><a href="${esc(playSrc)}" target="_blank" style="font-size:12px;">↗ Открыть в новой вкладке</a></div>` : (playSrc ? `<video class="vid-player" controls src="${playSrc}"></video>` : '<div style="padding:14px;background:#0f172a;color:#fff;border-radius:10px;">📁 Локальный файл автора</div>')}<div style="margin-top:8px;"><button class="pill ${liked?'liked':''}" onclick="likeVideo('${v.id}')">❤️ ${(v.likes||[]).length}</button></div></div>`;
+      }).join('');
     }
-
-    async function likeVideo(id) {
-      const v = db.videos[id]; if (!v) return;
-      const likes = [...(v.likes || [])]; const i = likes.indexOf(state.me.id);
-      if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк видео'); } else likes.splice(i, 1);
-      await pubEvt('VIDEO', { ...v, likes, updatedAt: Date.now() });
-    }
+    async function likeVideo(id) { const v = db.videos[id]; if (!v) return; const likes = [...(v.likes || [])], i = likes.indexOf(state.me.id); if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк'); } else likes.splice(i, 1); await pubEvt('VIDEO', { ...v, likes, updatedAt:Date.now() }); }
 
     function openProductModal() { ['prTitle','prPrice','prDesc','prFile'].forEach(i => document.getElementById(i).value = ''); openModal('prodModal'); }
     async function publishProduct() {
-      const title = document.getElementById('prTitle').value.trim();
-      const price = Number(document.getElementById('prPrice').value);
-      const desc = document.getElementById('prDesc').value.trim();
-      if (!title || isNaN(price) || price < 0) { toast('Укажите название и цену'); return; }
-      const f = document.getElementById('prFile').files?.[0];
-      const img = f ? await compressImageFile(f, 220, 0.5) : '';
+      const title = document.getElementById('prTitle').value.trim(), price = Number(document.getElementById('prPrice').value), desc = document.getElementById('prDesc').value.trim();
+      if (!title || isNaN(price) || price < 0) return;
+      const f = document.getElementById('prFile').files?.[0], img = f ? await compressImageFile(f, 220, 0.5) : '';
       closeModal('prodModal');
-      await pubEvt('PRODUCT', { id: gid('pr'), sellerId: state.me.id, sellerName: state.me.name, sellerUser: state.me.username || '', title, price, desc, img, createdAt: Date.now(), updatedAt: Date.now() });
-      await addXP(20, 'Товар в магазине');
+      await pubEvt('PRODUCT', { id:gid('pr'), sellerId:state.me.id, sellerName:state.me.name, sellerUser:state.me.username || '', title, price, desc, img, createdAt:Date.now(), updatedAt:Date.now() });
+      await addXP(20, 'Товар');
     }
-
     function marketHtml() {
       const items = Object.values(db.products).sort((a, b) => b.createdAt - a.createdAt);
-      return `
-        <div class="card">
-          <div class="ctitle"><span>🛍️ Магазин tc.com (${items.length})</span><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="pollCloud('24h')">🔄 Обновить</button><button class="btn btn-sm" onclick="openProductModal()">+ Выставить товар</button></div></div>
-          <p style="font-size:12px; color:var(--sec);">Нажмите <strong>«Купить»</strong>, чтобы сразу открыть чат с продавцом.</p>
-        </div>
-        <div class="grid-2">
-          ${items.map(pr => {
-            const s = db.users[pr.sellerId]; const sName = s?.name || pr.sellerName || 'Продавец'; const isMine = pr.sellerId === state.me.id;
-            return `
-              <div class="prod-card">
-                ${pr.img ? `<img src="${pr.img}" class="prod-img"/>` : `<div class="prod-img">📦</div>`}
-                <div style="padding:12px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-                  <div>
-                    <div style="font-size:18px; font-weight:900; color:var(--accent);">${Number(pr.price).toLocaleString('ru-RU')} ₽</div>
-                    <div style="font-weight:800; margin:4px 0;">${esc(pr.title)}</div>
-                    <div style="font-size:12px; color:var(--sec); margin-bottom:8px;">${esc(pr.desc || '')}</div>
-                  </div>
-                  <div>
-                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Продавец: <strong>${esc(sName)}</strong></div>
-                    ${isMine ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар</button>` : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать продавцу</button>`}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        ${!items.length ? '<div class="card" style="text-align:center; color:var(--muted);">Товаров пока нет</div>' : ''}
-      `;
+      return `<div class="card"><div class="ctitle"><span>🛍️ Магазин (${items.length})</span><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="pollCloud('24h')">🔄</button><button class="btn btn-sm" onclick="openProductModal()">+ Товар</button></div></div></div><div class="grid-2">` + items.map(pr => {
+        const sName = db.users[pr.sellerId]?.name || pr.sellerName || 'Продавец', mine = pr.sellerId === state.me.id;
+        return `<div class="prod-card">${pr.img ? `<img src="${pr.img}" class="prod-img"/>` : `<div class="prod-img">📦</div>`}<div style="padding:11px;flex:1;display:flex;flex-direction:column;justify-content:space-between;"><div><div style="font-size:17px;font-weight:900;color:var(--accent);">${Number(pr.price).toLocaleString('ru-RU')} ₽</div><strong>${esc(pr.title)}</strong><div style="font-size:12px;color:var(--sec);margin:4px 0;">${esc(pr.desc || '')}</div></div><div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Продавец: ${esc(sName)}</div>${mine ? `<button class="btn btn-gray btn-sm" style="width:100%;" disabled>Ваш товар</button>` : `<button class="btn btn-sm" style="width:100%;" onclick="buyProduct('${pr.id}')">🛒 Купить и написать</button>`}</div></div></div>`;
+      }).join('') + '</div>';
     }
-
-    async function buyProduct(prodId) {
-      const pr = db.products[prodId]; if (!pr || pr.sellerId === state.me.id) return;
-      if (!db.users[pr.sellerId] && pr.sellerName) { db.users[pr.sellerId] = { id: pr.sellerId, name: pr.sellerName, username: pr.sellerUser || 'seller', xp: 100, updatedAt: 1 }; saveDB(); }
+    async function buyProduct(id) {
+      const pr = db.products[id]; if (!pr || pr.sellerId === state.me.id) return;
+      if (!db.users[pr.sellerId] && pr.sellerName) { db.users[pr.sellerId] = { id:pr.sellerId, name:pr.sellerName, username:pr.sellerUser || 'seller', xp:100, updatedAt:1 }; saveDB(); }
       state.chatType = 'user'; state.chatId = pr.sellerId; nav('messages');
-      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: pr.sellerId, groupId: '', text: `🛒 Здравствуйте! Хочу купить «${pr.title}» за ${Number(pr.price).toLocaleString('ru-RU')} ₽.`, createdAt: Date.now() });
+      await pubEvt('MSG', { id:gid('m'), fromId:state.me.id, toId:pr.sellerId, groupId:'', text:`🛒 Здравствуйте! Хочу купить «${pr.title}» за ${Number(pr.price).toLocaleString('ru-RU')} ₽.`, createdAt:Date.now() });
     }
 
     function openGroupModal() {
       document.getElementById('gName').value = '';
-      const others = Object.values(db.users).filter(u => u.id !== state.me.id);
-      document.getElementById('gMembersList').innerHTML = others.map(u => `<label style="display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #f1f5f9;"><input type="checkbox" class="g-mem-chk" value="${u.id}" style="width:auto;"/><span><strong>${esc(u.name)}</strong> @${esc(u.username || '')}</span></label>`).join('') || 'Нет других пользователей';
+      document.getElementById('gMembersList').innerHTML = Object.values(db.users).filter(u => u.id !== state.me.id).map(u => `<label style="display:flex;align-items:center;gap:8px;padding:5px;"><input type="checkbox" class="g-mem-chk" value="${u.id}" style="width:auto;"/><span><strong>${esc(u.name)}</strong> @${esc(u.username || '')}</span></label>`).join('') || 'Нет пользователей';
       openModal('grpModal');
     }
     async function createPrivateGroup() {
       const name = document.getElementById('gName').value.trim(); if (!name) return;
-      const members = Array.from(new Set([state.me.id, ...Array.from(document.querySelectorAll('.g-mem-chk:checked')).map(el => el.value)]));
-      const grp = { id: gid('grp'), name, ownerId: state.me.id, isPrivate: true, members, createdAt: Date.now(), updatedAt: Date.now() };
+      const members = Array.from(new Set([state.me.id, ...Array.from(document.querySelectorAll('.g-mem-chk:checked')).map(e => e.value)]));
+      const grp = { id:gid('grp'), name, ownerId:state.me.id, isPrivate:true, members, createdAt:Date.now(), updatedAt:Date.now() };
       closeModal('grpModal'); await pubEvt('GROUP', grp); state.chatType = 'group'; state.chatId = grp.id; nav('messages');
     }
     function openChatWith(id) { state.chatType = 'user'; state.chatId = id; nav('messages'); }
     function openGroupChat(id) { state.chatType = 'group'; state.chatId = id; nav('messages'); }
-
     function chatLayout() {
-      const peers = Object.values(db.users).filter(u => u.id !== state.me.id);
-      const myGroups = Object.values(db.groups).filter(g => (g.members || []).includes(state.me.id));
-      const isGrp = state.chatType === 'group';
-      const actUser = !isGrp ? db.users[state.chatId] : null;
-      const actGrp = isGrp ? db.groups[state.chatId] : null;
-      return `
-        <div class="card chat-box">
-          <div class="chat-list">
-            <div style="padding:10px 12px; font-weight:800; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;"><span>Мессенджер</span><button class="btn btn-sec btn-sm" onclick="openGroupModal()">🔒 + Группа</button></div>
-            ${myGroups.map(g => `<div class="chat-u ${isGrp && g.id === state.chatId ? 'act' : ''}" onclick="openGroupChat('${g.id}')"><div class="av" style="background:#0f172a;">🔒</div><div><strong>${esc(g.name)}</strong><div style="font-size:11px;color:var(--muted);">Уч.: ${(g.members || []).length}</div></div></div>`).join('')}
-            ${peers.map(u => `<div class="chat-u ${!isGrp && u.id === state.chatId ? 'act' : ''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong><div style="font-size:11px;color:var(--muted);">@${esc(u.username || '')}</div></div></div>`).join('')}
-          </div>
-          <div class="chat-main">
-            ${(actUser || actGrp) ? `
-              <div style="padding:12px; border-bottom:1px solid var(--border); font-weight:800;">${actGrp ? `🔒 ${esc(actGrp.name)}` : `${nameHtml(actUser)} (@${esc(actUser.username || '')})`}</div>
-              <div class="chat-msgs" id="cList">${chatBubbles()}</div>
-              <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;"><input id="mInp" placeholder="Сообщение (+10 ⚡)..." onkeydown="if(event.key==='Enter') sendMsg()" /><button class="btn" onclick="sendMsg()">➤</button></div>
-            ` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите диалог</div>'}
-          </div>
-        </div>
-      `;
+      const peers = Object.values(db.users).filter(u => u.id !== state.me.id), grps = Object.values(db.groups).filter(g => (g.members || []).includes(state.me.id)), isG = state.chatType === 'group';
+      const actU = !isG ? db.users[state.chatId] : null, actG = isG ? db.groups[state.chatId] : null;
+      return `<div class="card chat-box"><div class="chat-list"><div style="padding:10px;font-weight:800;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>Чаты</span><button class="btn btn-sec btn-sm" onclick="openGroupModal()">🔒 + Группа</button></div>${grps.map(g => `<div class="chat-u ${isG&&g.id===state.chatId?'act':''}" onclick="openGroupChat('${g.id}')"><div class="av" style="background:#0f172a;">🔒</div><div><strong>${esc(g.name)}</strong></div></div>`).join('')}${peers.map(u => `<div class="chat-u ${!isG&&u.id===state.chatId?'act':''}" onclick="openChatWith('${u.id}')">${avHtml(u)}<div><strong>${esc(u.name)}</strong></div></div>`).join('')}</div><div class="chat-main">${(actU || actG) ? `<div style="padding:11px;border-bottom:1px solid var(--border);font-weight:800;">${actG ? `🔒 ${esc(actG.name)}` : nameHtml(actU)}</div><div class="chat-msgs" id="cList">${chatBubbles()}</div><div style="padding:9px;border-top:1px solid var(--border);display:flex;gap:8px;"><input id="mInp" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMsg()" /><button class="btn" onclick="sendMsg()">➤</button></div>` : '<div style="padding:40px;text-align:center;color:var(--muted);">Выберите чат</div>'}</div></div>`;
     }
     function chatBubbles() {
-      const isGrp = state.chatType === 'group';
-      const d = isGrp ? Object.values(db.msgs).filter(m => m.groupId === state.chatId) : Object.values(db.msgs).filter(m => !m.groupId && ((m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)));
-      return d.sort((a, b) => a.createdAt - b.createdAt).map(m => {
-        const mine = m.fromId === state.me.id;
-        const tag = (isGrp && !mine) ? `<div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(db.users[m.fromId]?.name || '')}</div>` : '';
-        return `<div class="msg ${mine ? 'out' : 'in'}">${tag}${esc(m.text)}</div>`;
-      }).join('') || '<div style="text-align:center;color:var(--muted);margin-top:30px;">Сообщений нет</div>';
+      const isG = state.chatType === 'group', d = isG ? Object.values(db.msgs).filter(m => m.groupId === state.chatId) : Object.values(db.msgs).filter(m => !m.groupId && ((m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)));
+      return d.sort((a, b) => a.createdAt - b.createdAt).map(m => `<div class="msg ${m.fromId===state.me.id?'out':'in'}">${isG && m.fromId !== state.me.id ? `<div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(db.users[m.fromId]?.name||'')}</div>` : ''}${esc(m.text)}</div>`).join('');
     }
     function renderChat() { const l = document.getElementById('cList'); if (l) { l.innerHTML = chatBubbles(); l.scrollTop = l.scrollHeight; } }
-    async function sendMsg() {
-      const inp = document.getElementById('mInp'); const text = inp.value.trim(); if (!text || !state.chatId) return;
-      inp.value = '';
-      await pubEvt('MSG', { id: gid('m'), fromId: state.me.id, toId: state.chatType === 'user' ? state.chatId : '', groupId: state.chatType === 'group' ? state.chatId : '', text, createdAt: Date.now() });
-      await addXP(10, 'Сообщение');
-    }
+    async function sendMsg() { const i = document.getElementById('mInp'), t = i.value.trim(); if (!t || !state.chatId) return; i.value = ''; await pubEvt('MSG', { id:gid('m'), fromId:state.me.id, toId:state.chatType==='user'?state.chatId:'', groupId:state.chatType==='group'?state.chatId:'', text:t, createdAt:Date.now() }); await addXP(10, 'Сообщение'); }
 
-    // ПОСТЫ, РЕДАКТИРОВАНИЕ ПОСТОВ, УДАЛЕНИЕ ПОСТОВ/КОММЕНТОВ/ПРОФИЛЕЙ
-    function postBox() {
-      return `
-        <div class="card"><div style="display:flex; gap:10px;">${avHtml(state.me)}<div style="flex:1;">
-          <textarea id="pTxt" rows="2" placeholder="Что нового? (+25 ⚡)..." style="border:none; resize:none;"></textarea><div id="pPrev"></div>
-          <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:8px; margin-top:6px;">
-            <label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label>
-            <button class="btn btn-sm" onclick="addPost()">Опубликовать (+25 ⚡)</button>
-          </div>
-        </div></div></div>
-      `;
-    }
-    async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 240, 0.52); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:90px;border-radius:8px;margin-top:6px;"/>`; }
-    async function addPost() {
-      const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return;
-      const p = { id: gid('p'), authorId: state.me.id, commId: '', pinned: false, edited: false, text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
-      state.img = ''; await pubEvt('POST', p); await addXP(25, 'Новая запись');
-    }
-
-    function openEditPost(id) {
-      const p = db.posts[id];
-      if (!p || p.authorId !== state.me.id) { toast('Редактировать можно только свои посты'); return; }
-      state.editPostId = id;
-      state.editPostImg = p.img || '';
-      document.getElementById('epTxt').value = p.text || '';
-      document.getElementById('epFile').value = '';
-      syncEditPostImgUi();
-      openModal('editPostModal');
-    }
-    function syncEditPostImgUi() {
-      const wrap = document.getElementById('epImgWrap');
-      const prev = document.getElementById('epImgPrev');
-      if (state.editPostImg) { wrap.style.display = 'block'; prev.src = state.editPostImg; }
-      else { wrap.style.display = 'none'; prev.src = ''; }
-    }
+    // ПОСТЫ, РЕДАКТИРОВАНИЕ, УДАЛЕНИЕ И УПРАВЛЕНИЕ ОПЫТОМ (XP)
+    function postBox() { return `<div class="card"><div style="display:flex;gap:10px;">${avHtml(state.me)}<div style="flex:1;"><textarea id="pTxt" rows="2" placeholder="Что нового? (+25 ⚡)..." style="border:none;resize:none;"></textarea><div id="pPrev"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px;margin-top:6px;"><label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label><button class="btn btn-sm" onclick="addPost()">Опубликовать</button></div></div></div></div>`; }
+    async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 240, 0.52); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:85px;border-radius:8px;margin-top:6px;"/>`; }
+    async function addPost() { const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return; await pubEvt('POST', { id:gid('p'), authorId:state.me.id, commId:'', pinned:false, edited:false, text, img:state.img, likes:[], comments:[], createdAt:Date.now(), updatedAt:Date.now() }); state.img = ''; await addXP(25, 'Запись'); }
+    function openEditPost(id) { const p = db.posts[id]; if (!p || p.authorId !== state.me.id) return; state.editPostId = id; state.editPostImg = p.img || ''; document.getElementById('epTxt').value = p.text || ''; document.getElementById('epFile').value = ''; syncEditPostImgUi(); openModal('editPostModal'); }
+    function syncEditPostImgUi() { const w = document.getElementById('epImgWrap'), p = document.getElementById('epImgPrev'); if (state.editPostImg) { w.style.display = 'block'; p.src = state.editPostImg; } else { w.style.display = 'none'; p.src = ''; } }
     function removeEditPostImg() { state.editPostImg = ''; syncEditPostImgUi(); }
-    async function pickEditPostImg(inp) {
-      if (!inp.files?.[0]) return;
-      state.editPostImg = await compressImageFile(inp.files[0], 240, 0.52);
-      syncEditPostImgUi();
-    }
-    async function saveEditedPost() {
-      const p = db.posts[state.editPostId];
-      if (!p || p.authorId !== state.me.id) return;
-      const text = document.getElementById('epTxt').value.trim();
-      if (!text && !state.editPostImg) { toast('Запись не может быть пустой'); return; }
-      await pubEvt('POST', { ...p, text, img: state.editPostImg, edited: true, updatedAt: Date.now() });
-      closeModal('editPostModal');
-      toast('✏️ Запись обновлена');
-    }
-
-    async function togglePinPost(id) { if (!hasLevel(3)) { toast('🔒 Нужен 3-й уровень!'); return; } const p = db.posts[id]; if (p) await pubEvt('POST', { ...p, pinned: !p.pinned, updatedAt: Date.now() }); }
-    async function deletePost(id) { if (!isOwnerUser(state.me)) return; await pubEvt('DEL_POST', { id }); toast('🗑️ Пост удалён'); }
-    async function deleteComment(pid, cid) {
-      const p = db.posts[pid]; if (!p || (p.authorId !== state.me.id && !isOwnerUser(state.me))) return;
-      await pubEvt('POST', { ...p, comments: (p.comments || []).filter(c => c.id !== cid), updatedAt: Date.now() });
-    }
-    async function deleteUserAccount(uid) {
-      if (!isOwnerUser(state.me)) { toast('⛔ Удалять профили может только Создатель!'); return; }
-      if (!uid || uid === OWNER_ID || isOwnerUser(db.users[uid])) { toast('⛔ Нельзя удалить профиль Создателя!'); return; }
-      await pubEvt('DEL_USER', { id: uid });
-      toast('🗑️ Профиль пользователя удалён');
-    }
+    async function pickEditPostImg(inp) { if (inp.files?.[0]) { state.editPostImg = await compressImageFile(inp.files[0], 240, 0.52); syncEditPostImgUi(); } }
+    async function saveEditedPost() { const p = db.posts[state.editPostId], text = document.getElementById('epTxt').value.trim(); if (!p || (!text && !state.editPostImg)) return; await pubEvt('POST', { ...p, text, img:state.editPostImg, edited:true, updatedAt:Date.now() }); closeModal('editPostModal'); toast('✏️ Обновлено'); }
+    async function togglePinPost(id) { if (hasLevel(3)) { const p = db.posts[id]; if (p) await pubEvt('POST', { ...p, pinned:!p.pinned, updatedAt:Date.now() }); } }
+    async function deletePost(id) { if (isOwnerUser(state.me)) { await pubEvt('DEL_POST', { id }); toast('🗑️ Пост удалён'); } }
+    async function deleteComment(pid, cid) { const p = db.posts[pid]; if (p && (p.authorId === state.me.id || isOwnerUser(state.me))) await pubEvt('POST', { ...p, comments:(p.comments || []).filter(c => c.id !== cid), updatedAt:Date.now() }); }
+    async function deleteUserAccount(uid) { if (isOwnerUser(state.me) && uid && uid !== OWNER_ID && !isOwnerUser(db.users[uid])) { await pubEvt('DEL_USER', { id:uid }); toast('🗑️ Профиль удалён'); } }
 
     function postsHtml(list) {
       if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей нет</div>';
       const creator = isOwnerUser(state.me);
       return list.map(p => {
-        const a = db.users[p.authorId]; const liked = (p.likes || []).includes(state.me.id); const mine = p.authorId === state.me.id;
-        return `
-          <div class="card ${p.pinned ? 'pinned-post' : ''}">
-            ${p.pinned ? '<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">📌 ЗАКРЕПЛЁННАЯ ЗАПИСЬ</div>' : ''}
-            <div class="p-head" style="justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:10px;"><div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div><div><div><strong style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}${p.edited ? ' • <em>ред.</em>' : ''}</div></div></div>
-              <div style="display:flex;gap:6px;">
-                ${mine ? `<button class="btn btn-gray btn-sm" onclick="openEditPost('${p.id}')" title="Редактировать свой пост">✏️</button>` : ''}
-                ${(mine || creator) && hasLevel(3) ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')">${p.pinned ? 'Открепить' : '📌'}</button>` : ''}
-                ${creator ? `<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️</button>` : ''}
-              </div>
-            </div>
-            <div style="white-space:pre-wrap;">${esc(p.text)}</div>
-            ${p.img ? `<img src="${p.img}" class="p-img"/>` : ''}
-            <div style="display:flex;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
-              <button class="pill ${liked ? 'liked' : ''}" onclick="likePost('${p.id}')">❤️ ${(p.likes || []).length}</button>
-              <button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
-            </div>
-            ${(p.comments || []).map(c => `<div class="c-item">${avHtml(db.users[c.authorId], 'av-sm')}<div class="c-body"><div style="display:flex;justify-content:space-between;"><strong>${nameHtml(db.users[c.authorId])}</strong>${(mine || creator) ? `<button class="del-x" onclick="deleteComment('${p.id}','${c.id}')">✕</button>` : ''}</div><div>${esc(c.text)}</div></div></div>`).join('')}
-            <div style="display:flex;gap:8px;margin-top:8px;"><input id="ci-${p.id}" placeholder="Комментарий (+10 ⚡)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" /><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div>
-          </div>
-        `;
+        const a = db.users[p.authorId], liked = (p.likes || []).includes(state.me.id), mine = p.authorId === state.me.id;
+        return `<div class="card ${p.pinned?'pinned-post':''}">${p.pinned?'<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:5px;">📌 ЗАКРЕПЛЕНО</div>':''}<div class="p-head" style="justify-content:space-between;"><div style="display:flex;align-items:center;gap:10px;"><div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div><div><div><strong style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username||'')}</span>${badgesHtml(a)}</div><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}${p.edited?' • <em>ред.</em>':''}</div></div></div><div style="display:flex;gap:5px;">${mine?`<button class="btn btn-gray btn-sm" onclick="openEditPost('${p.id}')">✏️</button>`:''}${(mine||creator)&&hasLevel(3)?`<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')">📌</button>`:''}${creator?`<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️</button>`:''}</div></div><div style="white-space:pre-wrap;">${esc(p.text)}</div>${p.img?`<img src="${p.img}" class="p-img"/>`:''}<div style="display:flex;gap:10px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);"><button class="pill ${liked?'liked':''}" onclick="likePost('${p.id}')">❤️ ${(p.likes||[]).length}</button><button class="pill" onclick="document.getElementById('ci-${p.id}').focus()">💬 ${(p.comments||[]).length}</button></div>${(p.comments||[]).map(c=>`<div class="c-item">${avHtml(db.users[c.authorId],'av-sm')}<div class="c-body"><div style="display:flex;justify-content:space-between;"><strong>${nameHtml(db.users[c.authorId])}</strong>${(mine||creator)?`<button class="del-x" onclick="deleteComment('${p.id}','${c.id}')">✕</button>`:''}</div><div>${esc(c.text)}</div></div></div>`).join('')}<div style="display:flex;gap:8px;margin-top:8px;"><input id="ci-${p.id}" placeholder="Комментарий..." onkeydown="if(event.key==='Enter') addComm('${p.id}')" /><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div></div>`;
       }).join('');
     }
-    async function likePost(id) {
-      const p = db.posts[id]; if (!p) return;
-      const likes = [...(p.likes || [])]; const i = likes.indexOf(state.me.id);
-      if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк'); } else likes.splice(i, 1);
-      await pubEvt('POST', { ...p, likes, updatedAt: Date.now() });
-    }
-    async function addComm(id) {
-      const inp = document.getElementById('ci-' + id); const text = inp.value.trim(); if (!text) return;
-      const p = db.posts[id]; if (!p) return; inp.value = '';
-      await pubEvt('POST', { ...p, comments: [...(p.comments || []), { id: gid('cm'), authorId: state.me.id, text, createdAt: Date.now() }], updatedAt: Date.now() });
-      await addXP(10, 'Комментарий');
-    }
+    async function likePost(id) { const p = db.posts[id]; if (!p) return; const likes = [...(p.likes || [])], i = likes.indexOf(state.me.id); if (i === -1) { likes.push(state.me.id); await addXP(5, 'Лайк'); } else likes.splice(i, 1); await pubEvt('POST', { ...p, likes, updatedAt:Date.now() }); }
+    async function addComm(id) { const i = document.getElementById('ci-' + id), t = i.value.trim(); if (!t) return; const p = db.posts[id]; if (!p) return; i.value = ''; await pubEvt('POST', { ...p, comments:[...(p.comments || []), { id:gid('cm'), authorId:state.me.id, text:t, createdAt:Date.now() }], updatedAt:Date.now() }); await addXP(10, 'Комментарий'); }
 
     function questsHtml() {
-      const xp = state.me.xp || 0; const info = getLevelInfo(xp); const claimed = state.me.dailyClaimed === new Date().toISOString().slice(0, 10);
-      const perks = [
-        { lvl: 2, icon: '🎨', name: 'Темы профиля', desc: 'Градиентные обложки профиля.' },
-        { lvl: 3, icon: '📌', name: 'Закрепление постов', desc: 'Поднятие поста в топ ленты.' },
-        { lvl: 4, icon: '✨', name: 'VIP-свечение имени', desc: 'Золото-розовый градиент имени.' },
-        { lvl: 5, icon: '🚀', name: 'Создание сообществ', desc: 'Право открывать свои клубы.' }
-      ];
+      const xp = state.me.xp || 0, info = getLevelInfo(xp), claimed = state.me.dailyClaimed === new Date().toISOString().slice(0, 10);
+      const perks = [{ lvl:2, icon:'🎨', name:'Темы профиля' }, { lvl:3, icon:'📌', name:'Закреп постов' }, { lvl:4, icon:'✨', name:'VIP-свечение имени' }, { lvl:5, icon:'🚀', name:'Создание сообществ' }];
+      return `<div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;"><div class="ctitle"><span>⚡ Уровень ${info.lvl} — «${info.title}»</span><span>${xp} XP</span></div><div style="background:#fde68a;height:10px;border-radius:8px;overflow:hidden;margin-bottom:10px;"><div style="background:linear-gradient(90deg,#f59e0b,#ea580c);width:${info.progress}%;height:100%;"></div></div><button class="btn" ${claimed?'disabled':''} onclick="claimDailyBonus()">${claimed?'✓ Бонус получен':'🎁 Забрать +50 XP'}</button></div><div class="card"><div class="ctitle">🏆 Привилегии уровней</div><div style="display:grid;gap:8px;">${perks.map(pk=>`<div class="perk-card ${hasLevel(pk.lvl)?'unlocked':'locked'}"><strong>${pk.icon} Ур. ${pk.lvl}: ${pk.name}</strong><span>${hasLevel(pk.lvl)?'✅':`🔒 ${(pk.lvl-1)*100} XP`}</span></div>`).join('')}</div></div>`;
+    }
+
+    function xpControlsHtml(uid) {
       return `
-        <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;">
-          <div class="ctitle"><span>⚡ Уровень ${info.lvl} — «${info.title}»</span><span>${xp} XP</span></div>
-          <div style="background:#fde68a;height:10px;border-radius:8px;overflow:hidden;margin-bottom:10px;"><div style="background:linear-gradient(90deg,#f59e0b,#ea580c);width:${info.progress}%;height:100%;"></div></div>
-          <button class="btn" ${claimed ? 'disabled' : ''} onclick="claimDailyBonus()">${claimed ? '✓ Бонус получен' : '🎁 Забрать +50 XP сегодня'}</button>
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+          <button class="btn btn-danger btn-sm" onclick="adjustUserXP('${uid}', -100)">-100</button>
+          <button class="btn btn-danger btn-sm" onclick="adjustUserXP('${uid}', -50)">-50</button>
+          <button class="btn btn-sec btn-sm" onclick="adjustUserXP('${uid}', 50)">+50</button>
+          <button class="btn btn-sec btn-sm" onclick="adjustUserXP('${uid}', 100)">+100</button>
+          <input type="number" id="xp-inp-${uid}" placeholder="±XP" style="width:72px;padding:4px 6px;font-size:12px;" />
+          <button class="btn btn-sm" onclick="setCustomUserXP('${uid}')">ОК</button>
         </div>
-        <div class="card"><div class="ctitle">🏆 Привилегии уровней</div><div style="display:grid;gap:8px;">${perks.map(pk => `<div class="perk-card ${hasLevel(pk.lvl) ? 'unlocked' : 'locked'}"><div><strong>${pk.icon} Ур. ${pk.lvl}: ${pk.name}</strong><div style="font-size:12px;color:var(--sec);">${pk.desc}</div></div><span>${hasLevel(pk.lvl) ? '✅' : `🔒 ${(pk.lvl - 1) * 100} XP`}</span></div>`).join('')}</div></div>
       `;
     }
 
     function ownerPanelHtml() {
       if (!isOwnerUser(state.me)) return '';
-      return `<div class="card"><div class="ctitle">👑 Панель владельца (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Имя</th><th>@Логин</th><th>Уровень</th><th>Управление</th></tr></thead><tbody>${Object.values(db.users).map(u => `<tr><td><strong>${esc(u.name)}</strong> ${isOwnerUser(u) ? '👑' : ''}</td><td>@${esc(u.username || '')}</td><td>Ур. ${getLevelInfo(u.xp || 0).lvl}</td><td style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button>${!isOwnerUser(u) ? `<button class="btn btn-danger btn-sm" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+      return `
+        <div class="card">
+          <div class="ctitle">👑 Панель владельца — Управление аккаунтами и опытом (${Object.keys(db.users).length})</div>
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead><tr><th>Аккаунт</th><th>Опыт / Уровень</th><th>Изменить XP</th><th>Профиль</th></tr></thead>
+              <tbody>
+                ${Object.values(db.users).map(u => `
+                  <tr>
+                    <td><strong>${esc(u.name)}</strong> ${isOwnerUser(u)?'👑':''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username||'')}</div></td>
+                    <td><strong>${u.xp || 0} XP</strong> (Ур. ${getLevelInfo(u.xp || 0).lvl})</td>
+                    <td>${xpControlsHtml(u.id)}</td>
+                    <td style="display:flex;gap:5px;">
+                      <button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button>
+                      ${!isOwnerUser(u) ? `<button class="btn btn-danger btn-sm" onclick="deleteUserAccount('${u.id}')">🗑️</button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
     function profileHtml(uid) {
-      const u = db.users[uid] || state.me; const isMe = u.id === state.me.id; const isFr = (state.me.friends || []).includes(u.id);
-      const canDelUser = isOwnerUser(state.me) && !isOwnerUser(u);
+      const u = db.users[uid] || state.me, isMe = u.id === state.me.id, isFr = (state.me.friends || []).includes(u.id), iAmOwner = isOwnerUser(state.me);
       const th = COVER_THEMES.find(t => t.id === (u.theme || 'default')) || COVER_THEMES[0];
       return `
-        <div class="card"><div class="cover" style="background:${th.css};"></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-38px;flex-wrap:wrap;gap:12px;"><div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u, 'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status || '')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city || '')} • ⚡ ${u.xp || 0} XP</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ В друзья'}</button> ${canDelUser ? `<button class="btn btn-danger" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить профиль</button>` : ''}`}</div></div></div>
+        <div class="card"><div class="cover" style="background:${th.css};"></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-36px;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u,'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username||'')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status||'')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city||'')} • ⚡ ${u.xp||0} XP</div></div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr?'✓ Друг':'+ В друзья'}</button> ${iAmOwner && !isOwnerUser(u) ? `<button class="btn btn-danger" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить</button>` : ''}`}</div>
+          </div>
+          ${iAmOwner ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-size:12px;font-weight:700;color:#b45309;">👑 Управление опытом аккаунта:</span>${xpControlsHtml(u.id)}</div>` : ''}
+        </div>
         ${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id).sort((a,b) => b.createdAt - a.createdAt))}
       `;
     }
@@ -1227,27 +775,102 @@
     function openEdit() {
       document.getElementById('eName').value = state.me.name; document.getElementById('eStatus').value = state.me.status || ''; document.getElementById('eCity').value = state.me.city || '';
       selectedThemeId = state.me.theme || 'default'; const ok = hasLevel(2);
-      document.getElementById('themeSwatches').innerHTML = COVER_THEMES.map(t => `<button type="button" class="theme-btn" style="background:${t.css};outline:${selectedThemeId === t.id ? '3px solid #4f46e5' : 'none'};opacity:${ok ? 1 : 0.4};" onclick="${ok ? `selectedThemeId='${t.id}';openEdit()` : `toast('🔒 Нужен 2-й уровень!')`}"></button>`).join('');
+      document.getElementById('themeSwatches').innerHTML = COVER_THEMES.map(t => `<button type="button" class="theme-btn" style="background:${t.css};outline:${selectedThemeId===t.id?'3px solid #4f46e5':'none'};opacity:${ok?1:0.4};" onclick="${ok?`selectedThemeId='${t.id}';openEdit()`:`toast('🔒 Нужен 2-й уровень!')`}"></button>`).join('');
       openModal('editModal');
     }
     async function saveProfile() {
-      const f = document.getElementById('eFile').files?.[0];
-      const avatar = f ? await compressImageFile(f, 140, 0.55) : (state.me.avatar || '');
-      await pubEvt('USER', { ...state.me, name: document.getElementById('eName').value.trim() || state.me.name, status: document.getElementById('eStatus').value.trim(), city: document.getElementById('eCity').value.trim(), theme: selectedThemeId, avatar, updatedAt: Date.now() });
+      const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImageFile(f, 140, 0.55) : (state.me.avatar || '');
+      await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), theme:selectedThemeId, avatar, updatedAt:Date.now() });
       closeModal('editModal'); toast('Сохранено');
     }
 
     function friendsHtml() { const all = Object.values(db.users).filter(u => u.id !== state.me.id); return `<div class="card"><div class="ctitle">Пользователи (${all.length})</div>${all.map(u => userRow(u)).join('') || 'Пусто'}</div>`; }
-    function userRow(u) { const isFr = (state.me.friends || []).includes(u.id); return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u, 'av-md')}<div><strong>${nameHtml(u)}</strong> @${esc(u.username || '')}${badgesHtml(u)}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr ? '✓' : '+'}</button></div></div>`; }
-    async function toggleFriend(id) { const fr = [...(state.me.friends || [])]; const i = fr.indexOf(id); if (i === -1) fr.push(id); else fr.splice(i, 1); await pubEvt('USER', { ...state.me, friends: fr, updatedAt: Date.now() }); }
+    function userRow(u) { const isFr = (state.me.friends || []).includes(u.id); return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u,'av-md')}<div><strong>${nameHtml(u)}</strong> @${esc(u.username||'')}${badgesHtml(u)}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="openChatWith('${u.id}')">Чат</button><button class="btn btn-sm" onclick="toggleFriend('${u.id}')">${isFr?'✓':'+'}</button></div></div>`; }
+    async function toggleFriend(id) { const fr = [...(state.me.friends || [])], i = fr.indexOf(id); if (i === -1) fr.push(id); else fr.splice(i, 1); await pubEvt('USER', { ...state.me, friends:fr, updatedAt:Date.now() }); }
 
-    function commsHtml() { const ok = hasLevel(5); return `<div class="card"><div class="ctitle"><span>Сообщества</span><button class="btn btn-sm" onclick="${ok ? `openModal('commModal')` : `toast('🔒 Нужен 5-й уровень!')`}">+ Создать</button></div>${Object.values(db.comms).map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • ${esc(c.cat)}<div style="font-size:12px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}</div>`; }
-    async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id: gid('c'), name, cat: document.getElementById('cCat').value.trim() || 'Клуб', desc: document.getElementById('cDesc').value.trim(), members: [state.me.id], updatedAt: Date.now() }); closeModal('commModal'); }
+    function commsHtml() { const ok = hasLevel(5); return `<div class="card"><div class="ctitle"><span>Сообщества</span><button class="btn btn-sm" onclick="${ok?`openModal('commModal')`:`toast('🔒 Нужен 5-й уровень!')`}">+ Создать</button></div>${Object.values(db.comms).map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • ${esc(c.cat)}<div style="font-size:12px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}</div>`; }
+    async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id:gid('c'), name, cat:document.getElementById('cCat').value.trim() || 'Клуб', desc:document.getElementById('cDesc').value.trim(), members:[state.me.id], updatedAt:Date.now() }); closeModal('commModal'); }
 
-    let actx = null, osc = null;
-    function musicHtml() { return `<div class="card"><div class="ctitle">🎵 Аудиостудия tc.com</div>${[['Midnight Synth', 220], ['Neon Kazan', 261.63], ['Deep Focus', 174.61]].map(([t, f]) => `<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid var(--border);"><strong>${t}</strong><button class="btn btn-sm" onclick="playTone(${f})">▶</button></div>`).join('')}<button class="btn btn-gray btn-sm" style="margin-top:8px;" onclick="stopTone()">⏹ Стоп</button></div>`; }
-    function playTone(f) { stopTone(); actx = new (window.AudioContext || window.webkitAudioContext)(); osc = actx.createOscillator(); const g = actx.createGain(); g.gain.value = 0.04; osc.frequency.value = f; osc.connect(g); g.connect(actx.destination); osc.start(); }
-    function stopTone() { if (osc) { try { osc.stop(); } catch (e) {} osc = null; } }
+    // ========================================================================
+    // ПОЛИФОНИЧЕСКИЙ СИНТЕЗАТОР С 8 МЕЛОДИЧНЫМИ КОМПОЗИЦИЯМИ
+    // ========================================================================
+    const TRACKS = [
+      { title:'Midnight Synthwave', genre:'Synthwave • 110 BPM', tempo:270, wave:'sawtooth', bassWave:'triangle', chords:[[220,261.6,329.6],[174.6,220,261.6],[130.8,196,261.6],[196,246.9,293.7]], melody:[440,523.3,659.3,587.3,523.3,440,392,440, 349.2,440,523.3,493.9,392,329.6,293.7,329.6] },
+      { title:'Kazan Sunset Lo-Fi', genre:'Lo-Fi Chill • 82 BPM', tempo:365, wave:'triangle', bassWave:'sine', chords:[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.7,349.2]], melody:[659.3,587.3,523.3,493.9,523.3,0,392,440, 523.3,493.9,440,392,440,0,329.6,0] },
+      { title:'Cyberpunk Horizon', genre:'Electro • 128 BPM', tempo:234, wave:'sawtooth', bassWave:'sawtooth', chords:[[146.8,220,293.7],[174.6,261.6,349.2],[130.8,196,261.6],[220,261.6,329.6]], melody:[587.3,587.3,698.5,587.3,523.3,587.3,659.3,523.3, 698.5,659.3,587.3,523.3,440,523.3,587.3,0] },
+      { title:'Crystal Rain Piano', genre:'Ambient • 76 BPM', tempo:395, wave:'sine', bassWave:'sine', chords:[[293.7,349.2,440],[220,261.6,329.6],[233.1,293.7,349.2],[196,246.9,293.7]], melody:[587.3,698.5,880,698.5,659.3,523.3,659.3,523.3, 587.3,466.2,587.3,698.5,587.3,493.9,440,0] },
+      { title:'Retro Arcade 8-Bit', genre:'Chiptune • 140 BPM', tempo:214, wave:'square', bassWave:'triangle', chords:[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]], melody:[523.3,659.3,784,1046.5,784,659.3,523.3,659.3, 587.3,784,987.8,784,659.3,523.3,440,523.3] },
+      { title:'Starlight Odyssey', genre:'Space Chill • 96 BPM', tempo:312, wave:'triangle', bassWave:'sine', chords:[[196,246.9,293.7,369.9],[164.8,196,246.9,329.6],[130.8,196,246.9,329.6],[146.8,220,261.6,329.6]], melody:[784,740,659.3,587.3,493.9,587.3,659.3,0, 659.3,587.3,493.9,440,392,440,493.9,0] },
+      { title:'Tokyo Drift Neon', genre:'Nightwave • 118 BPM', tempo:254, wave:'sawtooth', bassWave:'triangle', chords:[[164.8,246.9,329.6],[130.8,196,261.6],[146.8,220,293.7],[196,246.9,293.7]], melody:[659.3,784,987.8,784,659.3,587.3,523.3,587.3, 659.3,587.3,523.3,493.9,440,493.9,587.3,659.3] },
+      { title:'Golden Dawn', genre:'Uplifting • 105 BPM', tempo:285, wave:'triangle', bassWave:'sine', chords:[[261.6,329.6,392],[174.6,220,261.6],[220,261.6,329.6],[196,246.9,293.7]], melody:[523.3,587.3,659.3,784,880,784,659.3,587.3, 659.3,523.3,440,523.3,587.3,659.3,523.3,0] }
+    ];
+    let synthCtx = null, synthTimer = null, synthStep = 0;
+
+    function musicHtml() {
+      return `
+        <div class="card">
+          <div class="ctitle">
+            <span>🎵 Аудиостудия tc.com (${TRACKS.length} треков)</span>
+            <button class="btn btn-danger btn-sm" onclick="stopSynth()">⏹ Остановить плеер</button>
+          </div>
+          <p style="font-size:12px;color:var(--sec);margin-bottom:10px;">Полифонический генератор музыки (аккорды, басовая партия и мелодия в реальном времени).</p>
+          ${TRACKS.map((tr, i) => `
+            <div class="trk-row ${state.activeTrack === i ? 'playing' : ''}">
+              <div>
+                <strong>${state.activeTrack === i ? '🔊 ' : ''}${tr.title}</strong>
+                <div style="font-size:11px;color:var(--sec);">${tr.genre}</div>
+              </div>
+              <button class="btn btn-sm ${state.activeTrack === i ? 'btn-sec' : ''}" onclick="playTrack(${i})">${state.activeTrack === i ? '⏸ Играет' : '▶ Слушать'}</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function triggerNote(freq, durSec, type, vol) {
+      if (!synthCtx || !freq) return;
+      const now = synthCtx.currentTime;
+      const osc = synthCtx.createOscillator(), gain = synthCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(gain); gain.connect(synthCtx.destination);
+      osc.start(now); osc.stop(now + durSec + 0.02);
+    }
+
+    function playTrack(idx) {
+      if (state.activeTrack === idx) { stopSynth(); return; }
+      stopSynth();
+      const tr = TRACKS[idx]; if (!tr) return;
+      state.activeTrack = idx; synthStep = 0;
+      synthCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const tick = () => {
+        const beat = synthStep % 16;
+        const chordIdx = Math.floor(beat / 4);
+        const chord = tr.chords[chordIdx];
+        const sec = tr.tempo / 1000;
+        if (beat % 4 === 0) {
+          chord.forEach(f => triggerNote(f, sec * 3.8, 'sine', 0.028));
+          triggerNote(chord[0] / 2, sec * 3.6, tr.bassWave, 0.055);
+        } else if (beat % 2 === 0) {
+          triggerNote(chord[0] / 2, sec * 1.6, tr.bassWave, 0.04);
+        }
+        const melFreq = tr.melody[beat];
+        if (melFreq) triggerNote(melFreq, sec * 0.9, tr.wave, 0.045);
+        synthStep++;
+      };
+      tick();
+      synthTimer = setInterval(tick, tr.tempo);
+      if (state.view === 'music') render();
+    }
+
+    function stopSynth() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      if (synthCtx) { try { synthCtx.close(); } catch (e) {} synthCtx = null; }
+      state.activeTrack = -1;
+      if (state.view === 'music') render();
+    }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
