@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Рабочая музыка Justice, фильтр цензуры и игра Нео-Сити)
+# Социальная сеть tc.com (Рабочий WAV-плеер Justice и дата создания аккаунтов)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -246,18 +246,17 @@
       { id:'gold', css:'linear-gradient(135deg,#0f172a,#f59e0b,#ea580c)' }
     ];
 
-    // Треки Justice и других исполнителей с полифоническими партитурами (работают 100% без блокировок YouTube)
     const PRESET_MUSIC = [
-      { id:'m_j1', artist:'Justice', title:'Genesis (Electro Mix)', genre:'French Electro • 117 BPM', tempo:256, wave:'sawtooth', bassWave:'sawtooth', chords:[[110,164.8,220],[98,146.8,196],[87.3,130.8,174.6],[82.4,123.5,164.8]], melody:[220,0,220,329.6,220,261.6,196,220, 174.6,0,174.6,261.6,164.8,196,146.8,164.8] },
-      { id:'m_j2', artist:'Justice', title:'D.A.N.C.E. (Club Edit)', genre:'French Electro • 113 BPM', tempo:265, wave:'square', bassWave:'triangle', chords:[[196,246.9,293.7],[164.8,196,246.9],[130.8,164.8,196],[146.8,185,220]], melody:[392,493.9,587.3,493.9,392,329.6,392,0, 523.3,493.9,392,329.6,293.7,329.6,392,0] },
-      { id:'m_j3', artist:'Justice', title:'Phantom Pt. II', genre:'French Electro • 126 BPM', tempo:238, wave:'sawtooth', bassWave:'sawtooth', chords:[[130.8,196,261.6],[116.5,174.6,233.1],[103.8,155.6,207.7],[98,146.8,196]], melody:[523.3,523.3,622.3,523.3,466.2,523.3,392,466.2, 415.3,415.3,466.2,392,349.2,392,311.1,293.7] },
-      { id:'m_j4', artist:'Justice', title:'Generator (Hyperdrama)', genre:'Hyperdrama • 128 BPM', tempo:234, wave:'sawtooth', bassWave:'sawtooth', chords:[[146.8,220,293.7],[130.8,196,261.6],[116.5,174.6,233.1],[110,164.8,220]], melody:[587.3,440,587.3,659.3,587.3,523.3,440,523.3, 466.2,349.2,466.2,523.3,440,392,329.6,440] },
-      { id:'m_j5', artist:'Justice', title:'Neverender', genre:'Hyperdrama • 115 BPM', tempo:260, wave:'triangle', bassWave:'sine', chords:[[220,261.6,329.6],[174.6,220,261.6],[130.8,196,261.6],[196,246.9,293.7]], melody:[659.3,587.3,523.3,659.3,784,659.3,587.3,523.3, 440,523.3,587.3,523.3,493.9,392,440,0] },
-      { id:'m_d1', artist:'Daft Punk', title:'Around The World', genre:'French House • 121 BPM', tempo:248, wave:'sawtooth', bassWave:'triangle', chords:[[220,261.6,329.6],[130.8,164.8,196],[174.6,220,261.6],[164.8,196,246.9]], melody:[440,523.3,659.3,523.3,440,392,329.6,392, 440,523.3,659.3,784,659.3,523.3,493.9,392] },
-      { id:'m_k1', artist:'Kavinsky', title:'Nightcall', genre:'Synthwave • 91 BPM', tempo:330, wave:'sawtooth', bassWave:'triangle', chords:[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,196,246.9]], melody:[659.3,0,587.3,523.3,493.9,0,440,0, 523.3,0,493.9,440,392,0,329.6,0] },
-      { id:'m_m1', artist:'M83', title:'Midnight City', genre:'Electronic • 105 BPM', tempo:285, wave:'square', bassWave:'sine', chords:[[261.6,329.6,392],[220,261.6,329.6],[164.8,196,246.9],[174.6,220,261.6]], melody:[784,659.3,784,880,784,659.3,523.3,0, 784,659.3,784,987.8,880,784,659.3,0] },
-      { id:'m_w1', artist:'The Weeknd', title:'Blinding Lights', genre:'Synthpop • 136 BPM', tempo:220, wave:'sawtooth', bassWave:'triangle', chords:[[174.6,207.7,261.6],[130.8,155.6,196],[155.6,196,233.1],[116.5,138.6,174.6]], melody:[698.5,698.5,622.3,698.5,784,523.3,622.3,0, 698.5,698.5,622.3,698.5,784,523.3,466.2,0] },
-      { id:'m_l1', artist:'Kazan Sunset', title:'Lo-Fi Night Beats', genre:'Lo-Fi Chill • 84 BPM', tempo:357, wave:'triangle', bassWave:'sine', chords:[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.7,349.2]], melody:[659.3,587.3,523.3,493.9,523.3,0,392,440, 523.3,493.9,440,392,440,0,329.6,0] }
+      { id:'m_j1', artist:'Justice', title:'Genesis (Electro Mix)', genre:'French Electro • 117 BPM', stepSec:0.256, wave:'saw', bassWave:'saw', chords:[[110,164.8,220],[98,146.8,196],[87.3,130.8,174.6],[82.4,123.5,164.8]], melody:[220,0,220,329.6,220,261.6,196,220, 174.6,0,174.6,261.6,164.8,196,146.8,164.8] },
+      { id:'m_j2', artist:'Justice', title:'D.A.N.C.E. (Club Edit)', genre:'French Electro • 113 BPM', stepSec:0.265, wave:'sqr', bassWave:'tri', chords:[[196,246.9,293.7],[164.8,196,246.9],[130.8,164.8,196],[146.8,185,220]], melody:[392,493.9,587.3,493.9,392,329.6,392,0, 523.3,493.9,392,329.6,293.7,329.6,392,0] },
+      { id:'m_j3', artist:'Justice', title:'Phantom Pt. II', genre:'French Electro • 126 BPM', stepSec:0.238, wave:'saw', bassWave:'saw', chords:[[130.8,196,261.6],[116.5,174.6,233.1],[103.8,155.6,207.7],[98,146.8,196]], melody:[523.3,523.3,622.3,523.3,466.2,523.3,392,466.2, 415.3,415.3,466.2,392,349.2,392,311.1,293.7] },
+      { id:'m_j4', artist:'Justice', title:'Generator (Hyperdrama)', genre:'Hyperdrama • 128 BPM', stepSec:0.234, wave:'saw', bassWave:'saw', chords:[[146.8,220,293.7],[130.8,196,261.6],[116.5,174.6,233.1],[110,164.8,220]], melody:[587.3,440,587.3,659.3,587.3,523.3,440,523.3, 466.2,349.2,466.2,523.3,440,392,329.6,440] },
+      { id:'m_j5', artist:'Justice', title:'Neverender', genre:'Hyperdrama • 115 BPM', stepSec:0.260, wave:'tri', bassWave:'sin', chords:[[220,261.6,329.6],[174.6,220,261.6],[130.8,196,261.6],[196,246.9,293.7]], melody:[659.3,587.3,523.3,659.3,784,659.3,587.3,523.3, 440,523.3,587.3,523.3,493.9,392,440,0] },
+      { id:'m_d1', artist:'Daft Punk', title:'Around The World', genre:'French House • 121 BPM', stepSec:0.248, wave:'saw', bassWave:'tri', chords:[[220,261.6,329.6],[130.8,164.8,196],[174.6,220,261.6],[164.8,196,246.9]], melody:[440,523.3,659.3,523.3,440,392,329.6,392, 440,523.3,659.3,784,659.3,523.3,493.9,392] },
+      { id:'m_k1', artist:'Kavinsky', title:'Nightcall', genre:'Synthwave • 91 BPM', stepSec:0.330, wave:'saw', bassWave:'tri', chords:[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,196,246.9]], melody:[659.3,0,587.3,523.3,493.9,0,440,0, 523.3,0,493.9,440,392,0,329.6,0] },
+      { id:'m_m1', artist:'M83', title:'Midnight City', genre:'Electronic • 105 BPM', stepSec:0.285, wave:'sqr', bassWave:'sin', chords:[[261.6,329.6,392],[220,261.6,329.6],[164.8,196,246.9],[174.6,220,261.6]], melody:[784,659.3,784,880,784,659.3,523.3,0, 784,659.3,784,987.8,880,784,659.3,0] },
+      { id:'m_w1', artist:'The Weeknd', title:'Blinding Lights', genre:'Synthpop • 136 BPM', stepSec:0.220, wave:'saw', bassWave:'tri', chords:[[174.6,207.7,261.6],[130.8,155.6,196],[155.6,196,233.1],[116.5,138.6,174.6]], melody:[698.5,698.5,622.3,698.5,784,523.3,622.3,0, 698.5,698.5,622.3,698.5,784,523.3,466.2,0] },
+      { id:'m_l1', artist:'Kazan Sunset', title:'Lo-Fi Night Beats', genre:'Lo-Fi Chill • 84 BPM', stepSec:0.357, wave:'tri', bassWave:'sin', chords:[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.7,349.2]], melody:[659.3,587.3,523.3,493.9,523.3,0,392,440, 523.3,493.9,440,392,440,0,329.6,0] }
     ];
 
     const BAD_PATTERNS = [
@@ -277,7 +276,7 @@
 
     let db = { users:{}, posts:{}, comms:{}, msgs:{}, groups:{}, videos:{}, products:{}, tracks:{}, deletedPosts:{}, deletedUsers:{} };
     let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrackId:'', musicFilter:'all' };
-    const seenEvts = new Set(), localVideoUrls = {}, localAudioUrls = {};
+    const seenEvts = new Set(), localVideoUrls = {}, localAudioUrls = {}, wavBlobCache = {};
     let activeGameLoop = null, bus = null;
     try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
 
@@ -319,7 +318,7 @@
 
     function guardOwner(u) {
       if (!u || (u.id !== OWNER_ID && normUser(u.username) !== OWNER_USERNAME)) return u;
-      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, salt:OWNER_SALT, passHash:OWNER_HASH, secretHash:null, isOwner:true, noPasswordReset:true };
+      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, salt:OWNER_SALT, passHash:OWNER_HASH, secretHash:null, isOwner:true, noPasswordReset:true, createdAt:u.createdAt || Date.now() };
     }
 
     async function initDB() {
@@ -328,7 +327,7 @@
       ['groups','videos','products','tracks','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', theme:'gold', status:'Создатель и владелец социальной сети tc.com 👑', city:'Казань', xp:1500, dailyClaimed:'', friends:[], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:1 });
       if (!db.comms['c_1']) db.comms['c_1'] = { id:'c_1', name:'tc.com | Официальный клуб', cat:'Технологии', desc:'Главное сообщество платформы tc.com', members:[OWNER_ID], updatedAt:1 };
-      const welcome = 'Добро пожаловать в tc.com! Регистрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
+      const welcome = 'Добро пожаловать в tc.com! Регистристрируйтесь по уникальному @логину без почты, копите энергию ⚡ и открывайте новые уровни с привилегиями. Важно: чтобы синхронизироваться между устройствами, в разделе «📡 Облако» всегда подключайтесь к соединению tc_com_vibrant_cloud_2026_v7.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, commId:'', pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       else if (db.posts['p_1'] && (db.posts['p_1'].updatedAt || 0) < 2) { db.posts['p_1'].text = welcome; db.posts['p_1'].updatedAt = 2; }
       saveDB();
@@ -471,8 +470,8 @@
       if (!name || uname.length < 3 || pass.length < 6 || !sec) { toast('Заполните все поля'); return; }
       if (hasBadWords(name) || hasBadWords(uname)) { toast('⛔ Имя или @логин содержит запрещённые или оскорбительные слова!'); return; }
       if (Object.values(db.users).some(u => normUser(u.username) === uname)) { toast(`Логин @${uname} занят!`); return; }
-      const salt = genSalt(), id = gid('u');
-      const u = { id, name, username:uname, salt, theme:'default', passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, noPasswordReset:false, avatar:'', status:'Новый участник tc.com ⚡', city, xp:100, dailyClaimed:'', friends:[OWNER_ID], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:Date.now() };
+      const salt = genSalt(), id = gid('u'), now = Date.now();
+      const u = { id, name, username:uname, salt, theme:'default', passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, noPasswordReset:false, avatar:'', status:'Новый участник tc.com ⚡', city, xp:100, dailyClaimed:'', friends:[OWNER_ID], reqs:[], createdAt:now, lastSeen:now, updatedAt:now };
       db.users[id] = u; saveDB(); state.uid = id; setStore('tc_uid', id); enterApp(u); pubEvt('USER', u);
       toast(`🎉 Добро пожаловать, @${uname}!`);
     }
@@ -535,7 +534,7 @@
       else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
 
-    // ИГРЫ: БАСТИОН 2.0 И НЕО-СИТИ (ИНТЕГРАЦИЯ ПО ССЫЛКЕ)
+    // ИГРЫ: БАСТИОН 2.0 И НЕО-СИТИ
     function switchGameTab(tab) { stopActiveGame(); state.gameTab = tab; render(); }
     function gamesHtml() {
       return `
@@ -754,18 +753,24 @@
       `;
     }
 
+    function fmtRegDate(ts) {
+      if (!ts) return 'Не указано';
+      return new Date(ts).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    }
+
     function ownerPanelHtml() {
       if (!isOwnerUser(state.me)) return '';
       return `
         <div class="card">
-          <div class="ctitle">👑 Панель владельца — Управление аккаунтами и опытом (${Object.keys(db.users).length})</div>
+          <div class="ctitle">👑 Панель владельца — Управление аккаунтами (${Object.keys(db.users).length})</div>
           <div style="overflow-x:auto;">
             <table class="tbl">
-              <thead><tr><th>Аккаунт</th><th>Опыт / Уровень</th><th>Изменить XP</th><th>Профиль</th></tr></thead>
+              <thead><tr><th>Аккаунт</th><th>Дата и время создания</th><th>Опыт / Уровень</th><th>Изменить XP</th><th>Профиль</th></tr></thead>
               <tbody>
                 ${Object.values(db.users).map(u => `
                   <tr>
-                    <td><strong>${esc(u.name)}</strong> ${isOwnerUser(u)?'👑':''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username||'')}</div></td>
+                    <td><strong>${esc(u.name)}</strong> ${isOwnerUser(u)?'👑':''}<div style="font-size:11px;color:var(--muted);">@${esc(u.username||'')} • Город: ${esc(u.city||'Не указан')}</div></td>
+                    <td style="font-size:11px;color:var(--sec);">🕒 ${fmtRegDate(u.createdAt)}</td>
                     <td><strong>${u.xp || 0} XP</strong> (Ур. ${getLevelInfo(u.xp || 0).lvl})</td>
                     <td>${xpControlsHtml(u.id)}</td>
                     <td style="display:flex;gap:5px;">
@@ -787,7 +792,7 @@
       return `
         <div class="card"><div class="cover" style="background:${th.css};"></div>
           <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-36px;flex-wrap:wrap;gap:12px;">
-            <div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u,'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username||'')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status||'')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city||'')} • ⚡ ${u.xp||0} XP</div></div></div>
+            <div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u,'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username||'')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status||'')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city||'')} • ⚡ ${u.xp||0} XP${iAmOwner ? ` • 🕒 Создан: ${fmtRegDate(u.createdAt)}` : ''}</div></div></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr?'✓ Друг':'+ В друзья'}</button> ${iAmOwner && !isOwnerUser(u) ? `<button class="btn btn-danger" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить</button>` : ''}`}</div>
           </div>
           ${iAmOwner ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-size:12px;font-weight:700;color:#b45309;">👑 Управление опытом аккаунта:</span>${xpControlsHtml(u.id)}</div>` : ''}
@@ -819,13 +824,71 @@
     async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id:gid('c'), name, cat:document.getElementById('cCat').value.trim() || 'Клуб', desc:document.getElementById('cDesc').value.trim(), members:[state.me.id], updatedAt:Date.now() }); closeModal('commModal'); }
 
     // ========================================================================
-    // РАБОЧАЯ МУЗЫКА (ПОЛИФОНИЧЕСКИЙ СИНТЕЗАТОР JUSTICE + ПРЯМЫЕ MP3/АУДИОФАЙЛЫ)
+    // ГЕНЕРАТОР WAV-АУДИОПОТОКА ДЛЯ НАТИВНОГО <audio> ПЛЕЕРА (100% ЗВУК В БРАУЗЕРЕ)
     // ========================================================================
-    let synthCtx = null, synthTimer = null, synthStep = 0;
+    function buildTrackWavUrl(tr) {
+      if (wavBlobCache[tr.id]) return wavBlobCache[tr.id];
+      const sr = 22050;
+      const stepSamples = Math.floor(sr * (tr.stepSec || 0.25));
+      const totalSteps = 64; // 4 повтора по 16 шагов (~16-20 сек плавного цикла)
+      const numSamples = stepSamples * totalSteps;
+      const buf = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples * 2, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, numSamples * 2, true);
+
+      const oscVal = (type, phase) => {
+        const p = phase - Math.floor(phase);
+        if (type === 'saw') return 2 * p - 1;
+        if (type === 'sqr') return p < 0.5 ? 0.7 : -0.7;
+        if (type === 'tri') return 4 * Math.abs(p - 0.5) - 1;
+        return Math.sin(2 * Math.PI * p);
+      };
+
+      for (let i = 0; i < numSamples; i++) {
+        const step = Math.floor(i / stepSamples);
+        const beat = step % 16;
+        const posInStep = (i % stepSamples) / stepSamples;
+        const t = i / sr;
+        const chord = tr.chords[Math.floor(beat / 4)];
+        const melFreq = tr.melody[beat] || 0;
+
+        // 1. Плотный электро-бас
+        const bassEnv = Math.exp(-posInStep * 3.5);
+        const bass = oscVal(tr.bassWave || 'saw', t * (chord[0] / 2)) * 0.24 * bassEnv;
+
+        // 2. Аккордовый пэд
+        let pad = 0;
+        for (let c = 0; c < chord.length; c++) pad += Math.sin(2 * Math.PI * t * chord[c]);
+        pad = (pad / chord.length) * 0.14;
+
+        // 3. Ведущая мелодия
+        let lead = 0;
+        if (melFreq > 0) {
+          const leadEnv = Math.min(1, posInStep * 18) * Math.exp(-posInStep * 2.2);
+          lead = oscVal(tr.wave || 'saw', t * melFreq) * 0.22 * leadEnv;
+        }
+
+        // 4. Ударный кик на каждую долю
+        let kick = 0;
+        if (beat % 2 === 0 && posInStep < 0.45) {
+          const kFreq = 135 * Math.exp(-posInStep * 16) + 38;
+          kick = Math.sin(2 * Math.PI * t * kFreq) * 0.34 * Math.exp(-posInStep * 8);
+        }
+
+        const sample = Math.max(-0.95, Math.min(0.95, bass + pad + lead + kick));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+
+      const url = URL.createObjectURL(new Blob([buf], { type:'audio/wav' }));
+      wavBlobCache[tr.id] = url;
+      return url;
+    }
 
     function stopAllAudio() {
-      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-      if (synthCtx) { try { synthCtx.close(); } catch (e) {} synthCtx = null; }
       const el = document.getElementById('tcAudioEl');
       if (el) { try { el.pause(); } catch (e) {} }
       state.activeTrackId = '';
@@ -844,53 +907,19 @@
       const tr = { id, artist, title, genre:`Добавил @${state.me.username}`, audioUrl, createdAt:Date.now(), updatedAt:Date.now() };
       closeModal('trkModal');
       await pubEvt('TRACK', tr);
-      playLibraryTrack(tr.id);
+      state.activeTrackId = tr.id;
+      render();
       await addXP(15, 'Новый трек в музыке');
     }
 
-    function triggerNote(freq, durSec, type, vol) {
-      if (!synthCtx || !freq) return;
-      const now = synthCtx.currentTime;
-      const osc = synthCtx.createOscillator(), gain = synthCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-      osc.connect(gain); gain.connect(synthCtx.destination);
-      osc.start(now); osc.stop(now + durSec + 0.02);
-    }
-
-    function startSynthTrack(tr) {
-      synthStep = 0;
-      synthCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (synthCtx.state === 'suspended') synthCtx.resume();
-      const tick = () => {
-        const beat = synthStep % 16;
-        const chord = tr.chords[Math.floor(beat / 4)];
-        const sec = tr.tempo / 1000;
-        if (beat % 4 === 0) {
-          chord.forEach(f => triggerNote(f, sec * 3.8, 'sine', 0.032));
-          triggerNote(chord[0] / 2, sec * 3.6, tr.bassWave, 0.065);
-        } else if (beat % 2 === 0) {
-          triggerNote(chord[0] / 2, sec * 1.6, tr.bassWave, 0.048);
-        }
-        const melFreq = tr.melody[beat];
-        if (melFreq) triggerNote(melFreq, sec * 0.9, tr.wave, 0.052);
-        synthStep++;
-      };
-      tick();
-      synthTimer = setInterval(tick, tr.tempo);
-    }
-
     function playLibraryTrack(id) {
-      if (state.activeTrackId === id) { stopAllAudio(); if (state.view === 'music') render(); return; }
-      stopAllAudio();
-      const allTracks = [...Object.values(db.tracks), ...PRESET_MUSIC];
-      const tr = allTracks.find(t => t.id === id);
-      if (!tr) return;
+      if (state.activeTrackId === id) { stopAllAudio(); render(); return; }
       state.activeTrackId = id;
-      if (tr.chords) startSynthTrack(tr);
-      if (state.view === 'music') render();
+      render();
+      setTimeout(() => {
+        const el = document.getElementById('tcAudioEl');
+        if (el) { el.volume = 0.85; el.play().catch(() => {}); }
+      }, 30);
     }
 
     function musicHtml() {
@@ -898,7 +927,7 @@
       const allTracks = [...userTracks, ...PRESET_MUSIC];
       const shown = state.musicFilter === 'justice' ? allTracks.filter(t => t.artist.toLowerCase().includes('justice')) : allTracks;
       const cur = allTracks.find(t => t.id === state.activeTrackId);
-      const curAudioSrc = cur ? (localAudioUrls[cur.id] || cur.audioUrl || '') : '';
+      const curAudioSrc = cur ? (cur.chords ? buildTrackWavUrl(cur) : (localAudioUrls[cur.id] || cur.audioUrl || '')) : '';
 
       return `
         <div class="card">
@@ -912,11 +941,11 @@
           </div>
           ${cur ? `
             <div style="background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff;padding:12px;border-radius:12px;margin-bottom:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                 <div><strong>🔊 Сейчас играет: ${esc(cur.artist)} — ${esc(cur.title)}</strong><div style="font-size:11px;color:#94a3b8;">${esc(cur.genre || '')}</div></div>
                 <button class="btn btn-danger btn-sm" onclick="stopAllAudio();render()">⏹ Остановить</button>
               </div>
-              ${curAudioSrc ? `<audio id="tcAudioEl" controls autoplay style="width:100%;margin-top:8px;" src="${esc(curAudioSrc)}"></audio>` : ''}
+              <audio id="tcAudioEl" controls autoplay loop style="width:100%;" src="${esc(curAudioSrc)}"></audio>
             </div>
           ` : ''}
           ${shown.map(tr => `
