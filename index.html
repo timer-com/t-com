@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Полный код + игры Бастион 2.0 и Нео-Сити)
+# Социальная сеть tc.com (Редактирование постов и удаление профилей владельцем)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -176,6 +176,18 @@
     <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить пароль</button>
   </div></div>
 
+  <div class="modal" id="editPostModal"><div class="mbox">
+    <div class="ctitle"><span>✏️ Редактировать запись</span><span style="cursor:pointer;" onclick="closeModal('editPostModal')">✕</span></div>
+    <div class="fg"><label>Текст записи</label><textarea id="epTxt" rows="4" placeholder="Введите текст..."></textarea></div>
+    <div id="epImgWrap" class="fg" style="display:none;">
+      <label>Прикреплённое фото</label>
+      <img id="epImgPrev" style="max-height:140px; border-radius:8px; display:block; margin-bottom:6px;" />
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeEditPostImg()">Удалить фото из записи</button>
+    </div>
+    <div class="fg"><label>Заменить / добавить фото</label><input type="file" id="epFile" accept="image/*" onchange="pickEditPostImg(this)" /></div>
+    <button class="btn" style="width:100%;" onclick="saveEditedPost()">💾 Сохранить изменения</button>
+  </div></div>
+
   <div class="modal" id="editModal"><div class="mbox">
     <div class="ctitle"><span>Редактировать профиль</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
     <div class="fg"><label>Имя</label><input id="eName" /></div>
@@ -248,8 +260,8 @@
       { id: 'gold', name: 'Империя', css: 'linear-gradient(135deg, #0f172a, #f59e0b, #ea580c)' }
     ];
 
-    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {}, deletedPosts: {} };
-    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, gameTab: 'bastion', chatType: 'user', chatId: null, unread: 0, q: '', img: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
+    let db = { users: {}, posts: {}, comms: {}, msgs: {}, groups: {}, videos: {}, products: {}, deletedPosts: {}, deletedUsers: {} };
+    let state = { uid: getStore('tc_uid'), me: null, view: 'feed', param: null, gameTab: 'bastion', chatType: 'user', chatId: null, unread: 0, q: '', img: '', editPostId: null, editPostImg: '', vidMeta: null, loginFails: 0, lockUntil: 0 };
     const seenEvts = new Set();
     const localVideoUrls = {};
     const videoChunkStore = {};
@@ -314,6 +326,7 @@
       if (!db.videos) db.videos = {};
       if (!db.products) db.products = {};
       if (!db.deletedPosts) db.deletedPosts = {};
+      if (!db.deletedUsers) db.deletedUsers = {};
 
       if (!db.users[OWNER_ID]) {
         db.users[OWNER_ID] = guardOwner({
@@ -353,19 +366,51 @@
       if (!ok && payload && payload.img) await sendRawCloud({ id: gid('e'), type, payload: { ...payload, img: '' }, ts: Date.now() });
     }
 
+    function purgeUserLocal(uid) {
+      if (!uid || uid === OWNER_ID) return;
+      db.deletedUsers[uid] = true;
+      delete db.users[uid];
+      for (const [pid, p] of Object.entries(db.posts)) {
+        if (p.authorId === uid) {
+          db.deletedPosts[pid] = true;
+          delete db.posts[pid];
+        } else if (p.comments && p.comments.some(c => c.authorId === uid)) {
+          p.comments = p.comments.filter(c => c.authorId !== uid);
+        }
+      }
+      for (const [prid, pr] of Object.entries(db.products)) {
+        if (pr.sellerId === uid) delete db.products[prid];
+      }
+      for (const u of Object.values(db.users)) {
+        if (u.friends) u.friends = u.friends.filter(fid => fid !== uid);
+      }
+      if (state.chatType === 'user' && state.chatId === uid) state.chatId = null;
+      if (state.view === 'profile' && state.param === uid) { state.view = 'feed'; state.param = null; }
+      if (state.uid === uid) {
+        delStore('tc_uid');
+        location.reload();
+      }
+    }
+
     function applyEvt(evt, local) {
       if (!evt || !evt.id || seenEvts.has(evt.id)) return;
       seenEvts.add(evt.id);
       const { type, payload } = evt;
       let ch = false;
       if (type === 'USER' && payload?.id) {
+        if (db.deletedUsers[payload.id] && payload.id !== OWNER_ID) return;
         const u = guardOwner(payload);
         if (!db.users[u.id] || (u.updatedAt || 0) >= (db.users[u.id].updatedAt || 0)) {
           db.users[u.id] = u; ch = true;
           if (state.me && u.id === state.me.id) { state.me = u; syncHeader(); }
         }
+      } else if (type === 'DEL_USER' && payload?.id) {
+        if (payload.id !== OWNER_ID) {
+          purgeUserLocal(payload.id);
+          ch = true;
+        }
       } else if (type === 'POST' && payload?.id) {
-        if (!db.deletedPosts[payload.id] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) { db.posts[payload.id] = payload; ch = true; }
+        if (!db.deletedPosts[payload.id] && !db.deletedUsers[payload.authorId] && (!db.posts[payload.id] || (payload.updatedAt || 0) >= (db.posts[payload.id].updatedAt || 0))) { db.posts[payload.id] = payload; ch = true; }
       } else if (type === 'DEL_POST' && payload?.id) {
         db.deletedPosts[payload.id] = true;
         if (db.posts[payload.id]) { delete db.posts[payload.id]; ch = true; }
@@ -386,6 +431,7 @@
           if (db.videos[vidId]) { db.videos[vidId].src = dataUrl; ch = true; }
         }
       } else if (type === 'PRODUCT' && payload?.id) {
+        if (db.deletedUsers[payload.sellerId]) return;
         const prevImg = db.products[payload.id]?.img || '';
         if (!db.products[payload.id] || (payload.updatedAt || 0) >= (db.products[payload.id].updatedAt || 0)) { db.products[payload.id] = { ...payload, img: payload.img || prevImg }; ch = true; }
       } else if (type === 'GROUP' && payload?.id) {
@@ -461,8 +507,8 @@
       await initDB();
       pollCloud('24h');
       setInterval(() => pollCloud('3m'), 5000);
-      if (state.uid && db.users[state.uid]) enterApp(db.users[state.uid]);
-      else document.getElementById('authView').style.display = 'grid';
+      if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
+      else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
 
     function enterApp(u) {
@@ -609,7 +655,6 @@
       else initNeoCityGame(stage);
     }
 
-    // 1. БАСТИОН 2.0 (ТАКТИЧЕСКАЯ ЗАЩИТА ЦИТАДЕЛИ С ТУРЕЛЯМИ, СТЕНАМИ И ВОЛНАМИ)
     function initBastionGame(stage) {
       let save = null;
       try { save = JSON.parse(getStore('tc_bastion_save') || 'null'); } catch (e) {}
@@ -665,16 +710,11 @@
         g.gold -= 40; g.hp = Math.min(g.maxHp, g.hp + 30); saveBastion(); updateHud();
       };
 
-      window._bReset = () => {
-        delStore('tc_bastion_save'); switchGameTab('bastion');
-      };
+      window._bReset = () => { delStore('tc_bastion_save'); switchGameTab('bastion'); };
 
       window._bStartWave = () => {
         if (waveActive) return;
-        waveActive = true;
-        spawnLeft = 5 + g.wave * 3;
-        spawnTimer = 0;
-        updateHud();
+        waveActive = true; spawnLeft = 5 + g.wave * 3; spawnTimer = 0; updateHud();
       };
 
       cv.onclick = e => {
@@ -689,33 +729,22 @@
           if (Math.abs(y - pathY) < 28) { toast('Ставьте турели выше или ниже дороги!'); return; }
           const cost = g.tool === 'tesla' ? 85 : 50;
           if (g.gold < cost) { toast(`Нужно ${cost} золота`); return; }
-          g.gold -= cost;
-          g.towers.push({ x, y, type: g.tool, cd: 0 });
+          g.gold -= cost; g.towers.push({ x, y, type: g.tool, cd: 0 });
         }
         saveBastion(); updateHud();
       };
 
       function loop() {
         if (state.view !== 'games' || state.gameTab !== 'bastion') return;
-        ctx.fillStyle = '#070b14';
-        ctx.fillRect(0, 0, cv.width, cv.height);
-
-        // Сетка и дорога к Бастиону
+        ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, cv.width, cv.height);
         ctx.strokeStyle = '#111827';
         for (let x = 0; x < cv.width; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
         for (let y = 0; y < cv.height; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, pathY - 22, 660, 44);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, pathY - 22, 660, 44);
+        ctx.fillStyle = '#4f46e5'; ctx.fillRect(660, 110, 82, 160);
+        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3; ctx.strokeRect(660, 110, 82, 160);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('БАСТИОН', 670, 195);
 
-        // Цитадель справа
-        ctx.fillStyle = '#4f46e5';
-        ctx.fillRect(660, 110, 82, 160);
-        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
-        ctx.strokeRect(660, 110, 82, 160);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('БАСТИОН', 670, 195);
-
-        // Спавн врагов
         if (waveActive && spawnLeft > 0) {
           spawnTimer--;
           if (spawnTimer <= 0) {
@@ -731,24 +760,15 @@
           }
         }
 
-        // Баррикады
         g.walls = g.walls.filter(w => w.hp > 0);
-        for (const w of g.walls) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillRect(w.x - 8, w.y - 18, 16, 36);
-        }
+        for (const w of g.walls) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(w.x - 8, w.y - 18, 16, 36); }
 
-        // Враги
         for (const en of enemies) {
           let blocked = false;
-          for (const w of g.walls) {
-            if (Math.hypot(en.x - w.x, en.y - w.y) < 22) { w.hp -= 0.45; blocked = true; break; }
-          }
+          for (const w of g.walls) { if (Math.hypot(en.x - w.x, en.y - w.y) < 22) { w.hp -= 0.45; blocked = true; break; } }
           if (!blocked) en.x += en.spd;
-          ctx.fillStyle = '#f43f5e';
-          ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#10b981';
-          ctx.fillRect(en.x - 12, en.y - en.r - 7, 24 * Math.max(0, en.hp / en.maxHp), 4);
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#10b981'; ctx.fillRect(en.x - 12, en.y - en.r - 7, 24 * Math.max(0, en.hp / en.maxHp), 4);
           if (en.x >= 660) {
             g.hp -= 15; en.hp = 0; updateHud();
             if (g.hp <= 0) {
@@ -761,13 +781,11 @@
           if (en.hp <= 0 && en.x < 660) {
             g.gold += en.reward;
             for (let i = 0; i < 6; i++) particles.push({ x: en.x, y: en.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 18 });
-            updateHud();
-            return false;
+            updateHud(); return false;
           }
           return en.hp > 0;
         });
 
-        // Турели
         for (const tw of g.towers) {
           ctx.fillStyle = tw.type === 'tesla' ? '#06b6d4' : '#a855f7';
           ctx.beginPath(); ctx.arc(tw.x, tw.y, 13, 0, Math.PI * 2); ctx.fill();
@@ -777,32 +795,18 @@
           if (target) {
             tw.cd = tw.type === 'tesla' ? 34 : 20;
             bullets.push({ x: tw.x, y: tw.y, tx: target.x, ty: target.y, dmg: tw.type === 'tesla' ? 26 : 14, splash: tw.type === 'tesla', life: 8 });
-            if (tw.type === 'tesla') {
-              enemies.forEach(en => { if (Math.hypot(en.x - target.x, en.y - target.y) < 55) en.hp -= 24; });
-            } else {
-              target.hp -= 14;
-            }
+            if (tw.type === 'tesla') enemies.forEach(en => { if (Math.hypot(en.x - target.x, en.y - target.y) < 55) en.hp -= 24; });
+            else target.hp -= 14;
           }
         }
 
-        // Выстрелы и частицы
         bullets = bullets.filter(b => --b.life > 0);
-        for (const b of bullets) {
-          ctx.strokeStyle = b.splash ? '#22d3ee' : '#e879f9';
-          ctx.lineWidth = b.splash ? 3 : 2;
-          ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke();
-        }
+        for (const b of bullets) { ctx.strokeStyle = b.splash ? '#22d3ee' : '#e879f9'; ctx.lineWidth = b.splash ? 3 : 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke(); }
         particles = particles.filter(p => --p.life > 0);
-        for (const p of particles) {
-          p.x += p.vx; p.y += p.vy;
-          ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x, p.y, 3, 3);
-        }
+        for (const p of particles) { p.x += p.vx; p.y += p.vy; ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x, p.y, 3, 3); }
 
         if (waveActive && spawnLeft === 0 && enemies.length === 0) {
-          waveActive = false;
-          g.wave++;
-          g.gold += 45;
-          saveBastion(); updateHud();
+          waveActive = false; g.wave++; g.gold += 45; saveBastion(); updateHud();
           addXP(15, `Победа в волне ${g.wave - 1} (Бастион 2.0)`);
         }
         activeGameLoop = requestAnimationFrame(loop);
@@ -810,7 +814,6 @@
       activeGameLoop = requestAnimationFrame(loop);
     }
 
-    // 2. НЕО-СИТИ (КИБЕРПАНК-ГРАДОСТРОИТЕЛЬ С БАЛАНСОМ ЭНЕРГИИ, КРЕДИТОВ И НАСЕЛЕНИЯ)
     function initNeoCityGame(stage) {
       let city = null;
       try { city = JSON.parse(getStore('tc_neocity_save') || 'null'); } catch (e) {}
@@ -832,9 +835,7 @@
           </div>
           <div id="nGrid" style="display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; background:#050811; padding:10px; border-radius:10px; border:1px solid #334155;"></div>
           <div class="game-bar">
-            ${Object.entries(BLD).map(([k, v]) => `
-              <button class="btn btn-sm ${city.tool === k ? '' : 'btn-gray'}" id="nt-${k}" onclick="window._nTool('${k}')">${v.icon} ${v.name} (${v.cost}💎)</button>
-            `).join('')}
+            ${Object.entries(BLD).map(([k, v]) => `<button class="btn btn-sm ${city.tool === k ? '' : 'btn-gray'}" id="nt-${k}" onclick="window._nTool('${k}')">${v.icon} ${v.name} (${v.cost}💎)</button>`).join('')}
             <button class="btn btn-danger btn-sm" onclick="window._nDemolish()">🧨 Снос</button>
           </div>
           <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Стройте кварталы Нео-Сити: следите, чтобы энергия ⚡ не уходила в минус! За каждые +50 новых жителей вы получаете +20 ⚡ XP.</div>
@@ -849,9 +850,7 @@
 
       function recalc() {
         let pop = 20, energy = 25, income = 10;
-        city.grid.forEach(t => {
-          if (t && BLD[t]) { pop += BLD[t].pop; energy += BLD[t].energy; income += BLD[t].income; }
-        });
+        city.grid.forEach(t => { if (t && BLD[t]) { pop += BLD[t].pop; energy += BLD[t].energy; income += BLD[t].income; } });
         city.pop = pop; city.energy = energy; city.income = income;
         const st = document.getElementById('nStats');
         if (st) st.textContent = `💎 Кредиты: ${city.credits} (+${income}/цикл) • 👥 Жители: ${pop} • ⚡ Энергия: ${energy}`;
@@ -863,44 +862,27 @@
         if (!el) return;
         el.innerHTML = city.grid.map((cell, idx) => {
           const b = cell ? BLD[cell] : null;
-          return `
-            <div onclick="window._nCell(${idx})" style="aspect-ratio:1/1; border-radius:8px; background:${b ? b.color : '#0f172a'}; border:1px solid ${b ? '#fff' : '#1e293b'}; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-size:20px; user-select:none;">
-              <span>${b ? b.icon : '·'}</span>
-            </div>
-          `;
+          return `<div onclick="window._nCell(${idx})" style="aspect-ratio:1/1; border-radius:8px; background:${b ? b.color : '#0f172a'}; border:1px solid ${b ? '#fff' : '#1e293b'}; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-size:20px; user-select:none;"><span>${b ? b.icon : '·'}</span></div>`;
         }).join('');
       }
 
-      window._nTool = t => {
-        city.tool = t;
-        Object.keys(BLD).forEach(k => {
-          const b = document.getElementById('nt-' + k);
-          if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray');
-        });
-      };
+      window._nTool = t => { city.tool = t; Object.keys(BLD).forEach(k => { const b = document.getElementById('nt-' + k); if (b) b.className = 'btn btn-sm ' + (k === t ? '' : 'btn-gray'); }); };
       window._nDemolish = () => { city.tool = 'demolish'; toast('Режим сноса: нажмите на здание'); };
 
       window._nCell = idx => {
-        if (city.tool === 'demolish') {
-          if (!city.grid[idx]) return;
-          city.grid[idx] = null; city.credits += 15; saveCity(); renderGrid(); return;
-        }
+        if (city.tool === 'demolish') { if (!city.grid[idx]) return; city.grid[idx] = null; city.credits += 15; saveCity(); renderGrid(); return; }
         if (city.grid[idx]) { toast('Участок уже застроен!'); return; }
         const b = BLD[city.tool];
         if (!b || city.credits < b.cost) { toast('Недостаточно кредитов 💎!'); return; }
         if (city.energy + b.energy < 0) { toast('⚡ Не хватает энергии! Постройте Реактор.'); return; }
         const prevPop = city.pop;
-        city.credits -= b.cost;
-        city.grid[idx] = city.tool;
-        recalc(); saveCity(); renderGrid();
+        city.credits -= b.cost; city.grid[idx] = city.tool; recalc(); saveCity(); renderGrid();
         if (Math.floor(city.pop / 50) > Math.floor(prevPop / 50)) addXP(20, 'Рост населения Нео-Сити');
       };
 
       window._nCollect = () => {
         if (city.energy < 0) { toast('⚡ Блэкаут! Постройте Реактор, чтобы получать доход.'); return; }
-        city.credits += (city.income || 10);
-        saveCity(); renderGrid();
-        toast(`💰 Получено +${city.income || 10} кредитов!`);
+        city.credits += (city.income || 10); saveCity(); renderGrid(); toast(`💰 Получено +${city.income || 10} кредитов!`);
       };
 
       renderGrid();
@@ -950,10 +932,7 @@
       const id = gid('v');
       let src = urlInp;
       const durText = state.vidMeta ? fmtDur(state.vidMeta.duration) : (/vk\.com|vkvideo\.ru/i.test(urlInp) ? 'VK Видео' : 'Видео по ссылке');
-      if (state.vidMeta && !urlInp) {
-        localVideoUrls[id] = state.vidMeta.objUrl;
-        src = '';
-      }
+      if (state.vidMeta && !urlInp) { localVideoUrls[id] = state.vidMeta.objUrl; src = ''; }
       await pubEvt('VIDEO', { id, authorId: state.me.id, title, desc, src, duration: durText, likes: [], createdAt: Date.now(), updatedAt: Date.now() });
       closeModal('vidModal'); render(); await addXP(30, 'Публикация видео');
     }
@@ -1106,7 +1085,7 @@
       await addXP(10, 'Сообщение');
     }
 
-    // ПОСТЫ, УДАЛЕНИЕ ПОСТОВ/КОММЕНТОВ, ПРОФИЛЬ, УРОВНИ И ПАНЕЛЬ ВЛАДЕЛЬЦА
+    // ПОСТЫ, РЕДАКТИРОВАНИЕ ПОСТОВ, УДАЛЕНИЕ ПОСТОВ/КОММЕНТОВ/ПРОФИЛЕЙ
     function postBox() {
       return `
         <div class="card"><div style="display:flex; gap:10px;">${avHtml(state.me)}<div style="flex:1;">
@@ -1121,15 +1100,55 @@
     async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 240, 0.52); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:90px;border-radius:8px;margin-top:6px;"/>`; }
     async function addPost() {
       const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return;
-      const p = { id: gid('p'), authorId: state.me.id, commId: '', pinned: false, text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
+      const p = { id: gid('p'), authorId: state.me.id, commId: '', pinned: false, edited: false, text, img: state.img, likes: [], comments: [], createdAt: Date.now(), updatedAt: Date.now() };
       state.img = ''; await pubEvt('POST', p); await addXP(25, 'Новая запись');
     }
+
+    function openEditPost(id) {
+      const p = db.posts[id];
+      if (!p || p.authorId !== state.me.id) { toast('Редактировать можно только свои посты'); return; }
+      state.editPostId = id;
+      state.editPostImg = p.img || '';
+      document.getElementById('epTxt').value = p.text || '';
+      document.getElementById('epFile').value = '';
+      syncEditPostImgUi();
+      openModal('editPostModal');
+    }
+    function syncEditPostImgUi() {
+      const wrap = document.getElementById('epImgWrap');
+      const prev = document.getElementById('epImgPrev');
+      if (state.editPostImg) { wrap.style.display = 'block'; prev.src = state.editPostImg; }
+      else { wrap.style.display = 'none'; prev.src = ''; }
+    }
+    function removeEditPostImg() { state.editPostImg = ''; syncEditPostImgUi(); }
+    async function pickEditPostImg(inp) {
+      if (!inp.files?.[0]) return;
+      state.editPostImg = await compressImageFile(inp.files[0], 240, 0.52);
+      syncEditPostImgUi();
+    }
+    async function saveEditedPost() {
+      const p = db.posts[state.editPostId];
+      if (!p || p.authorId !== state.me.id) return;
+      const text = document.getElementById('epTxt').value.trim();
+      if (!text && !state.editPostImg) { toast('Запись не может быть пустой'); return; }
+      await pubEvt('POST', { ...p, text, img: state.editPostImg, edited: true, updatedAt: Date.now() });
+      closeModal('editPostModal');
+      toast('✏️ Запись обновлена');
+    }
+
     async function togglePinPost(id) { if (!hasLevel(3)) { toast('🔒 Нужен 3-й уровень!'); return; } const p = db.posts[id]; if (p) await pubEvt('POST', { ...p, pinned: !p.pinned, updatedAt: Date.now() }); }
     async function deletePost(id) { if (!isOwnerUser(state.me)) return; await pubEvt('DEL_POST', { id }); toast('🗑️ Пост удалён'); }
     async function deleteComment(pid, cid) {
       const p = db.posts[pid]; if (!p || (p.authorId !== state.me.id && !isOwnerUser(state.me))) return;
       await pubEvt('POST', { ...p, comments: (p.comments || []).filter(c => c.id !== cid), updatedAt: Date.now() });
     }
+    async function deleteUserAccount(uid) {
+      if (!isOwnerUser(state.me)) { toast('⛔ Удалять профили может только Создатель!'); return; }
+      if (!uid || uid === OWNER_ID || isOwnerUser(db.users[uid])) { toast('⛔ Нельзя удалить профиль Создателя!'); return; }
+      await pubEvt('DEL_USER', { id: uid });
+      toast('🗑️ Профиль пользователя удалён');
+    }
+
     function postsHtml(list) {
       if (!list.length) return '<div class="card" style="text-align:center;color:var(--muted);">Записей нет</div>';
       const creator = isOwnerUser(state.me);
@@ -1139,8 +1158,9 @@
           <div class="card ${p.pinned ? 'pinned-post' : ''}">
             ${p.pinned ? '<div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">📌 ЗАКРЕПЛЁННАЯ ЗАПИСЬ</div>' : ''}
             <div class="p-head" style="justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:10px;"><div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div><div><div><strong style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>
+              <div style="display:flex;align-items:center;gap:10px;"><div style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}</div><div><div><strong style="cursor:pointer;" onclick="nav('profile','${p.authorId}')">${nameHtml(a)}</strong> <span style="font-size:12px;color:var(--muted);">@${esc(a?.username || '')}</span>${badgesHtml(a)}</div><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}${p.edited ? ' • <em>ред.</em>' : ''}</div></div></div>
               <div style="display:flex;gap:6px;">
+                ${mine ? `<button class="btn btn-gray btn-sm" onclick="openEditPost('${p.id}')" title="Редактировать свой пост">✏️</button>` : ''}
                 ${(mine || creator) && hasLevel(3) ? `<button class="btn btn-gray btn-sm" onclick="togglePinPost('${p.id}')">${p.pinned ? 'Открепить' : '📌'}</button>` : ''}
                 ${creator ? `<button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️</button>` : ''}
               </div>
@@ -1190,14 +1210,15 @@
 
     function ownerPanelHtml() {
       if (!isOwnerUser(state.me)) return '';
-      return `<div class="card"><div class="ctitle">👑 Панель владельца (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Имя</th><th>@Логин</th><th>Уровень</th><th>Профиль</th></tr></thead><tbody>${Object.values(db.users).map(u => `<tr><td><strong>${esc(u.name)}</strong></td><td>@${esc(u.username || '')}</td><td>Ур. ${getLevelInfo(u.xp || 0).lvl}</td><td><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button></td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="card"><div class="ctitle">👑 Панель владельца (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Имя</th><th>@Логин</th><th>Уровень</th><th>Управление</th></tr></thead><tbody>${Object.values(db.users).map(u => `<tr><td><strong>${esc(u.name)}</strong> ${isOwnerUser(u) ? '👑' : ''}</td><td>@${esc(u.username || '')}</td><td>Ур. ${getLevelInfo(u.xp || 0).lvl}</td><td style="display:flex;gap:6px;"><button class="btn btn-sec btn-sm" onclick="nav('profile','${u.id}')">Открыть</button>${!isOwnerUser(u) ? `<button class="btn btn-danger btn-sm" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
     function profileHtml(uid) {
       const u = db.users[uid] || state.me; const isMe = u.id === state.me.id; const isFr = (state.me.friends || []).includes(u.id);
+      const canDelUser = isOwnerUser(state.me) && !isOwnerUser(u);
       const th = COVER_THEMES.find(t => t.id === (u.theme || 'default')) || COVER_THEMES[0];
       return `
-        <div class="card"><div class="cover" style="background:${th.css};"></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-38px;flex-wrap:wrap;gap:12px;"><div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u, 'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status || '')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city || '')} • ⚡ ${u.xp || 0} XP</div></div></div><div>${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ В друзья'}</button>`}</div></div></div>
+        <div class="card"><div class="cover" style="background:${th.css};"></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-38px;flex-wrap:wrap;gap:12px;"><div style="display:flex;align-items:flex-end;gap:14px;"><div style="border:4px solid #fff;border-radius:50%;background:#fff;">${avHtml(u, 'av-lg')}</div><div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username || '')}</span>${badgesHtml(u)}</h2><div style="color:var(--sec);">${esc(u.status || '')}</div><div style="font-size:12px;color:var(--muted);">📍 ${esc(u.city || '')} • ⚡ ${u.xp || 0} XP</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">Редактировать</button>` : `<button class="btn btn-sec" onclick="openChatWith('${u.id}')">Написать</button> <button class="btn" onclick="toggleFriend('${u.id}')">${isFr ? '✓ Друг' : '+ В друзья'}</button> ${canDelUser ? `<button class="btn btn-danger" onclick="deleteUserAccount('${u.id}')">🗑️ Удалить профиль</button>` : ''}`}</div></div></div>
         ${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id).sort((a,b) => b.createdAt - a.createdAt))}
       `;
     }
