@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Исправленный облачный сервер реального времени + мульти-шлюз)
+# Социальная сеть tc.com (Рабочий сервер для GitHub Pages, точная гео/IP и музыка)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -239,7 +239,6 @@
   <script>
     const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
-    const DB_KEY = 'tc_db_' + TOPIC;
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
     let OWNER_HASH = '';
 
@@ -297,10 +296,10 @@
 
     async function fetchT(url, opt = {}, ms = 7000) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-      try { const r = await fetch(url, { ...opt, cache:'no-store', signal:c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
+      try { const r = await fetch(url, { ...opt, signal:c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    function compressImageFile(file, maxW = 220, quality = 0.48) {
+    function compressImageFile(file, maxW = 200, quality = 0.45) {
       return new Promise(resolve => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -310,8 +309,8 @@
             const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
             let res = cv.toDataURL('image/jpeg', quality);
-            if (res.length > 3000) res = cv.toDataURL('image/jpeg', 0.32);
-            resolve(res.length <= 3400 ? res : '');
+            if (res.length > 2900) res = cv.toDataURL('image/jpeg', 0.3);
+            resolve(res.length <= 3200 ? res : '');
           };
           img.onerror = () => resolve(''); img.src = ev.target.result;
         };
@@ -338,7 +337,7 @@
     function saveDB() { try { setStore('tc_db_' + TOPIC, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // УСИЛЕННЫЙ ОБЛАЧНЫЙ СЕРВЕР (NTFY.SH + SSE REAL-TIME + РЕЗЕРВНЫЙ KVDB)
+    // ОБЛАЧНЫЙ СЕРВЕР (CORS-БЕЗОПАСНЫЕ ЗАПРОСЫ ДЛЯ GITHUB PAGES + SSE)
     // ========================================================================
     function setSrvState(ok, errMsg = '') {
       state.srvOk = ok;
@@ -363,10 +362,10 @@
       if (!el) return;
       const last = state.lastSyncTs ? new Date(state.lastSyncTs).toLocaleTimeString('ru-RU') : 'ещё не было';
       el.innerHTML = `
-        <div>Статус: <strong>${state.srvOk ? '🟢 Подключено к облаку (ntfy.sh)' : '🔴 Нет связи с облаком (локальный режим)'}</strong></div>
+        <div>Статус: <strong>${state.srvOk ? '🟢 Подключено к облаку (ntfy.sh)' : '🔴 Нет связи с облаком'}</strong></div>
         <div>Активный канал: <code>${esc(TOPIC)}</code></div>
         <div>Последний ответ сервера: <strong>${last}</strong></div>
-        ${state.srvErr ? `<div style="color:#be123c;margin-top:3px;">Причина: ${esc(state.srvErr)}</div>` : ''}
+        ${state.srvErr ? `<div style="color:#be123c;margin-top:3px;">Детали: ${esc(state.srvErr)}</div>` : ''}
       `;
     }
 
@@ -383,26 +382,23 @@
             if (wrap && wrap.message) applyEvt(JSON.parse(wrap.message), false);
           } catch (e) {}
         };
-        sseSource.onerror = () => {
-          // Если SSE закрыт (например, в песочнице), работает HTTP-опрос
-        };
       } catch (e) {}
     }
 
     async function sendRawCloud(evt) {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
       const raw = JSON.stringify(evt);
-      if (raw.length > 3900) return false;
+      if (raw.length > 3800) return false;
       try {
+        // Простой POST-запрос без кастомных заголовков и без cache:'no-store', чтобы браузер не делал CORS preflight
         const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
           method:'POST',
-          headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
           body:raw
         }, 7000);
         if (r.ok) { setSrvState(true, ''); return true; }
         setSrvState(false, `HTTP ${r.status}`);
       } catch (e) {
-        setSrvState(false, 'Сеть или песочница блокирует исходящие запросы');
+        setSrvState(false, 'Ошибка сети при отправке на ntfy.sh');
       }
       return false;
     }
@@ -460,7 +456,8 @@
 
     async function pollCloud(since = '24h') {
       try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}&_=${Date.now()}`, {}, 7000);
+        // Простой GET-запрос без лишних заголовков и параметров
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 7000);
         if (r.ok) {
           setSrvState(true, '');
           const txt = await r.text();
@@ -473,7 +470,7 @@
           setSrvState(false, `HTTP ${r.status}`);
         }
       } catch (e) {
-        setSrvState(false, 'Нет доступа к ntfy.sh из этого окна');
+        setSrvState(false, 'Блокировка сети или ntfy.sh недоступен');
       }
       return false;
     }
@@ -494,7 +491,7 @@
       for (const v of Object.values(db.videos)) await sendDirect('VIDEO', { ...v, src:(v.src && !v.src.startsWith('data:')) ? v.src : '' });
       const ok = await pollCloud('24h');
       updateNetDiag();
-      toast(ok || pulled ? '✅ Синхронизировано с облаком!' : '⚠️ Облако недоступно из этой среды (откройте HTML в обычном браузере)');
+      toast(ok || pulled ? '✅ Синхронизировано с облаком!' : '⚠️ Не удалось подключиться к облаку');
     }
 
     async function saveTopic() {
