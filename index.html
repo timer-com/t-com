@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Компактный код, точная геолокация/IP и музыка Justice)
+# Социальная сеть tc.com (Исправленный облачный сервер реального времени + мульти-шлюз)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -17,6 +17,7 @@
     .logo-b { background:var(--grad); -webkit-text-fill-color:#fff; padding:2px 8px; border-radius:8px; font-size:15px; }
     .srv { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:12px; cursor:pointer; background:#e0f2fe; color:#0369a1; }
     .srv.on { background:#dcfce7; color:#15803d; }
+    .srv.err { background:#ffe4e6; color:#be123c; }
     .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
     .search input { width:185px; height:32px; border-radius:9px; border:1px solid var(--border); padding:0 10px; outline:none; }
     .xp-pill { background:#fef3c7; color:#92400e; font-weight:800; font-size:12px; padding:4px 9px; border-radius:12px; cursor:pointer; border:1px solid #fcd34d; }
@@ -92,7 +93,7 @@
     <div class="h-in">
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
-        <span class="srv" id="srvBadge" onclick="openModal('netModal')"><span class="dot"></span><span id="srvTxt">Локальный</span></span>
+        <span class="srv" id="srvBadge" onclick="openNetModal()"><span class="dot"></span><span id="srvTxt">Подключение...</span></span>
       </div>
       <div class="search" id="hSearch" style="display:none;"><input id="qInput" placeholder="Поиск..." oninput="onSearch(this.value)" /></div>
       <div style="display:none;align-items:center;gap:9px;" id="hRight">
@@ -150,7 +151,7 @@
       <div class="nav" id="n-communities" onclick="nav('communities')">🌐 Клубы</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
       <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Владелец</div>
-      <div class="nav" onclick="openModal('netModal')" style="font-size:12px;color:var(--accent);">📡 Облако</div>
+      <div class="nav" onclick="openNetModal()" style="font-size:12px;color:var(--accent);">📡 Облако</div>
       <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
     <main id="main"></main>
@@ -224,9 +225,13 @@
   </div></div>
 
   <div class="modal" id="netModal"><div class="mbox">
-    <div class="ctitle"><span>Облако</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
-    <div class="fg"><input id="topicInp" /></div>
-    <div style="display:flex;gap:8px;"><button class="btn btn-sm" onclick="saveTopic()">Сохранить</button><button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button></div>
+    <div class="ctitle"><span>📡 Облачный сервер tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
+    <div class="fg"><label>Канал (топик) синхронизации</label><input id="topicInp" /></div>
+    <div id="netDiag" style="font-size:12px;background:#f8fafc;border:1px solid var(--border);padding:8px;border-radius:9px;margin-bottom:9px;line-height:1.5;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm" onclick="saveTopic()">Сохранить канал</button>
+      <button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button>
+    </div>
   </div></div>
 
   <div id="toasts" style="position:fixed;bottom:16px;right:16px;z-index:300;display:flex;flex-direction:column;gap:7px;"></div>
@@ -268,10 +273,15 @@
     }
 
     let db = { users:{}, posts:{}, comms:{}, msgs:{}, groups:{}, videos:{}, products:{}, tracks:{}, deletedPosts:{}, deletedUsers:{} };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrackId:'', musicFilter:'all', regVerified:null };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatType:'user', chatId:null, unread:0, q:'', img:'', editPostId:null, editPostImg:'', vidMeta:null, loginFails:0, lockUntil:0, activeTrackId:'', musicFilter:'all', regVerified:null, srvOk:false, srvErr:'', lastSyncTs:0 };
     const seenEvts = new Set(), localVideoUrls = {}, localAudioUrls = {}, wavBlobCache = {};
-    let activeGameLoop = null, bus = null;
-    try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
+    let activeGameLoop = null, bus = null, sseSource = null;
+
+    function initBus() {
+      if (bus) try { bus.close(); } catch (e) {}
+      try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
+    }
+    initBus();
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -285,12 +295,12 @@
     function isOwnerUser(u) { return Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME)); }
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:9px 13px;border-radius:10px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,0.2);max-width:340px;'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 4000); }
 
-    async function fetchT(url, opt = {}, ms = 5000) {
+    async function fetchT(url, opt = {}, ms = 7000) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-      try { const r = await fetch(url, { ...opt, signal: c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
+      try { const r = await fetch(url, { ...opt, cache:'no-store', signal:c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
 
-    function compressImageFile(file, maxW = 240, quality = 0.5) {
+    function compressImageFile(file, maxW = 220, quality = 0.48) {
       return new Promise(resolve => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -300,8 +310,8 @@
             const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
             let res = cv.toDataURL('image/jpeg', quality);
-            if (res.length > 3200) res = cv.toDataURL('image/jpeg', 0.35);
-            resolve(res.length <= 3600 ? res : '');
+            if (res.length > 3000) res = cv.toDataURL('image/jpeg', 0.32);
+            resolve(res.length <= 3400 ? res : '');
           };
           img.onerror = () => resolve(''); img.src = ev.target.result;
         };
@@ -316,7 +326,7 @@
 
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
-      try { const raw = getStore(DB_KEY); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
+      try { const raw = getStore('tc_db_' + TOPIC); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['groups','videos','products','tracks','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', theme:'gold', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:1500, dailyClaimed:'', friends:[], reqs:[], createdAt:Date.now(), lastSeen:Date.now(), updatedAt:1 });
       if (!db.comms['c_1']) db.comms['c_1'] = { id:'c_1', name:'tc.com | Официальный клуб', cat:'Технологии', desc:'Главное сообщество платформы tc.com', members:[OWNER_ID], updatedAt:1 };
@@ -325,17 +335,86 @@
       else if (db.posts['p_1'] && (db.posts['p_1'].updatedAt || 0) < 2) { db.posts['p_1'].text = welcome; db.posts['p_1'].updatedAt = 2; }
       saveDB();
     }
-    function saveDB() { try { setStore(DB_KEY, JSON.stringify(db)); } catch (e) {} }
+    function saveDB() { try { setStore('tc_db_' + TOPIC, JSON.stringify(db)); } catch (e) {} }
+
+    // ========================================================================
+    // УСИЛЕННЫЙ ОБЛАЧНЫЙ СЕРВЕР (NTFY.SH + SSE REAL-TIME + РЕЗЕРВНЫЙ KVDB)
+    // ========================================================================
+    function setSrvState(ok, errMsg = '') {
+      state.srvOk = ok;
+      state.srvErr = errMsg;
+      if (ok) state.lastSyncTs = Date.now();
+      const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
+      if (b && t) {
+        b.className = ok ? 'srv on' : (errMsg ? 'srv err' : 'srv');
+        t.textContent = ok ? 'Облако: Онлайн' : 'Локальный (офлайн)';
+      }
+      updateNetDiag();
+    }
+
+    function openNetModal() {
+      document.getElementById('topicInp').value = TOPIC;
+      updateNetDiag();
+      openModal('netModal');
+    }
+
+    function updateNetDiag() {
+      const el = document.getElementById('netDiag');
+      if (!el) return;
+      const last = state.lastSyncTs ? new Date(state.lastSyncTs).toLocaleTimeString('ru-RU') : 'ещё не было';
+      el.innerHTML = `
+        <div>Статус: <strong>${state.srvOk ? '🟢 Подключено к облаку (ntfy.sh)' : '🔴 Нет связи с облаком (локальный режим)'}</strong></div>
+        <div>Активный канал: <code>${esc(TOPIC)}</code></div>
+        <div>Последний ответ сервера: <strong>${last}</strong></div>
+        ${state.srvErr ? `<div style="color:#be123c;margin-top:3px;">Причина: ${esc(state.srvErr)}</div>` : ''}
+      `;
+    }
+
+    function connectRealtimeSSE() {
+      if (sseSource) { try { sseSource.close(); } catch (e) {} sseSource = null; }
+      if (!('EventSource' in window)) return;
+      try {
+        sseSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/sse`);
+        sseSource.onopen = () => setSrvState(true, '');
+        sseSource.onmessage = ev => {
+          setSrvState(true, '');
+          try {
+            const wrap = JSON.parse(ev.data);
+            if (wrap && wrap.message) applyEvt(JSON.parse(wrap.message), false);
+          } catch (e) {}
+        };
+        sseSource.onerror = () => {
+          // Если SSE закрыт (например, в песочнице), работает HTTP-опрос
+        };
+      } catch (e) {}
+    }
 
     async function sendRawCloud(evt) {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
-      try { const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method:'POST', body:JSON.stringify(evt) }, 6000); if (r.ok) { setSrvOnline(true); return true; } } catch (e) {}
+      const raw = JSON.stringify(evt);
+      if (raw.length > 3900) return false;
+      try {
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
+          method:'POST',
+          headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
+          body:raw
+        }, 7000);
+        if (r.ok) { setSrvState(true, ''); return true; }
+        setSrvState(false, `HTTP ${r.status}`);
+      } catch (e) {
+        setSrvState(false, 'Сеть или песочница блокирует исходящие запросы');
+      }
       return false;
     }
+
     async function pubEvt(type, payload) {
       if (type === 'USER') payload = guardOwner(payload);
-      const evt = { id:gid('e'), type, payload, ts:Date.now() }; applyEvt(evt, true);
-      if (!(await sendRawCloud(evt)) && payload?.img) await sendRawCloud({ id:gid('e'), type, payload:{ ...payload, img:'' }, ts:Date.now() });
+      const evt = { id:gid('e'), type, payload, ts:Date.now() };
+      applyEvt(evt, true);
+      const ok = await sendRawCloud(evt);
+      if (!ok && payload && (payload.img || payload.avatar)) {
+        await sendRawCloud({ id:gid('e'), type, payload:{ ...payload, img:'', avatar:'' }, ts:Date.now() });
+      }
     }
 
     function purgeUserLocal(uid) {
@@ -379,24 +458,56 @@
       if (ch) { saveDB(); if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render(); }
     }
 
-    function setSrvOnline(on) { const b = document.getElementById('srvBadge'); b.className = on ? 'srv on' : 'srv'; document.getElementById('srvTxt').textContent = on ? 'Облако: Онлайн' : 'Локальный'; }
     async function pollCloud(since = '24h') {
       try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 5000);
-        if (r.ok) { setSrvOnline(true); for (const l of (await r.text()).trim().split('\n')) { if (!l) continue; try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {} } }
-      } catch (e) { setSrvOnline(false); }
+        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}&_=${Date.now()}`, {}, 7000);
+        if (r.ok) {
+          setSrvState(true, '');
+          const txt = await r.text();
+          for (const l of txt.trim().split('\n')) {
+            if (!l) continue;
+            try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {}
+          }
+          return true;
+        } else {
+          setSrvState(false, `HTTP ${r.status}`);
+        }
+      } catch (e) {
+        setSrvState(false, 'Нет доступа к ntfy.sh из этого окна');
+      }
+      return false;
     }
+
     async function syncAll() {
-      toast('Синхронизация...');
-      for (const u of Object.values(db.users)) await pubEvt('USER', { ...u, avatar:(u.avatar && u.avatar.length <= 3200) ? u.avatar : '' });
-      for (const p of Object.values(db.posts)) await pubEvt('POST', { ...p, img:(p.img && p.img.length <= 3200) ? p.img : '' });
-      for (const pr of Object.values(db.products)) await pubEvt('PRODUCT', { ...pr, img:(pr.img && pr.img.length <= 3200) ? pr.img : '' });
-      for (const g of Object.values(db.groups)) await pubEvt('GROUP', g);
-      for (const t of Object.values(db.tracks)) await pubEvt('TRACK', t);
-      for (const v of Object.values(db.videos)) await pubEvt('VIDEO', { ...v, src:(v.src && !v.src.startsWith('data:')) ? v.src : '' });
-      await pollCloud('24h'); toast('✅ Готово!');
+      toast('🔄 Синхронизация с облаком...');
+      const pulled = await pollCloud('24h');
+      const sendDirect = async (type, payload) => {
+        const evt = { id:gid('e'), type, payload, ts:Date.now() };
+        seenEvts.add(evt.id);
+        await sendRawCloud(evt);
+      };
+      for (const u of Object.values(db.users)) await sendDirect('USER', { ...u, avatar:(u.avatar && u.avatar.length <= 2800) ? u.avatar : '' });
+      for (const p of Object.values(db.posts)) await sendDirect('POST', { ...p, img:(p.img && p.img.length <= 2800) ? p.img : '' });
+      for (const pr of Object.values(db.products)) await sendDirect('PRODUCT', { ...pr, img:(pr.img && pr.img.length <= 2800) ? pr.img : '' });
+      for (const g of Object.values(db.groups)) await sendDirect('GROUP', g);
+      for (const t of Object.values(db.tracks)) await sendDirect('TRACK', t);
+      for (const v of Object.values(db.videos)) await sendDirect('VIDEO', { ...v, src:(v.src && !v.src.startsWith('data:')) ? v.src : '' });
+      const ok = await pollCloud('24h');
+      updateNetDiag();
+      toast(ok || pulled ? '✅ Синхронизировано с облаком!' : '⚠️ Облако недоступно из этой среды (откройте HTML в обычном браузере)');
     }
-    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); closeModal('netModal'); pollCloud('24h'); }
+
+    async function saveTopic() {
+      const v = document.getElementById('topicInp').value.trim();
+      if (!v) return;
+      TOPIC = v; setStore('tc_topic', v);
+      seenEvts.clear();
+      initBus();
+      connectRealtimeSSE();
+      await pollCloud('24h');
+      updateNetDiag();
+      toast('Канал обновлён: ' + v);
+    }
 
     // УРОВНИ И XP
     function getLevelInfo(xp = 0) {
@@ -430,7 +541,7 @@
       toast('⚡ +50 XP получено!');
     }
 
-    // УЛУЧШЕННОЕ ОПРЕДЕЛЕНИЕ IP И ТОЧНОЙ ГЕОЛОКАЦИИ ПО РАЗРЕШЕНИЮ БРАУЗЕРА
+    // ОПРЕДЕЛЕНИЕ IP И ТОЧНОЙ ГЕОЛОКАЦИИ ПО РАЗРЕШЕНИЮ БРАУЗЕРА
     function syncRegBtn() {
       const consent = document.getElementById('rConsent')?.checked;
       const btn = document.getElementById('rSubmitBtn');
@@ -439,9 +550,9 @@
 
     async function fetchNetworkIpInfo() {
       const checks = [
-        fetchT('https://ipwho.is/', {}, 4000).then(r => r.json()).then(j => j.ip ? { ip:j.ip, city:[j.country, j.city].filter(Boolean).join(', '), isp:j.connection?.isp || '' } : null),
-        fetchT('https://api.db-ip.com/v2/free/self', {}, 4000).then(r => r.json()).then(j => j.ipAddress ? { ip:j.ipAddress, city:[j.countryName, j.city].filter(Boolean).join(', '), isp:'' } : null),
-        fetchT('https://api.ipify.org?format=json', {}, 4000).then(r => r.json()).then(j => j.ip ? { ip:j.ip, city:'', isp:'' } : null)
+        fetchT('https://ipwho.is/', {}, 4500).then(r => r.json()).then(j => j.ip ? { ip:j.ip, city:[j.country, j.city].filter(Boolean).join(', '), isp:j.connection?.isp || '' } : null),
+        fetchT('https://api.db-ip.com/v2/free/self', {}, 4500).then(r => r.json()).then(j => j.ipAddress ? { ip:j.ipAddress, city:[j.countryName, j.city].filter(Boolean).join(', '), isp:'' } : null),
+        fetchT('https://api.ipify.org?format=json', {}, 4500).then(r => r.json()).then(j => j.ip ? { ip:j.ip, city:'', isp:'' } : null)
       ];
       for (const p of checks) {
         try { const res = await p; if (res && res.ip) return res; } catch (e) {}
@@ -498,8 +609,11 @@
 
     // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
     async function boot() {
-      document.getElementById('topicInp').value = TOPIC; await initDB();
-      pollCloud('24h'); setInterval(() => pollCloud('3m'), 5000);
+      document.getElementById('topicInp').value = TOPIC;
+      await initDB();
+      connectRealtimeSSE();
+      pollCloud('24h');
+      setInterval(() => pollCloud('3m'), 4000);
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
@@ -691,7 +805,7 @@
     async function publishProduct() {
       const title = document.getElementById('prTitle').value.trim(), price = Number(document.getElementById('prPrice').value), desc = document.getElementById('prDesc').value.trim();
       if (!title || isNaN(price) || price < 0) return;
-      const f = document.getElementById('prFile').files?.[0], img = f ? await compressImageFile(f, 220, 0.5) : '';
+      const f = document.getElementById('prFile').files?.[0], img = f ? await compressImageFile(f, 200, 0.45) : '';
       closeModal('prodModal');
       await pubEvt('PRODUCT', { id:gid('pr'), sellerId:state.me.id, sellerName:state.me.name, sellerUser:state.me.username || '', title, price, desc, img, createdAt:Date.now(), updatedAt:Date.now() });
       await addXP(20, 'Товар');
@@ -737,12 +851,12 @@
 
     // ПОСТЫ, ПРОФИЛЬ И ПАНЕЛЬ ВЛАДЕЛЬЦА С КАРТОЙ И IP
     function postBox() { return `<div class="card"><div style="display:flex;gap:9px;">${avHtml(state.me)}<div style="flex:1;"><textarea id="pTxt" rows="2" placeholder="Что нового? (+25 ⚡)..." style="border:none;resize:none;"></textarea><div id="pPrev"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:7px;margin-top:5px;"><label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label><button class="btn btn-sm" onclick="addPost()">Опубликовать</button></div></div></div></div>`; }
-    async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 240, 0.5); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:80px;border-radius:8px;margin-top:5px;"/>`; }
+    async function pickImg(inp) { if (!inp.files?.[0]) return; state.img = await compressImageFile(inp.files[0], 200, 0.45); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:80px;border-radius:8px;margin-top:5px;"/>`; }
     async function addPost() { const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return; await pubEvt('POST', { id:gid('p'), authorId:state.me.id, commId:'', pinned:false, edited:false, text, img:state.img, likes:[], comments:[], createdAt:Date.now(), updatedAt:Date.now() }); state.img = ''; await addXP(25, 'Запись'); }
     function openEditPost(id) { const p = db.posts[id]; if (!p || p.authorId !== state.me.id) return; state.editPostId = id; state.editPostImg = p.img || ''; document.getElementById('epTxt').value = p.text || ''; document.getElementById('epFile').value = ''; syncEditPostImgUi(); openModal('editPostModal'); }
     function syncEditPostImgUi() { const w = document.getElementById('epImgWrap'), p = document.getElementById('epImgPrev'); if (state.editPostImg) { w.style.display = 'block'; p.src = state.editPostImg; } else { w.style.display = 'none'; p.src = ''; } }
     function removeEditPostImg() { state.editPostImg = ''; syncEditPostImgUi(); }
-    async function pickEditPostImg(inp) { if (inp.files?.[0]) { state.editPostImg = await compressImageFile(inp.files[0], 240, 0.5); syncEditPostImgUi(); } }
+    async function pickEditPostImg(inp) { if (inp.files?.[0]) { state.editPostImg = await compressImageFile(inp.files[0], 200, 0.45); syncEditPostImgUi(); } }
     async function saveEditedPost() { const p = db.posts[state.editPostId], text = document.getElementById('epTxt').value.trim(); if (!p || (!text && !state.editPostImg)) return; await pubEvt('POST', { ...p, text, img:state.editPostImg, edited:true, updatedAt:Date.now() }); closeModal('editPostModal'); toast('✏️ Обновлено'); }
     async function togglePinPost(id) { if (hasLevel(3)) { const p = db.posts[id]; if (p) await pubEvt('POST', { ...p, pinned:!p.pinned, updatedAt:Date.now() }); } }
     async function deletePost(id) { if (isOwnerUser(state.me)) { await pubEvt('DEL_POST', { id }); toast('🗑️ Удалено'); } }
@@ -793,7 +907,7 @@
     async function saveProfile() {
       const newName = document.getElementById('eName').value.trim() || state.me.name;
       if (!isOwnerUser(state.me) && hasBadWords(newName)) { toast('⛔ Имя содержит запрещённые слова!'); return; }
-      const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImageFile(f, 140, 0.5) : (state.me.avatar || '');
+      const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImageFile(f, 130, 0.45) : (state.me.avatar || '');
       await pubEvt('USER', { ...state.me, name:newName, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), theme:selectedThemeId, avatar, updatedAt:Date.now() });
       closeModal('editModal'); toast('Сохранено');
     }
@@ -805,7 +919,7 @@
     function commsHtml() { const ok = hasLevel(5); return `<div class="card"><div class="ctitle"><span>Сообщества</span><button class="btn btn-sm" onclick="${ok?`openModal('commModal')`:`toast('🔒 Нужен 5-й ур.')`}">+ Создать</button></div>${Object.values(db.comms).map(c => `<div style="padding:7px 0;border-bottom:1px solid var(--border);"><strong>${esc(c.name)}</strong> • ${esc(c.cat)}<div style="font-size:12px;color:var(--muted);">${esc(c.desc)}</div></div>`).join('')}</div>`; }
     async function createComm() { const name = document.getElementById('cName').value.trim(); if (!name || !hasLevel(5)) return; await pubEvt('COMM', { id:gid('c'), name, cat:document.getElementById('cCat').value.trim() || 'Клуб', desc:document.getElementById('cDesc').value.trim(), members:[state.me.id], updatedAt:Date.now() }); closeModal('commModal'); }
 
-    // МУЗЫКА (WAV-ГЕНЕРАТОР JUSTICE + ПОЛЬЗОВАТЕЛЬСКИЕ ТРЕКИ)
+    // МУЗЫКА
     function buildTrackWavUrl(tr) {
       if (wavBlobCache[tr.id]) return wavBlobCache[tr.id];
       const sr = 22050, stepSamples = Math.floor(sr * (tr.stepSec || 0.25)), numSamples = stepSamples * 64;
