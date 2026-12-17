@@ -276,7 +276,8 @@
     function handleMqttFrame(buf, sock) {
       const u = new Uint8Array(buf); let i = 0;
       while (i < u.length) {
-        const type = u[i++] >> 4; let mult = 1, len = 0, b = 0;
+        const hdr = u[i++], type = hdr >> 4, qos = (hdr >> 1) & 3;
+        let mult = 1, len = 0, b = 0;
         do { if (i >= u.length) return; b = u[i++]; len += (b & 127) * mult; mult *= 128; } while ((b & 128) !== 0);
         if (i + len > u.length) break;
         if (type === 2) {
@@ -289,7 +290,6 @@
             pushStateToCloud(false);
           }, 300);
         } else if (type === 3) {
-          const qos = (u[i - 1 - (len > 127 ? 2 : 1)] >> 1) & 3;
           const tLen = (u[i] << 8) | u[i + 1];
           const start = i + 2 + tLen + (qos > 0 ? 2 : 0);
           if (start <= i + len) {
