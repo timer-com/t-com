@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Компактный код <1000 строк + рабочий сервер и геймификация)
+# Социальная сеть tc.com (Рабочий WebSocket-сервер для РФ без VPN + геймификация)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -72,7 +72,7 @@
     <div>
       <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — соцсеть нового поколения</h1>
       <p style="color:var(--sec);margin-bottom:10px;">Живые питомцы, общая Стена города, анонимные Вопросы дня, редкие ачивки, игры и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок с дневным лимитом — редкие рамки и стили ценятся по-настоящему</li><li>🧱 <strong>Стена города</strong>: пиксель или фраза раз в час для всех</li><li>🎭 <strong>Вопрос дня</strong>: анонимные откровения участников</li></ul></div>
+      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок с дневным лимитом 25 🪙 — редкие рамки и стили ценятся по-настоящему</li><li>🧱 <strong>Стена города</strong>: пиксель раз в час для всех</li><li>🎭 <strong>Вопрос дня</strong>: анонимные откровения участников</li></ul></div>
     </div>
     <div>
       <div class="card">
@@ -138,7 +138,7 @@
   </div></div>
 
   <div class="modal" id="netModal"><div class="mbox">
-    <div class="ctitle"><span>📡 Облачный сервер tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
+    <div class="ctitle"><span>📡 Облачный WebSocket-сервер tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
     <div class="fg"><input id="topicInp" /></div>
     <div id="netDiag" style="font-size:12px;background:#f8fafc;border:1px solid var(--border);padding:8px;border-radius:8px;margin-bottom:8px;"></div>
     <div style="display:flex;gap:7px;"><button class="btn btn-sm" onclick="saveTopic()">Сохранить</button><button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button></div>
@@ -150,7 +150,7 @@
     const DEFAULT_TOPIC = 'tc_com_vibrant_cloud_2026_v7';
     let TOPIC = getStore('tc_topic') || DEFAULT_TOPIC;
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
-    let OWNER_HASH = '', bus = null, sseSource = null, activeGameLoop = null;
+    let OWNER_HASH = '', bus = null, activeGameLoop = null;
     const seenEvts = new Set(), wavCache = {};
 
     const PRESET_MUSIC = [
@@ -180,7 +180,7 @@
     const hasBadWords = t => BAD_RX.some(rx => rx.test(String(t||'').toLowerCase()));
 
     let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{} };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, lastSyncTs:0, wallColor:'#4f46e5' };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, srvNode:'', wallColor:'#4f46e5' };
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -200,7 +200,7 @@
     const isOwner = u => Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME));
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:8px 12px;border-radius:9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.2);'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 3500); }
 
-    async function fetchT(url, opt = {}, ms = 7000) {
+    async function fetchT(url, opt = {}, ms = 6000) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
       try { const r = await fetch(url, { ...opt, signal:c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
     }
@@ -214,7 +214,7 @@
             const sc = Math.min(1, 180 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
             cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL('image/jpeg', 0.4); res(out.length <= 3000 ? out : '');
+            const out = cv.toDataURL('image/jpeg', 0.4); res(out.length <= 3200 ? out : '');
           };
           img.onerror = () => res(''); img.src = ev.target.result;
         };
@@ -232,55 +232,151 @@
       try { const raw = getStore('tc_db_' + TOPIC); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:1500, coins:500, owned:[], frame:'', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      const welcome = 'Добро пожаловать в tc.com! Для синхронизации между устройствами в разделе «📡 Облако» подключайтесь к tc_com_vibrant_cloud_2026_v7.';
+      const welcome = 'Добро пожаловать в tc.com! Синхронизация между устройствами теперь работает напрямую через облачный WebSocket-сервер без VPN (канал tc_com_vibrant_cloud_2026_v7).';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       saveDB();
     }
     function saveDB() { try { setStore('tc_db_' + TOPIC, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // РАБОЧИЙ ОБЛАЧНЫЙ СЕРВЕР (NTFY.SH + SSE + BROADCASTCHANNEL)
+    // НАТИВНЫЙ WEBSOCKET-СЕРВЕР (EMQX + HIVEMQ ДЛЯ РФ БЕЗ VPN + RETAIN HISTORY)
     // ========================================================================
+    const WS_NODES = [
+      { name:'EMQX Cloud', url:'wss://broker.emqx.io:8084/mqtt' },
+      { name:'HiveMQ Cloud', url:'wss://broker.hivemq.com:8884/mqtt' }
+    ];
+    let ws = null, wsIdx = 0, wsPingTimer = null, wsReconnTimer = null;
+
     function initBus() {
       if (bus) try { bus.close(); } catch (e) {}
       try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + TOPIC); bus.onmessage = e => applyEvt(e.data, false); } } catch (e) {}
     }
     initBus();
 
-    function setSrvState(ok, msg = '') {
-      state.srvOk = ok; if (ok) state.lastSyncTs = Date.now();
+    function setSrvState(ok, nodeName = '') {
+      state.srvOk = ok; state.srvNode = nodeName;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Облако: Онлайн' : 'Локальный режим'; }
+      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? `Сервер: Онлайн (${nodeName})` : 'Локальный режим'; }
       const d = document.getElementById('netDiag');
-      if (d) d.innerHTML = `Статус: <strong>${ok ? '🟢 Подключено к ntfy.sh' : '🟡 Офлайн (' + esc(msg || 'ожидание') + ')'}</strong><br/>Канал: <code>${esc(TOPIC)}</code>`;
+      if (d) d.innerHTML = `Статус: <strong>${ok ? '🟢 Подключено (' + esc(nodeName) + ')' : '🟡 Переподключение к WebSocket...'}</strong><br/>Канал: <code>${esc(TOPIC)}</code>`;
     }
 
-    function connectSSE() {
-      if (sseSource) try { sseSource.close(); } catch (e) {}
-      if (!('EventSource' in window)) return;
+    // Кодирование и декодирование бинарных MQTT 3.1.1 пакетов для нативного WebSocket
+    const encUtf = s => { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    function encLen(len) { const out = []; do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; out.push(d); } while (len > 0); return out; }
+    function mqttConnectPkt(cid) {
+      const vh = [...encUtf('MQTT'), 4, 2, 0, 30], pl = encUtf(cid);
+      return new Uint8Array([0x10, ...encLen(vh.length + pl.length), ...vh, ...pl]);
+    }
+    function mqttSubPkt(topicFilter) {
+      const vh = [0, 1], pl = [...encUtf(topicFilter), 0];
+      return new Uint8Array([0x82, ...encLen(vh.length + pl.length), ...vh, ...pl]);
+    }
+    function mqttPubPkt(topic, str, retain = false) {
+      const tb = encUtf(topic), pb = new TextEncoder().encode(str), flags = 0x30 | (retain ? 1 : 0);
+      return new Uint8Array([flags, ...encLen(tb.length + pb.length), ...tb, ...pb]);
+    }
+    function parseMqttPackets(buf, onMsg) {
+      const u = new Uint8Array(buf); let i = 0;
+      while (i < u.length) {
+        const type = u[i++] >> 4; let mult = 1, len = 0, b = 0;
+        do { if (i >= u.length) return; b = u[i++]; len += (b & 127) * mult; mult *= 128; } while ((b & 128) !== 0);
+        if (i + len > u.length) break;
+        if (type === 3) {
+          const tLen = (u[i] << 8) | u[i + 1], start = i + 2 + tLen;
+          if (start <= i + len) {
+            try { onMsg(new TextDecoder().decode(u.slice(start, i + len))); } catch (e) {}
+          }
+        }
+        i += len;
+      }
+    }
+
+    function connectWebSocketCloud() {
+      if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
+      clearInterval(wsPingTimer); clearTimeout(wsReconnTimer);
+      const node = WS_NODES[wsIdx % WS_NODES.length];
       try {
-        sseSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/sse`);
-        sseSource.onopen = () => setSrvState(true);
-        sseSource.onmessage = ev => { setSrvState(true); try { const w = JSON.parse(ev.data); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {} };
-      } catch (e) {}
+        const sock = new WebSocket(node.url, 'mqtt');
+        sock.binaryType = 'arraybuffer';
+        ws = sock;
+        sock.onopen = () => {
+          sock.send(mqttConnectPkt('tc_' + Math.random().toString(36).slice(2, 10)));
+          sock.send(mqttSubPkt(`tc_net/${TOPIC}/#`));
+          setSrvState(true, node.name);
+          wsPingTimer = setInterval(() => { if (sock.readyState === 1) sock.send(new Uint8Array([0xC0, 0x00])); }, 20000);
+          // Отправляем запрос синхронизации другим устройствам и пушим свежие данные
+          setTimeout(() => pushStateToCloud(false), 600);
+        };
+        sock.onmessage = ev => {
+          parseMqttPackets(ev.data, txt => {
+            try {
+              const pkt = JSON.parse(txt);
+              if (pkt.type === 'SYNC_REQ') pushStateToCloud(false);
+              else applyEvt(pkt, false);
+            } catch (e) {}
+          });
+        };
+        sock.onerror = () => {};
+        sock.onclose = () => {
+          clearInterval(wsPingTimer);
+          setSrvState(false);
+          wsIdx++;
+          wsReconnTimer = setTimeout(connectWebSocketCloud, 3000);
+        };
+      } catch (e) {
+        wsIdx++;
+        wsReconnTimer = setTimeout(connectWebSocketCloud, 4000);
+      }
     }
 
-    async function sendCloud(evt) {
+    function sendWsEvent(evt, retainKey = '') {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
-      const raw = JSON.stringify(evt); if (raw.length > 3800) return false;
+      if (!ws || ws.readyState !== 1) return false;
+      const raw = JSON.stringify(evt);
+      if (raw.length > 14000) return false;
       try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, { method:'POST', body:raw }, 7000);
-        if (r.ok) { setSrvState(true); return true; }
-      } catch (e) {}
-      return false;
+        // Если задан retainKey, брокер сохраняет последнюю версию объекта на сервере для новых устройств!
+        const subTopic = retainKey ? `tc_net/${TOPIC}/state/${retainKey}` : `tc_net/${TOPIC}/live`;
+        ws.send(mqttPubPkt(subTopic, raw, Boolean(retainKey)));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function getRetainKey(type, payload) {
+      if (!payload) return '';
+      if (type === 'USER' && payload.id) return 'u_' + payload.id;
+      if (type === 'DEL_USER' && payload.id) return 'u_' + payload.id;
+      if (type === 'POST' && payload.id) return 'p_' + payload.id;
+      if (type === 'DEL_POST' && payload.id) return 'p_' + payload.id;
+      if (type === 'VIDEO' && payload.id) return 'v_' + payload.id;
+      if (type === 'PRODUCT' && payload.id) return 'pr_' + payload.id;
+      if (type === 'WALL' && payload.key) return 'w_' + payload.key;
+      if (type === 'CONFESS' && payload.id) return 'cf_' + payload.id;
+      return '';
     }
 
     async function pubEvt(type, payload) {
       if (type === 'USER') payload = guardOwner(payload);
       const evt = { id:gid('e'), type, payload, ts:Date.now() };
       applyEvt(evt, true);
-      const ok = await sendCloud(evt);
-      if (!ok && payload && (payload.img || payload.avatar)) await sendCloud({ id:gid('e'), type, payload:{ ...payload, img:'', avatar:'' }, ts:Date.now() });
+      const rk = getRetainKey(type, payload);
+      const ok = sendWsEvent(evt, rk);
+      if (!ok && payload && (payload.img || payload.avatar)) {
+        sendWsEvent({ id:gid('e'), type, payload:{ ...payload, img:'', avatar:'' }, ts:Date.now() }, rk);
+      }
+    }
+
+    function pushStateToCloud(notify = true) {
+      if (!ws || ws.readyState !== 1) { if (notify) toast('⚠️ Ожидание подключения к WebSocket...'); return; }
+      sendWsEvent({ id:gid('req'), type:'SYNC_REQ', ts:Date.now() }, '');
+      for (const u of Object.values(db.users)) sendWsEvent({ id:gid('e'), type:'USER', payload:{ ...u, avatar:(u.avatar && u.avatar.length <= 3200) ? u.avatar : '' }, ts:Date.now() }, 'u_' + u.id);
+      for (const p of Object.values(db.posts)) sendWsEvent({ id:gid('e'), type:'POST', payload:{ ...p, img:(p.img && p.img.length <= 3200) ? p.img : '' }, ts:Date.now() }, 'p_' + p.id);
+      for (const pr of Object.values(db.products)) sendWsEvent({ id:gid('e'), type:'PRODUCT', payload:pr, ts:Date.now() }, 'pr_' + pr.id);
+      for (const v of Object.values(db.videos)) sendWsEvent({ id:gid('e'), type:'VIDEO', payload:v, ts:Date.now() }, 'v_' + v.id);
+      for (const w of Object.values(db.wall)) sendWsEvent({ id:gid('e'), type:'WALL', payload:w, ts:Date.now() }, 'w_' + w.key);
+      for (const cf of Object.values(db.confessions)) sendWsEvent({ id:gid('e'), type:'CONFESS', payload:cf, ts:Date.now() }, 'cf_' + cf.id);
+      if (notify) toast('✅ Синхронизировано через ' + state.srvNode);
     }
 
     function applyEvt(evt, local) {
@@ -299,7 +395,7 @@
       } else if (type === 'DEL_POST' && payload?.id) { db.deletedPosts[payload.id] = true; delete db.posts[payload.id]; ch = true; }
       else if (type === 'VIDEO' && payload?.id) { db.videos[payload.id] = payload; ch = true; }
       else if (type === 'PRODUCT' && payload?.id) { db.products[payload.id] = payload; ch = true; }
-      else if (type === 'WALL' && payload?.key) { db.wall[payload.key] = payload; ch = true; }
+      else if (type === 'WALL' && payload?.key) { if (!db.wall[payload.key] || (payload.updatedAt || 0) >= (db.wall[payload.key].updatedAt || 0)) { db.wall[payload.key] = payload; ch = true; } }
       else if (type === 'CONFESS' && payload?.id) { db.confessions[payload.id] = payload; ch = true; }
       else if (type === 'MSG' && payload?.id && !db.msgs[payload.id]) {
         db.msgs[payload.id] = payload; ch = true;
@@ -308,25 +404,9 @@
       if (ch) { saveDB(); if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render(); }
     }
 
-    async function pollCloud(since = '24h') {
-      try {
-        const r = await fetchT(`https://ntfy.sh/${encodeURIComponent(TOPIC)}/json?poll=1&since=${since}`, {}, 7000);
-        if (r.ok) {
-          setSrvState(true);
-          for (const l of (await r.text()).trim().split('\n')) {
-            if (!l) continue;
-            try { const w = JSON.parse(l); if (w.message) applyEvt(JSON.parse(w.message), false); } catch (e) {}
-          }
-          return true;
-        }
-      } catch (e) {}
-      if (!state.srvOk) setSrvState(false, 'ntfy.sh недоступен');
-      return false;
-    }
-
-    function openNetModal() { document.getElementById('topicInp').value = TOPIC; setSrvState(state.srvOk); openModal('netModal'); }
-    async function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); seenEvts.clear(); initBus(); connectSSE(); await pollCloud('24h'); toast('Канал: ' + v); }
-    async function syncAll() { toast('🔄 Синхронизация...'); await pollCloud('24h'); for (const u of Object.values(db.users)) await sendCloud({ id:gid('e'), type:'USER', payload:{ ...u, avatar:'' }, ts:Date.now() }); for (const p of Object.values(db.posts)) await sendCloud({ id:gid('e'), type:'POST', payload:{ ...p, img:'' }, ts:Date.now() }); toast('✅ Готово'); }
+    function openNetModal() { document.getElementById('topicInp').value = TOPIC; setSrvState(state.srvOk, state.srvNode); openModal('netModal'); }
+    function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); seenEvts.clear(); initBus(); connectWebSocketCloud(); toast('Канал: ' + v); }
+    function syncAll() { pushStateToCloud(true); }
 
     // ========================================================================
     // ГЕЙМИФИКАЦИЯ, МЕДЛЕННЫЙ ФАРМ МОНЕТ И СЕКРЕТНЫЕ АЧИВКИ
@@ -347,7 +427,7 @@
       if (!state.me) return;
       const today = new Date().toISOString().slice(0, 10);
       const earnedToday = state.me.coinDay === today ? (state.me.coinsToday || 0) : 0;
-      const DAILY_COIN_CAP = 25; // Строгий лимит: максимум 25 монет в день!
+      const DAILY_COIN_CAP = 25;
       const actualCoins = Math.max(0, Math.min(coinAdd, DAILY_COIN_CAP - earnedToday));
       const achs = new Set(state.me.achs || []);
       if (Object.keys(db.users).length <= 100) achs.add('🚀 Первопроходец');
@@ -414,7 +494,8 @@
 
     async function boot() {
       document.getElementById('topicInp').value = TOPIC;
-      await initDB(); connectSSE(); pollCloud('24h'); setInterval(() => pollCloud('3m'), 5000);
+      await initDB();
+      connectWebSocketCloud();
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
