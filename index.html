@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Рабочий WebSocket-сервер для РФ без VPN + геймификация)
+# Социальная сеть tc.com (Единый WebSocket-сервер EMQX Cloud для всех устройств)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -138,7 +138,7 @@
   </div></div>
 
   <div class="modal" id="netModal"><div class="mbox">
-    <div class="ctitle"><span>📡 Облачный WebSocket-сервер tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
+    <div class="ctitle"><span>📡 Единый WebSocket-сервер tc.com</span><span style="cursor:pointer;" onclick="closeModal('netModal')">✕</span></div>
     <div class="fg"><input id="topicInp" /></div>
     <div id="netDiag" style="font-size:12px;background:#f8fafc;border:1px solid var(--border);padding:8px;border-radius:8px;margin-bottom:8px;"></div>
     <div style="display:flex;gap:7px;"><button class="btn btn-sm" onclick="saveTopic()">Сохранить</button><button class="btn btn-sec btn-sm" onclick="syncAll()">🔄 Синхронизировать</button></div>
@@ -180,7 +180,7 @@
     const hasBadWords = t => BAD_RX.some(rx => rx.test(String(t||'').toLowerCase()));
 
     let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{} };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, srvNode:'', wallColor:'#4f46e5' };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5' };
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -232,20 +232,17 @@
       try { const raw = getStore('tc_db_' + TOPIC); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k]) db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:1500, coins:500, owned:[], frame:'', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      const welcome = 'Добро пожаловать в tc.com! Синхронизация между устройствами теперь работает напрямую через облачный WebSocket-сервер без VPN (канал tc_com_vibrant_cloud_2026_v7).';
+      const welcome = 'Добро пожаловать в tc.com! Все устройства подключены к единому облачному WebSocket-серверу EMQX Cloud (канал tc_com_vibrant_cloud_2026_v7).';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       saveDB();
     }
     function saveDB() { try { setStore('tc_db_' + TOPIC, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // НАТИВНЫЙ WEBSOCKET-СЕРВЕР (EMQX + HIVEMQ ДЛЯ РФ БЕЗ VPN + RETAIN HISTORY)
+    // ЕДИНЫЙ WEBSOCKET-СЕРВЕР EMQX CLOUD ДЛЯ ВСЕХ УСТРОЙСТВ (БЕЗ ПЕРЕСКОКА)
     // ========================================================================
-    const WS_NODES = [
-      { name:'EMQX Cloud', url:'wss://broker.emqx.io:8084/mqtt' },
-      { name:'HiveMQ Cloud', url:'wss://broker.hivemq.com:8884/mqtt' }
-    ];
-    let ws = null, wsIdx = 0, wsPingTimer = null, wsReconnTimer = null;
+    const EMQX_WS_URL = 'wss://broker.emqx.io:8084/mqtt';
+    let ws = null, wsReady = false, wsPingTimer = null, wsReconnTimer = null, lastSyncReplyTs = 0;
 
     function initBus() {
       if (bus) try { bus.close(); } catch (e) {}
@@ -253,15 +250,14 @@
     }
     initBus();
 
-    function setSrvState(ok, nodeName = '') {
-      state.srvOk = ok; state.srvNode = nodeName;
+    function setSrvState(ok) {
+      state.srvOk = ok;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? `Сервер: Онлайн (${nodeName})` : 'Локальный режим'; }
+      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн (EMQX Cloud)' : 'Подключение к EMQX...'; }
       const d = document.getElementById('netDiag');
-      if (d) d.innerHTML = `Статус: <strong>${ok ? '🟢 Подключено (' + esc(nodeName) + ')' : '🟡 Переподключение к WebSocket...'}</strong><br/>Канал: <code>${esc(TOPIC)}</code>`;
+      if (d) d.innerHTML = `Сервер: <strong>${ok ? '🟢 Единый узел EMQX Cloud (broker.emqx.io)' : '🟡 Переподключение к EMQX Cloud...'}</strong><br/>Канал: <code>${esc(TOPIC)}</code>`;
     }
 
-    // Кодирование и декодирование бинарных MQTT 3.1.1 пакетов для нативного WebSocket
     const encUtf = s => { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; };
     function encLen(len) { const out = []; do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; out.push(d); } while (len > 0); return out; }
     function mqttConnectPkt(cid) {
@@ -269,23 +265,42 @@
       return new Uint8Array([0x10, ...encLen(vh.length + pl.length), ...vh, ...pl]);
     }
     function mqttSubPkt(topicFilter) {
-      const vh = [0, 1], pl = [...encUtf(topicFilter), 0];
+      const vh = [0, 1], pl = [...encUtf(topicFilter), 1];
       return new Uint8Array([0x82, ...encLen(vh.length + pl.length), ...vh, ...pl]);
     }
     function mqttPubPkt(topic, str, retain = false) {
       const tb = encUtf(topic), pb = new TextEncoder().encode(str), flags = 0x30 | (retain ? 1 : 0);
       return new Uint8Array([flags, ...encLen(tb.length + pb.length), ...tb, ...pb]);
     }
-    function parseMqttPackets(buf, onMsg) {
+
+    function handleMqttFrame(buf, sock) {
       const u = new Uint8Array(buf); let i = 0;
       while (i < u.length) {
         const type = u[i++] >> 4; let mult = 1, len = 0, b = 0;
         do { if (i >= u.length) return; b = u[i++]; len += (b & 127) * mult; mult *= 128; } while ((b & 128) !== 0);
         if (i + len > u.length) break;
-        if (type === 3) {
-          const tLen = (u[i] << 8) | u[i + 1], start = i + 2 + tLen;
+        if (type === 2) {
+          // CONNACK получен: сервер подтвердил сессию, теперь подписываемся и запрашиваем синхронизацию
+          wsReady = true;
+          setSrvState(true);
+          sock.send(mqttSubPkt(`tc_net/${TOPIC}/#`));
+          setTimeout(() => {
+            sendWsEvent({ id:gid('req'), type:'SYNC_REQ', ts:Date.now() }, '');
+            pushStateToCloud(false);
+          }, 300);
+        } else if (type === 3) {
+          const qos = (u[i - 1 - (len > 127 ? 2 : 1)] >> 1) & 3;
+          const tLen = (u[i] << 8) | u[i + 1];
+          const start = i + 2 + tLen + (qos > 0 ? 2 : 0);
           if (start <= i + len) {
-            try { onMsg(new TextDecoder().decode(u.slice(start, i + len))); } catch (e) {}
+            try {
+              const pkt = JSON.parse(new TextDecoder().decode(u.slice(start, i + len)));
+              if (pkt.type === 'SYNC_REQ') {
+                if (Date.now() - lastSyncReplyTs > 3000) { lastSyncReplyTs = Date.now(); pushStateToCloud(false); }
+              } else {
+                applyEvt(pkt, false);
+              }
+            } catch (e) {}
           }
         }
         i += len;
@@ -294,49 +309,35 @@
 
     function connectWebSocketCloud() {
       if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
+      wsReady = false;
       clearInterval(wsPingTimer); clearTimeout(wsReconnTimer);
-      const node = WS_NODES[wsIdx % WS_NODES.length];
       try {
-        const sock = new WebSocket(node.url, 'mqtt');
+        const sock = new WebSocket(EMQX_WS_URL, 'mqtt');
         sock.binaryType = 'arraybuffer';
         ws = sock;
         sock.onopen = () => {
-          sock.send(mqttConnectPkt('tc_' + Math.random().toString(36).slice(2, 10)));
-          sock.send(mqttSubPkt(`tc_net/${TOPIC}/#`));
-          setSrvState(true, node.name);
+          sock.send(mqttConnectPkt('tc_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36)));
           wsPingTimer = setInterval(() => { if (sock.readyState === 1) sock.send(new Uint8Array([0xC0, 0x00])); }, 20000);
-          // Отправляем запрос синхронизации другим устройствам и пушим свежие данные
-          setTimeout(() => pushStateToCloud(false), 600);
         };
-        sock.onmessage = ev => {
-          parseMqttPackets(ev.data, txt => {
-            try {
-              const pkt = JSON.parse(txt);
-              if (pkt.type === 'SYNC_REQ') pushStateToCloud(false);
-              else applyEvt(pkt, false);
-            } catch (e) {}
-          });
-        };
+        sock.onmessage = ev => handleMqttFrame(ev.data, sock);
         sock.onerror = () => {};
         sock.onclose = () => {
+          wsReady = false;
           clearInterval(wsPingTimer);
           setSrvState(false);
-          wsIdx++;
-          wsReconnTimer = setTimeout(connectWebSocketCloud, 3000);
+          wsReconnTimer = setTimeout(connectWebSocketCloud, 2500);
         };
       } catch (e) {
-        wsIdx++;
-        wsReconnTimer = setTimeout(connectWebSocketCloud, 4000);
+        wsReconnTimer = setTimeout(connectWebSocketCloud, 3000);
       }
     }
 
     function sendWsEvent(evt, retainKey = '') {
       if (bus) try { bus.postMessage(evt); } catch (e) {}
-      if (!ws || ws.readyState !== 1) return false;
+      if (!ws || ws.readyState !== 1 || !wsReady) return false;
       const raw = JSON.stringify(evt);
       if (raw.length > 14000) return false;
       try {
-        // Если задан retainKey, брокер сохраняет последнюю версию объекта на сервере для новых устройств!
         const subTopic = retainKey ? `tc_net/${TOPIC}/state/${retainKey}` : `tc_net/${TOPIC}/live`;
         ws.send(mqttPubPkt(subTopic, raw, Boolean(retainKey)));
         return true;
@@ -345,10 +346,8 @@
 
     function getRetainKey(type, payload) {
       if (!payload) return '';
-      if (type === 'USER' && payload.id) return 'u_' + payload.id;
-      if (type === 'DEL_USER' && payload.id) return 'u_' + payload.id;
-      if (type === 'POST' && payload.id) return 'p_' + payload.id;
-      if (type === 'DEL_POST' && payload.id) return 'p_' + payload.id;
+      if ((type === 'USER' || type === 'DEL_USER') && payload.id) return 'u_' + payload.id;
+      if ((type === 'POST' || type === 'DEL_POST') && payload.id) return 'p_' + payload.id;
       if (type === 'VIDEO' && payload.id) return 'v_' + payload.id;
       if (type === 'PRODUCT' && payload.id) return 'pr_' + payload.id;
       if (type === 'WALL' && payload.key) return 'w_' + payload.key;
@@ -368,15 +367,14 @@
     }
 
     function pushStateToCloud(notify = true) {
-      if (!ws || ws.readyState !== 1) { if (notify) toast('⚠️ Ожидание подключения к WebSocket...'); return; }
-      sendWsEvent({ id:gid('req'), type:'SYNC_REQ', ts:Date.now() }, '');
+      if (!ws || ws.readyState !== 1 || !wsReady) { if (notify) toast('⚠️ Ожидание подключения к EMQX Cloud...'); return; }
       for (const u of Object.values(db.users)) sendWsEvent({ id:gid('e'), type:'USER', payload:{ ...u, avatar:(u.avatar && u.avatar.length <= 3200) ? u.avatar : '' }, ts:Date.now() }, 'u_' + u.id);
       for (const p of Object.values(db.posts)) sendWsEvent({ id:gid('e'), type:'POST', payload:{ ...p, img:(p.img && p.img.length <= 3200) ? p.img : '' }, ts:Date.now() }, 'p_' + p.id);
       for (const pr of Object.values(db.products)) sendWsEvent({ id:gid('e'), type:'PRODUCT', payload:pr, ts:Date.now() }, 'pr_' + pr.id);
       for (const v of Object.values(db.videos)) sendWsEvent({ id:gid('e'), type:'VIDEO', payload:v, ts:Date.now() }, 'v_' + v.id);
       for (const w of Object.values(db.wall)) sendWsEvent({ id:gid('e'), type:'WALL', payload:w, ts:Date.now() }, 'w_' + w.key);
       for (const cf of Object.values(db.confessions)) sendWsEvent({ id:gid('e'), type:'CONFESS', payload:cf, ts:Date.now() }, 'cf_' + cf.id);
-      if (notify) toast('✅ Синхронизировано через ' + state.srvNode);
+      if (notify) toast('✅ Синхронизировано через EMQX Cloud');
     }
 
     function applyEvt(evt, local) {
@@ -404,9 +402,9 @@
       if (ch) { saveDB(); if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render(); }
     }
 
-    function openNetModal() { document.getElementById('topicInp').value = TOPIC; setSrvState(state.srvOk, state.srvNode); openModal('netModal'); }
+    function openNetModal() { document.getElementById('topicInp').value = TOPIC; setSrvState(state.srvOk); openModal('netModal'); }
     function saveTopic() { const v = document.getElementById('topicInp').value.trim(); if (!v) return; TOPIC = v; setStore('tc_topic', v); seenEvts.clear(); initBus(); connectWebSocketCloud(); toast('Канал: ' + v); }
-    function syncAll() { pushStateToCloud(true); }
+    function syncAll() { sendWsEvent({ id:gid('req'), type:'SYNC_REQ', ts:Date.now() }, ''); pushStateToCloud(true); }
 
     // ========================================================================
     // ГЕЙМИФИКАЦИЯ, МЕДЛЕННЫЙ ФАРМ МОНЕТ И СЕКРЕТНЫЕ АЧИВКИ
@@ -496,6 +494,7 @@
       document.getElementById('topicInp').value = TOPIC;
       await initDB();
       connectWebSocketCloud();
+      setInterval(() => { if (wsReady) sendWsEvent({ id:gid('req'), type:'SYNC_REQ', ts:Date.now() }, ''); }, 12000);
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
