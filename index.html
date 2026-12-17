@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Единый неизменяемый облачный сервер БД)
+# Социальная сеть tc.com (Единый рабочий сервер KVdb.io + EMQX)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -72,7 +72,7 @@
     <div>
       <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — единая социальная сеть</h1>
       <p style="color:var(--sec);margin-bottom:10px;">Живые питомцы, общая Стена города, анонимные Вопросы дня, редкие ачивки, игры и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер</strong>: все аккаунты, посты и чаты хранятся постоянно и доступны с любого устройства</li><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок (лимит 25 🪙 в день) для покупки редких рамок и цветов ника</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
+      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер</strong>: все аккаунты, посты и чаты хранятся на облачном сервере и доступны с любого устройства</li><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок (лимит 25 🪙 в день) для покупки редких рамок и цветов ника</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
     </div>
     <div>
       <div class="card">
@@ -139,10 +139,11 @@
   <div id="toasts" style="position:fixed;bottom:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:6px;"></div>
 
   <script>
-    // Единый неизменяемый облачный сервер базы данных tc.com
-    const CLOUD_DB_URL = 'https://jsonblob.com/api/jsonBlob/1341489205719891968';
+    // Единый неизменяемый облачный сервер KVdb.io (без регистрации, с поддержкой CORS для GitHub Pages)
+    const KVDB_BUCKET = 'TcComSocialNet2026DBx9';
+    const KVDB_URL = `https://kvdb.io/${KVDB_BUCKET}/state_json`;
     const EMQX_WS_URL = 'wss://broker.emqx.io:8084/mqtt';
-    const SYNC_CHANNEL = 'tc_com_permanent_db_2026_v1';
+    const SYNC_CHANNEL = 'tc_com_kvdb_2026_v1';
 
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
     let OWNER_HASH = '', bus = null, activeGameLoop = null, isSavingCloud = false;
@@ -234,12 +235,12 @@
     function saveDB() { try { setStore('tc_db_' + SYNC_CHANNEL, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // ЕДИНЫЙ НЕИЗМЕНЯЕМЫЙ ОБЛАЧНЫЙ СЕРВЕР БАЗЫ ДАННЫХ + СЛИЯНИЕ
+    // ЕДИНЫЙ ОБЛАЧНЫЙ СЕРВЕР KVDB.IO (АВТОИНИЦИАЛИЗАЦИЯ + СЛИЯНИЕ ДАННЫХ)
     // ========================================================================
     function setSrvState(ok) {
       state.srvOk = ok;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн' : 'Сервер: Синхронизация...'; }
+      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн' : 'Сервер: Подключение...'; }
     }
 
     function mergeRemoteDB(remote) {
@@ -289,12 +290,21 @@
 
     async function pullFromCloud() {
       try {
-        const res = await fetchT(CLOUD_DB_URL + '?_t=' + Date.now(), { headers:{ 'Accept':'application/json' } }, 7500);
+        const res = await fetchT(KVDB_URL + '?_t=' + Date.now(), {}, 7000);
+        if (res.status === 404) {
+          // Первый запуск: инициализируем базу на сервере KVdb.io
+          const wr = await fetchT(KVDB_URL, { method:'POST', body:JSON.stringify(db) }, 7000);
+          if (wr.ok || wr.status === 201 || wr.status === 204) { setSrvState(true); return true; }
+          throw new Error('Init failed');
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const remote = await res.json();
-        const changed = mergeRemoteDB(remote);
+        const text = await res.text();
+        if (text) {
+          const remote = JSON.parse(text);
+          const changed = mergeRemoteDB(remote);
+          if (changed && state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
+        }
         setSrvState(true);
-        if (changed && state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
         return true;
       } catch (e) {
         setSrvState(false);
@@ -307,8 +317,8 @@
       isSavingCloud = true;
       try {
         await pullFromCloud();
-        const res = await fetchT(CLOUD_DB_URL, { method:'PUT', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body:JSON.stringify(db) }, 8500);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const res = await fetchT(KVDB_URL, { method:'POST', body:JSON.stringify(db) }, 8000);
+        if (!res.ok && res.status !== 201 && res.status !== 204) throw new Error('HTTP ' + res.status);
         setSrvState(true);
         sendWsPing();
       } catch (e) {
