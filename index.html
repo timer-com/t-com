@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Единый сервер Firebase Realtime Database)
+# Социальная сеть tc.com (Иерархия админок, подарки за миллиард и визуальные питомцы с одеждой)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -24,7 +24,7 @@
     .fr-fire { box-shadow:0 0 0 3px #f97316,0 0 12px #ef4444; }
     .fr-neon { box-shadow:0 0 0 3px #06b6d4,0 0 12px #3b82f6; }
     .fr-gold { box-shadow:0 0 0 3px #eab308,0 0 14px #f59e0b; }
-    .wrap { max-width:1100px; margin:12px auto; padding:0 12px; display:grid; grid-template-columns:180px 1fr; gap:12px; }
+    .wrap { max-width:1100px; margin:12px auto; padding:0 12px; display:grid; grid-template-columns:185px 1fr; gap:12px; }
     .side { display:flex; flex-direction:column; gap:3px; }
     .nav { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:9px; cursor:pointer; font-weight:600; color:var(--sec); }
     .nav.act { background:#fff; color:var(--accent); box-shadow:0 2px 6px rgba(79,70,229,0.12); }
@@ -51,6 +51,7 @@
     .tbl { width:100%; border-collapse:collapse; font-size:12px; } .tbl th,.tbl td { text-align:left; padding:5px; border-bottom:1px solid var(--border); }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
     .bdg-ach { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-size:11px; font-weight:700; padding:2px 6px; border-radius:8px; margin:2px 3px 0 0; }
+    .pet-box { display:inline-flex; align-items:center; justify-content:center; border-radius:16px; background:radial-gradient(circle,#fff,#e0e7ff); border:2px solid #c7d2fe; flex-shrink:0; }
     @media (max-width:768px) { .wrap,.auth-grid,.chat-box{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} }
   </style>
 </head>
@@ -59,7 +60,7 @@
     <div class="h-in">
       <div style="display:flex;align-items:center;gap:7px;">
         <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
-        <span class="srv" id="srvBadge"><span class="dot"></span><span id="srvTxt">Сервер: Подключение к Firebase...</span></span>
+        <span class="srv" id="srvBadge"><span class="dot"></span><span id="srvTxt">Сервер: Подключение...</span></span>
       </div>
       <div id="hRight" style="display:none;align-items:center;gap:7px;">
         <span class="pill-top" id="coinBadge" onclick="nav('pet')">🪙 0 • ⚡ 0 XP</span>
@@ -71,8 +72,8 @@
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
       <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — единая социальная сеть</h1>
-      <p style="color:var(--sec);margin-bottom:10px;">Живые питомцы, общая Стена города, анонимные Вопросы дня, редкие ачивки, игры и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: все аккаунты, посты и чаты хранятся постоянно и доступны с любого устройства</li><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок (лимит 25 🪙 в день) для покупки редких рамок и цветов ника</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
+      <p style="color:var(--sec);margin-bottom:10px;">Визуальные питомцы с одеждой и баффами, элитные подарки друзьям, Стена города, Вопросы дня, игры и музыка <strong>Justice</strong>.</p>
+      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: мгновенная синхронизация между всеми устройствами</li><li>🐾 <strong>8 видов питомцев</strong>: одевай, прокачивай уровень и получай бонусы к доходу монет</li><li>🎁 <strong>Подарки друзьям</strong>: от стикеров до легендарных артефактов за 1 000 000 и 1 000 000 000 🪙</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
     </div>
     <div>
       <div class="card">
@@ -103,14 +104,14 @@
     <aside class="side">
       <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Профиль</div>
       <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента и Стена</div>
-      <div class="nav" id="n-pet" onclick="nav('pet')">🐾 Питомец и Магазин стилей</div>
+      <div class="nav" id="n-pet" onclick="nav('pet')">🐾 Питомец и Бутик</div>
       <div class="nav" id="n-games" onclick="nav('games')">🎮 Игры</div>
       <div class="nav" id="n-messages" onclick="nav('messages')">💬 Чаты</div>
       <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
       <div class="nav" id="n-market" onclick="nav('market')">🛍️ Барахолка</div>
-      <div class="nav" id="n-friends" onclick="nav('friends')">👥 Люди</div>
+      <div class="nav" id="n-friends" onclick="nav('friends')">👥 Люди и Подарки</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
-      <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Владелец</div>
+      <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Управление</div>
       <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
     <main id="main"></main>
@@ -124,14 +125,19 @@
     <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить</button>
   </div></div>
 
+  <div class="modal" id="giftModal"><div class="mbox">
+    <div class="ctitle"><span>🎁 Подарить другу: <span id="gTargetName"></span></span><span style="cursor:pointer;" onclick="closeModal('giftModal')">✕</span></div>
+    <div id="giftList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div></div>
+
   <div class="modal" id="editModal"><div class="mbox">
-    <div class="ctitle"><span>🎨 Стиль профиля (MySpace / ВК)</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
+    <div class="ctitle"><span>🎨 Стиль профиля</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
     <div class="fg"><input id="eName" placeholder="Имя" /></div>
     <div class="fg"><input id="eStatus" placeholder="Статус" /></div>
     <div class="fg"><input id="eCity" placeholder="Город" /></div>
     <div class="fg"><label>Фон страницы</label><select id="eBg"><option value="">Стандартный</option><option value="linear-gradient(135deg,#0f172a,#1e1b4b)">Ночной космос</option><option value="linear-gradient(135deg,#fdf2f8,#fce7f3)">Розовый закат</option><option value="linear-gradient(135deg,#ecfdf5,#d1fae5)">Мятный бриз</option></select></div>
     <div class="fg"><label>Цвет блоков</label><select id="eCard"><option value="">Белый</option><option value="#fefce8">Кремовый</option><option value="#f0f9ff">Небесный</option></select></div>
-    <div class="fg"><label>Фоновый трек профиля (автозапуск на странице)</label><select id="eMusic"><option value="">Без музыки</option><option value="m_j1">Justice — Genesis</option><option value="m_j2">Justice — D.A.N.C.E.</option><option value="m_k1">Kavinsky — Nightcall</option></select></div>
+    <div class="fg"><label>Фоновый трек профиля</label><select id="eMusic"><option value="">Без музыки</option><option value="m_j1">Justice — Genesis</option><option value="m_j2">Justice — D.A.N.C.E.</option><option value="m_k1">Kavinsky — Nightcall</option></select></div>
     <div class="fg"><input type="file" id="eFile" accept="image/*" /></div>
     <button class="btn" style="width:100%;" onclick="saveProfile()">Применить стиль</button>
   </div></div>
@@ -139,13 +145,60 @@
   <div id="toasts" style="position:fixed;bottom:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:6px;"></div>
 
   <script>
-    // Единый неизменяемый облачный сервер Firebase Realtime Database
     const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
     const SYNC_CHANNEL = 'tc_com_firebase_2026_v1';
-
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
-    let OWNER_HASH = '', activeGameLoop = null, fbStream = null;
+    let OWNER_HASH = '', activeGameLoop = null, fbStream = null, giftTargetId = '';
     const wavCache = {};
+
+    // Иерархия ролей (Создатель -> Зам. Админа -> Старший Модер -> Модератор -> Участник)
+    const ROLES = {
+      owner:  { rank:4, label:'👑 Создатель', badge:'color:#d97706;' },
+      admin:  { rank:3, label:'🛡️ Зам. Админа', badge:'color:#7c3aed;' },
+      smod:   { rank:2, label:'⚔️ Ст. Модератор', badge:'color:#2563eb;' },
+      mod:    { rank:1, label:'🔰 Модератор', badge:'color:#059669;' },
+      user:   { rank:0, label:'Участник', badge:'' }
+    };
+
+    // 8 видов питомцев с визуальным SVG-рендером, смыслом (бонусы) и одеждой
+    const PET_SPECIES = [
+      { id:'fox',     name:'Кибер-Лис',       body:'#f97316', ear:'#ea580c', perk:'+15% к XP за посты', xpMult:1.15, coinBonus:0, price:0 },
+      { id:'cat',     name:'Нео-Кот',         body:'#6366f1', ear:'#4338ca', perk:'+1 🪙 бонус к активностям', xpMult:1, coinBonus:1, price:2500 },
+      { id:'wolf',    name:'Альфа-Волк',      body:'#64748b', ear:'#334155', perk:'+25% к XP за комментарии', xpMult:1.25, coinBonus:0, price:8000 },
+      { id:'panda',   name:'Бамбу-Панда',     body:'#f8fafc', ear:'#0f172a', perk:'+2 🪙 к каждому действию', xpMult:1, coinBonus:2, price:25000 },
+      { id:'owl',     name:'Мудрая Сова',     body:'#a855f7', ear:'#7e22ce', perk:'+35% к XP всегда', xpMult:1.35, coinBonus:0, price:75000 },
+      { id:'robot',   name:'Дроид TC-9',      body:'#06b6d4', ear:'#0e7490', perk:'+3 🪙 к доходу и защита ачивок', xpMult:1.1, coinBonus:3, price:250000 },
+      { id:'dragon',  name:'Квантовый Дракон',body:'#ef4444', ear:'#b91c1c', perk:'+5 🪙 к доходу и +50% XP', xpMult:1.5, coinBonus:5, price:1500000 },
+      { id:'phoenix', name:'Звёздный Феникс', body:'#eab308', ear:'#ca8a04', perk:'Легенда: +10 🪙 и x2 XP', xpMult:2.0, coinBonus:10, price:25000000 }
+    ];
+
+    const PET_GEAR = [
+      { id:'hat_cap',   slot:'hat',  name:'🧢 Кепка уличная',   price:1500 },
+      { id:'hat_top',   slot:'hat',  name:'🎩 Цилиндр лорда',   price:12000 },
+      { id:'hat_crown', slot:'hat',  name:'👑 Корона Императора', price:500000 },
+      { id:'acc_glass', slot:'acc',  name:'🕶️ Кибер-очки',      price:3500 },
+      { id:'acc_scarf', slot:'acc',  name:'🧣 Неоновый шарф',   price:9000 },
+      { id:'acc_aura',  slot:'acc',  name:'✨ Аура миллиардера', price:2000000 }
+    ];
+
+    // Подарки друзьям (от 5 000 до 1 000 000 и 1 000 000 000 монет)
+    const GIFTS = [
+      { id:'g_coffee', icon:'☕', name:'Элитный эспрессо', price:5000 },
+      { id:'g_rose',   icon:'🌹', name:'Хрустальная роза', price:25000 },
+      { id:'g_watch',  icon:'⌚', name:'Часы Tourbillon', price:150000 },
+      { id:'g_lambo',  icon:'🏎️', name:'Гиперкар tc-GT', price:1000000 },
+      { id:'g_island', icon:'🏝️', name:'Частный остров в облаке', price:50000000 },
+      { id:'g_galaxy', icon:'🌌', name:'Галактика tc.com (Абсолют)', price:1000000000 }
+    ];
+
+    const COSMETICS = [
+      { id:'fr-fire', type:'frame', name:'🔥 Огненная рамка', price:15000 },
+      { id:'fr-neon', type:'frame', name:'💎 Неоновая рамка', price:50000 },
+      { id:'fr-gold', type:'frame', name:'👑 Золотая рамка', price:250000 },
+      { id:'nc-ruby', type:'color', name:'❤️ Рубиновый ник', css:'#e11d48', price:20000 },
+      { id:'nc-emerald', type:'color', name:'💚 Изумрудный ник', css:'#059669', price:40000 },
+      { id:'nc-gold', type:'color', name:'✨ Золотой ник', css:'#d97706', price:150000 }
+    ];
 
     const PRESET_MUSIC = [
       { id:'m_j1', artist:'Justice', title:'Genesis', step:0.256, chords:[[110,164.8,220],[98,146.8,196],[87.3,130.8,174.6],[82.4,123.5,164.8]], mel:[220,0,220,329.6,220,261.6,196,220,174.6,0,174.6,261.6,164.8,196,146.8,164.8] },
@@ -159,15 +212,6 @@
       'Если бы можно было стереть из памяти один фильм и посмотреть заново — какой?',
       'Какой поступок в вашей жизни оказался самым смелым?',
       'О чём вы чаще всего думаете в 3 часа ночи?'
-    ];
-
-    const COSMETICS = [
-      { id:'fr-fire', type:'frame', name:'🔥 Огненная рамка', price:120 },
-      { id:'fr-neon', type:'frame', name:'💎 Неоновая рамка', price:200 },
-      { id:'fr-gold', type:'frame', name:'👑 Золотая рамка', price:350 },
-      { id:'nc-ruby', type:'color', name:'❤️ Рубиновый ник', css:'#e11d48', price:150 },
-      { id:'nc-emerald', type:'color', name:'💚 Изумрудный ник', css:'#059669', price:180 },
-      { id:'nc-gold', type:'color', name:'✨ Золотой ник', css:'#d97706', price:300 }
     ];
 
     const BAD_RX = [/хуй|хуе|пизд|ебат|ебл|ёб|бляд|сука|мудак|пидор|гандон|шлюх|смерт|fuck|shit|bitch|cunt|dick|cock|whore|nigger|porn|death|kill/i];
@@ -191,7 +235,10 @@
     const gid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const normUser = s => String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '');
+    const fmtNum = n => Number(n || 0).toLocaleString('ru-RU');
     const isOwner = u => Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME));
+    const getRole = u => isOwner(u) ? 'owner' : (ROLES[u?.role] ? u.role : 'user');
+    const getRank = u => ROLES[getRole(u)].rank;
     function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:8px 12px;border-radius:9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.2);'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 3500); }
 
     async function fetchT(url, opt = {}, ms = 7500) {
@@ -218,30 +265,27 @@
 
     function guardOwner(u) {
       if (!u || (u.id !== OWNER_ID && normUser(u.username) !== OWNER_USERNAME)) return u;
-      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, salt:OWNER_SALT, passHash:OWNER_HASH, isOwner:true, noPasswordReset:true, createdAt:u.createdAt || Date.now() };
+      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, role:'owner', salt:OWNER_SALT, passHash:OWNER_HASH, isOwner:true, noPasswordReset:true, createdAt:u.createdAt || Date.now() };
     }
 
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
       try { const raw = getStore('tc_db_' + SYNC_CHANNEL); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['users','posts','msgs','videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
-      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:1500, coins:500, owned:[], frame:'', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      const welcome = 'Добро пожаловать в tc.com! Все аккаунты, посты, чаты и Стена города хранятся на постоянном сервере Firebase и синхронизируются между всеми устройствами.';
+      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, role:'owner', avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:2500, coins:2000000000, owned:[], pets:['fox','dragon','phoenix'], activePet:'phoenix', petLvl:10, petHat:'hat_crown', petAcc:'acc_aura', gifts:[], frame:'fr-gold', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
+      const welcome = 'Добро пожаловать в tc.com! Прокачивай визуальных питомцев, одевай их в бутике, дари друзьям легендарные подарки и общайся на едином сервере Firebase.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       saveDB();
     }
     function saveDB() { try { setStore('tc_db_' + SYNC_CHANNEL, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // ЕДИНЫЙ ПОСТОЯННЫЙ СЕРВЕР FIREBASE REALTIME DATABASE (REST + SSE STREAM)
+    // ЕДИНЫЙ ПОСТОЯННЫЙ СЕРВЕР FIREBASE REALTIME DATABASE
     // ========================================================================
     function setSrvState(ok, errTxt = '') {
       state.srvOk = ok;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) {
-        b.className = ok ? 'srv on' : 'srv err';
-        t.textContent = ok ? 'Сервер: Онлайн (Firebase)' : (errTxt || 'Сервер: Подключение к Firebase...');
-      }
+      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн (Firebase)' : (errTxt || 'Сервер: Подключение...'); }
     }
 
     function mergeRemoteDB(remote) {
@@ -295,36 +339,24 @@
         headers: { 'Content-Type':'application/json' },
         body: data === null ? undefined : JSON.stringify(data)
       }, 8000);
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) setSrvState(false, 'Включите Test Mode в Rules Firebase');
-        else setSrvState(false);
-        throw new Error('Firebase HTTP ' + res.status);
-      }
+      if (!res.ok) { setSrvState(false); throw new Error('Firebase HTTP ' + res.status); }
       setSrvState(true);
     }
 
     async function pullFromFirebase() {
       try {
         const res = await fetchT(`${FIREBASE_DB_URL}/tc_data.json?_t=${Date.now()}`, {}, 7500);
-        if (!res.ok) {
-          if (res.status === 401 || res.status === 403) setSrvState(false, 'Откройте Rules в Firebase (read/write: true)');
-          else setSrvState(false);
-          return false;
-        }
+        if (!res.ok) { setSrvState(false); return false; }
         const remote = await res.json();
-        if (remote === null) {
-          await fbWritePath('tc_data', db);
-        } else {
+        if (remote === null) await fbWritePath('tc_data', db);
+        else {
           const changed = mergeRemoteDB(remote);
           if (!remote.users?.[OWNER_ID]) await fbWritePath(`tc_data/users/${OWNER_ID}`, db.users[OWNER_ID]);
           if (changed && state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
         }
         setSrvState(true);
         return true;
-      } catch (e) {
-        setSrvState(false);
-        return false;
-      }
+      } catch (e) { setSrvState(false); return false; }
     }
 
     function startFirebaseStream() {
@@ -333,10 +365,7 @@
         fbStream = new EventSource(`${FIREBASE_DB_URL}/tc_data.json`);
         fbStream.addEventListener('put', () => { setSrvState(true); pullFromFirebase(); });
         fbStream.addEventListener('patch', () => { setSrvState(true); pullFromFirebase(); });
-        fbStream.onerror = () => {
-          try { fbStream.close(); } catch (e) {}
-          setTimeout(startFirebaseStream, 5000);
-        };
+        fbStream.onerror = () => { try { fbStream.close(); } catch (e) {} setTimeout(startFirebaseStream, 5000); };
       } catch (e) {}
     }
 
@@ -360,66 +389,110 @@
         }
         saveDB(); if (state.me) render(); return;
       } else if (type === 'POST' && payload?.id) {
-        db.posts[payload.id] = payload;
-        path = `tc_data/posts/${payload.id}`; val = payload;
+        db.posts[payload.id] = payload; path = `tc_data/posts/${payload.id}`; val = payload;
       } else if (type === 'DEL_POST' && payload?.id) {
         db.deletedPosts[payload.id] = true; delete db.posts[payload.id];
         await fbWritePath(`tc_data/deletedPosts/${payload.id}`, true).catch(() => {});
         await fbWritePath(`tc_data/posts/${payload.id}`, null).catch(() => {});
         saveDB(); if (state.me) render(); return;
       } else if (type === 'VIDEO' && payload?.id) {
-        db.videos[payload.id] = payload;
-        path = `tc_data/videos/${payload.id}`; val = payload;
+        db.videos[payload.id] = payload; path = `tc_data/videos/${payload.id}`; val = payload;
       } else if (type === 'PRODUCT' && payload?.id) {
-        db.products[payload.id] = payload;
-        path = `tc_data/products/${payload.id}`; val = payload;
+        db.products[payload.id] = payload; path = `tc_data/products/${payload.id}`; val = payload;
       } else if (type === 'WALL' && payload?.key) {
-        db.wall[payload.key] = payload;
-        path = `tc_data/wall/${payload.key}`; val = payload;
+        db.wall[payload.key] = payload; path = `tc_data/wall/${payload.key}`; val = payload;
       } else if (type === 'CONFESS' && payload?.id) {
-        db.confessions[payload.id] = payload;
-        path = `tc_data/confessions/${payload.id}`; val = payload;
+        db.confessions[payload.id] = payload; path = `tc_data/confessions/${payload.id}`; val = payload;
       } else if (type === 'MSG' && payload?.id) {
-        db.msgs[payload.id] = payload;
-        path = `tc_data/msgs/${payload.id}`; val = payload;
+        db.msgs[payload.id] = payload; path = `tc_data/msgs/${payload.id}`; val = payload;
       }
       saveDB();
       if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
-      if (path) {
-        try { await fbWritePath(path, val); } catch (e) { toast('⚠️ Ошибка записи в Firebase (проверьте вкладку Rules)'); }
-      }
+      if (path) { try { await fbWritePath(path, val); } catch (e) {} }
     }
 
     // ========================================================================
-    // ГЕЙМИФИКАЦИЯ, МЕДЛЕННЫЙ ФАРМ МОНЕТ И СЕКРЕТНЫЕ АЧИВКИ
+    // ВИЗУАЛЬНЫЕ ПИТОМЦЫ (SVG + ОДЕЖДА + ПРОКАЧКА + БОНУСЫ) И ПОДАРКИ
     // ========================================================================
-    function getPetInfo(xp = 0) {
-      const stages = [
-        { min:0, icon:'🥚', name:'Кибер-Яйцо', stage:1 },
-        { min:150, icon:'🐣', name:'Нео-Птенец', stage:2 },
-        { min:400, icon:'🦊', name:'Электро-Лис', stage:3 },
-        { min:900, icon:'🐉', name:'Квантовый Дракон', stage:4 },
-        { min:2000, icon:'🌌', name:'Космический Страж', stage:5 }
-      ];
-      let cur = stages[0]; for (const s of stages) if (xp >= s.min) cur = s;
-      return cur;
+    function getUserPet(u) {
+      const sp = PET_SPECIES.find(s => s.id === (u?.activePet || 'fox')) || PET_SPECIES[0];
+      const lvl = Math.max(1, u?.petLvl || 1);
+      return { sp, lvl, hat:u?.petHat || '', acc:u?.petAcc || '' };
     }
 
-    async function rewardActivity(xpAdd, coinAdd, reason) {
+    function renderPetSvg(u, size = 64) {
+      const { sp, lvl, hat, acc } = getUserPet(u);
+      const scale = Math.min(1.18, 0.85 + lvl * 0.03);
+      const ears = sp.id === 'owl' || sp.id === 'robot'
+        ? `<polygon points="22,28 30,12 38,28" fill="${sp.ear}"/><polygon points="62,28 70,12 78,28" fill="${sp.ear}"/>`
+        : `<polygon points="20,38 26,10 44,30" fill="${sp.ear}"/><polygon points="80,38 74,10 56,30" fill="${sp.ear}"/>`;
+      const hatSvg = hat === 'hat_cap' ? `<rect x="30" y="14" width="40" height="10" rx="5" fill="#2563eb"/><rect x="44" y="19" width="32" height="5" rx="2" fill="#1d4ed8"/>`
+        : hat === 'hat_top' ? `<rect x="28" y="18" width="44" height="5" rx="2" fill="#0f172a"/><rect x="35" y="4" width="30" height="16" rx="2" fill="#1e293b"/>`
+        : hat === 'hat_crown' ? `<polygon points="30,20 35,6 45,15 50,4 55,15 65,6 70,20" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>` : '';
+      const accSvg = acc === 'acc_glass' ? `<rect x="30" y="44" width="16" height="9" rx="2" fill="#0f172a"/><rect x="54" y="44" width="16" height="9" rx="2" fill="#0f172a"/><line x1="46" y1="48" x2="54" y2="48" stroke="#0f172a" stroke-width="2"/>`
+        : acc === 'acc_scarf' ? `<path d="M28 74 Q50 84 72 74 L68 84 Q50 92 32 84 Z" fill="#ec4899"/>`
+        : acc === 'acc_aura' ? `<circle cx="50" cy="52" r="45" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>` : '';
+      return `<div class="pet-box" style="width:${size}px;height:${size}px;" title="${sp.name} (Ур. ${lvl} • ${sp.perk})">
+        <svg viewBox="0 0 100 100" width="${size-6}" height="${size-6}">
+          <g transform="translate(50,50) scale(${scale}) translate(-50,-50)">
+            ${ears}
+            <circle cx="50" cy="54" r="30" fill="${sp.body}" stroke="#1e293b" stroke-width="2.5"/>
+            <ellipse cx="50" cy="62" rx="18" ry="13" fill="#fff" opacity="0.88"/>
+            <circle cx="38" cy="48" r="4" fill="#0f172a"/><circle cx="62" cy="48" r="4" fill="#0f172a"/>
+            <circle cx="39" cy="46.5" r="1.4" fill="#fff"/><circle cx="63" cy="46.5" r="1.4" fill="#fff"/>
+            <polygon points="46,56 54,56 50,61" fill="#0f172a"/>
+            <path d="M44 65 Q50 70 56 65" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+            ${hatSvg}${accSvg}
+          </g>
+        </svg>
+      </div>`;
+    }
+
+    // Медленный заработок монет (лимит 10 монет в день + небольшой бонус от питомца)
+    async function rewardActivity(xpAdd, baseCoins, reason) {
       if (!state.me) return;
+      const { sp, lvl } = getUserPet(state.me);
       const today = new Date().toISOString().slice(0, 10);
       const earnedToday = state.me.coinDay === today ? (state.me.coinsToday || 0) : 0;
-      const DAILY_COIN_CAP = 25;
-      const actualCoins = Math.max(0, Math.min(coinAdd, DAILY_COIN_CAP - earnedToday));
+      const DAILY_CAP = 10 + sp.coinBonus * 2;
+      const rawCoins = baseCoins + (lvl >= 3 ? sp.coinBonus : 0);
+      const actualCoins = Math.max(0, Math.min(rawCoins, DAILY_CAP - earnedToday));
+      const finalXp = Math.round(xpAdd * sp.xpMult);
       const achs = new Set(state.me.achs || []);
       if (Object.keys(db.users).length <= 100) achs.add('🚀 Первопроходец');
       const hr = new Date().getHours();
       if (hr >= 2 && hr <= 4) achs.add('🦉 Полуночник');
-      if ((state.me.xp || 0) + xpAdd >= 500) achs.add('🔥 Душа компании');
-      const nextU = { ...state.me, xp:(state.me.xp || 0) + xpAdd, coins:(state.me.coins || 0) + actualCoins, coinDay:today, coinsToday:earnedToday + actualCoins, achs:Array.from(achs), updatedAt:Date.now() };
+      const nextU = { ...state.me, xp:(state.me.xp || 0) + finalXp, coins:(state.me.coins || 0) + actualCoins, coinDay:today, coinsToday:earnedToday + actualCoins, achs:Array.from(achs), updatedAt:Date.now() };
       await pubEvt('USER', nextU);
-      if (actualCoins > 0) toast(`+${xpAdd} ⚡ XP и +${actualCoins} 🪙 (${reason})`);
-      else toast(`+${xpAdd} ⚡ XP (${reason} • дневной лимит 25 🪙 исчерпан)`);
+      toast(actualCoins > 0 ? `+${finalXp} ⚡ XP и +${actualCoins} 🪙 (${reason})` : `+${finalXp} ⚡ XP (${reason} • суточный лимит монет достигнут)`);
+    }
+
+    async function selectOrBuyPet(spId) {
+      const sp = PET_SPECIES.find(s => s.id === spId); if (!sp) return;
+      const pets = state.me.pets || ['fox'];
+      if (pets.includes(spId)) { await pubEvt('USER', { ...state.me, activePet:spId, updatedAt:Date.now() }); toast(`Питомец выбран: ${sp.name}`); return; }
+      if ((state.me.coins || 0) < sp.price) { toast(`Нужно ${fmtNum(sp.price)} 🪙`); return; }
+      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - sp.price, pets:[...pets, spId], activePet:spId, updatedAt:Date.now() });
+      toast(`🎉 Приручён питомец: ${sp.name}!`);
+    }
+
+    async function upgradePet() {
+      const lvl = state.me.petLvl || 1, cost = lvl * 2500;
+      if ((state.me.coins || 0) < cost) { toast(`Нужно ${fmtNum(cost)} 🪙 для прокачки`); return; }
+      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - cost, petLvl:lvl + 1, updatedAt:Date.now() });
+      toast(`⬆️ Питомец прокачан до уровня ${lvl + 1}!`);
+    }
+
+    async function buyGear(gidItem) {
+      const g = PET_GEAR.find(x => x.id === gidItem); if (!g) return;
+      const owned = state.me.owned || [], field = g.slot === 'hat' ? 'petHat' : 'petAcc';
+      if (owned.includes(gidItem)) {
+        await pubEvt('USER', { ...state.me, [field]:state.me[field] === gidItem ? '' : gidItem, updatedAt:Date.now() });
+        return;
+      }
+      if ((state.me.coins || 0) < g.price) { toast(`Нужно ${fmtNum(g.price)} 🪙`); return; }
+      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, owned:[...owned, gidItem], [field]:gidItem, updatedAt:Date.now() });
+      toast(`👕 Надето на питомца: ${g.name}`);
     }
 
     async function buyCosmetic(id) {
@@ -430,32 +503,51 @@
         await pubEvt('USER', { ...state.me, ...upd, updatedAt:Date.now() });
         return;
       }
-      if ((state.me.coins || 0) < item.price) { toast(`Недостаточно монет! Нужно ${item.price} 🪙`); return; }
+      if ((state.me.coins || 0) < item.price) { toast(`Нужно ${fmtNum(item.price)} 🪙`); return; }
       const upd = item.type === 'frame' ? { frame:id } : { nameColor:item.css };
       await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - item.price, owned:[...owned, id], ...upd, updatedAt:Date.now() });
-      toast(`🎉 Куплено: ${item.name}!`);
+      toast(`🎉 Куплено: ${item.name}`);
     }
 
+    function openGiftModal(uid) {
+      const target = db.users[uid]; if (!target) return;
+      giftTargetId = uid;
+      document.getElementById('gTargetName').textContent = target.name;
+      document.getElementById('giftList').innerHTML = GIFTS.map(g => `<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:9px;padding:8px;"><div><strong>${g.icon} ${g.name}</strong><div style="font-size:12px;color:var(--sec);">Цена: ${fmtNum(g.price)} 🪙</div></div><button class="btn btn-sm" onclick="sendGift('${g.id}')">Подарить</button></div>`).join('');
+      openModal('giftModal');
+    }
+
+    async function sendGift(giftId) {
+      const g = GIFTS.find(x => x.id === giftId), target = db.users[giftTargetId];
+      if (!g || !target) return;
+      if ((state.me.coins || 0) < g.price) { toast(`Недостаточно монет! Нужно ${fmtNum(g.price)} 🪙`); return; }
+      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, updatedAt:Date.now() });
+      const freshTarget = db.users[giftTargetId];
+      const nextGifts = [...(freshTarget.gifts || []), { icon:g.icon, name:g.name, fromName:state.me.name, ts:Date.now() }];
+      await pubEvt('USER', { ...freshTarget, gifts:nextGifts, updatedAt:Date.now() });
+      closeModal('giftModal');
+      toast(`🎁 Подарок «${g.name}» отправлен пользователю ${target.name}!`);
+    }
+
+    // Стена и Вопрос дня
     async function paintPixel(idx) {
       const now = Date.now();
       if (!isOwner(state.me) && state.me.lastWallTs && now - state.me.lastWallTs < 3600000) {
         toast(`⏳ Следующий пиксель через ${Math.ceil((3600000 - (now - state.me.lastWallTs)) / 60000)} мин.`); return;
       }
-      const key = 'px_' + idx;
-      await pubEvt('WALL', { key, idx, color:state.wallColor, by:state.me.username, updatedAt:now });
+      await pubEvt('WALL', { key:'px_' + idx, idx, color:state.wallColor, by:state.me.username, updatedAt:now });
       await pubEvt('USER', { ...state.me, lastWallTs:now, updatedAt:now });
-      toast('🎨 Пиксель добавлен на Стену города!');
+      toast('🎨 Пиксель добавлен!');
     }
-
     async function addConfession() {
       const inp = document.getElementById('confInp'), text = inp?.value.trim(); if (!text) return;
       if (hasBadWords(text)) { toast('⛔ Цензура!'); return; }
       inp.value = '';
       await pubEvt('CONFESS', { id:gid('cf'), text, createdAt:Date.now() });
-      await rewardActivity(15, 3, 'Анонимный ответ');
+      await rewardActivity(15, 1, 'Анонимный ответ');
     }
 
-    // ГЕО + IP И АВТОРИЗАЦИЯ
+    // Геолокация и Авторизация
     function syncRegBtn() { const b = document.getElementById('rSubmitBtn'); if (b) b.disabled = !(document.getElementById('rConsent')?.checked && state.regVerified); }
     async function reqGeoIp() {
       if (!document.getElementById('rConsent')?.checked) { toast('Поставьте галочку'); return; }
@@ -486,13 +578,10 @@
       state.me = u; applyProfileTheme(u);
       document.getElementById('authView').style.display = 'none'; document.getElementById('appView').style.display = 'grid';
       document.getElementById('hRight').style.display = 'flex';
-      document.getElementById('n-owner_panel').style.display = isOwner(u) ? 'flex' : 'none';
+      document.getElementById('n-owner_panel').style.display = getRank(u) >= 1 ? 'flex' : 'none';
       syncHeader(); render();
     }
-    function applyProfileTheme(u) {
-      document.body.style.setProperty('--bg', u?.bgCss || '');
-      document.body.style.setProperty('--cardBg', u?.cardCss || '');
-    }
+    function applyProfileTheme(u) { document.body.style.setProperty('--bg', u?.bgCss || ''); document.body.style.setProperty('--cardBg', u?.cardCss || ''); }
     async function doLogin() {
       await pullFromFirebase();
       const un = normUser(document.getElementById('lUser').value), u = Object.values(db.users).find(x => normUser(x.username) === un);
@@ -506,7 +595,7 @@
       if (!name || un.length < 3 || pass.length < 6 || !sec || hasBadWords(name) || hasBadWords(un) || Object.values(db.users).some(u => normUser(u.username) === un)) { toast('Проверьте поля (или логин занят / цензура)'); return; }
       const salt = Math.random().toString(36).slice(2, 10), id = gid('u'), now = Date.now();
       const achs = Object.keys(db.users).length <= 100 ? ['🚀 Первопроходец'] : [];
-      const u = { id, name, username:un, salt, passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, avatar:'', status:'Новый участник tc.com', city, regIp:state.regVerified.ip, regGeo:state.regVerified.geo, regLat:state.regVerified.lat, regLon:state.regVerified.lon, xp:50, coins:10, owned:[], frame:'', nameColor:'', achs, createdAt:now, updatedAt:now };
+      const u = { id, name, username:un, role:'user', salt, passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, avatar:'', status:'Новый участник tc.com', city, regIp:state.regVerified.ip, regGeo:state.regVerified.geo, regLat:state.regVerified.lat, regLon:state.regVerified.lon, xp:20, coins:5, owned:[], pets:['fox'], activePet:'fox', petLvl:1, petHat:'', petAcc:'', gifts:[], frame:'', nameColor:'', achs, createdAt:now, updatedAt:now };
       state.uid = id; setStore('tc_uid', id); enterApp(u); await pubEvt('USER', u);
     }
     async function confirmSecReset() {
@@ -518,15 +607,20 @@
     }
     function doLogout() { stopAudio(); delStore('tc_uid'); location.reload(); }
 
-    // РЕНДЕР РАЗДЕЛОВ
+    // РЕНДЕР ИНТЕРФЕЙСА
     function syncHeader() {
       if (!state.me) return;
-      const pet = getPetInfo(state.me.xp || 0);
-      document.getElementById('coinBadge').textContent = `${pet.icon} • 🪙 ${state.me.coins || 0} • ⚡ ${state.me.xp || 0} XP`;
+      document.getElementById('coinBadge').textContent = `🪙 ${fmtNum(state.me.coins || 0)} • ⚡ ${fmtNum(state.me.xp || 0)} XP`;
       document.getElementById('hName').innerHTML = nameHtml(state.me);
       document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
     }
-    function nameHtml(u) { if (!u) return 'Гость'; const st = isOwner(u) ? 'color:#d97706;' : (u.nameColor ? `color:${u.nameColor};` : ''); return `<span style="font-weight:800;${st}">${esc(u.name)}${isOwner(u)?' 👑':''}</span>`; }
+    function nameHtml(u) {
+      if (!u) return 'Гость';
+      const r = ROLES[getRole(u)];
+      const st = r.badge || (u.nameColor ? `color:${u.nameColor};` : '');
+      const tag = getRank(u) >= 1 ? ` <span style="font-size:11px;">${r.label}</span>` : '';
+      return `<span style="font-weight:800;${st}">${esc(u.name)}${tag}</span>`;
+    }
     function avHtml(u, cls = '') { if (!u) return `<div class="av ${cls}">?</div>`; const fr = u.frame || ''; return `<div class="av ${cls} ${fr}">${u.avatar ? `<img src="${u.avatar}"/>` : esc(u.name.slice(0, 2).toUpperCase())}</div>`; }
     function nav(v, p = null) {
       if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; }
@@ -549,7 +643,7 @@
       else if (state.view === 'messages') m.innerHTML = chatHtml();
       else if (state.view === 'videos') m.innerHTML = videosHtml();
       else if (state.view === 'market') m.innerHTML = marketHtml();
-      else if (state.view === 'friends') m.innerHTML = `<div class="card"><div class="ctitle">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u)}<div>${nameHtml(u)} <span style="font-size:12px;color:var(--muted);">@${esc(u.username)}</span></div></div><button class="btn btn-sec btn-sm" onclick="state.chatId='${u.id}';nav('messages')">Чат</button></div>`).join('')}</div>`;
+      else if (state.view === 'friends') m.innerHTML = `<div class="card"><div class="ctitle">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u)}${renderPetSvg(u,34)}<div>${nameHtml(u)} <span style="font-size:12px;color:var(--muted);">@${esc(u.username)}</span></div></div><div style="display:flex;gap:5px;">${u.id!==state.me.id?`<button class="btn btn-sm" onclick="openGiftModal('${u.id}')">🎁 Подарить</button>`:''}<button class="btn btn-sec btn-sm" onclick="state.chatId='${u.id}';nav('messages')">Чат</button></div></div>`).join('')}</div>`;
       else if (state.view === 'music') m.innerHTML = musicHtml();
       else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
     }
@@ -558,46 +652,57 @@
       const qIdx = Math.floor(Date.now() / 86400000) % Q_OF_DAY.length;
       const confs = Object.values(db.confessions).sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
       let cells = '';
-      for (let i = 0; i < 64; i++) { const c = db.wall['px_' + i]?.color || '#f1f5f9'; cells += `<button class="px-cell" style="background:${c};" onclick="paintPixel(${i})" title="Клик: поставить пиксель"></button>`; }
+      for (let i = 0; i < 64; i++) { const c = db.wall['px_' + i]?.color || '#f1f5f9'; cells += `<button class="px-cell" style="background:${c};" onclick="paintPixel(${i})"></button>`; }
       return `<div class="grid-2" style="margin-bottom:11px;">
-        <div class="card" style="margin:0;"><div class="ctitle"><span>🧱 Стена города (1 пикс./час)</span><input type="color" value="${state.wallColor}" onchange="state.wallColor=this.value" style="width:32px;height:24px;padding:0;border:none;"/></div><div class="wall-grid">${cells}</div></div>
+        <div class="card" style="margin:0;"><div class="ctitle"><span>🧱 Стена города</span><input type="color" value="${state.wallColor}" onchange="state.wallColor=this.value" style="width:32px;height:24px;padding:0;border:none;"/></div><div class="wall-grid">${cells}</div></div>
         <div class="card" style="margin:0;"><div class="ctitle">🎭 Вопрос дня (Анонимно)</div><div style="font-weight:700;color:var(--accent);margin-bottom:6px;font-size:13px;">«${Q_OF_DAY[qIdx]}»</div><div style="max-height:110px;overflow-y:auto;margin-bottom:6px;">${confs.map(c => `<div style="background:#f8fafc;padding:5px 8px;border-radius:7px;margin-bottom:4px;font-size:12px;">🕵️ ${esc(c.text)}</div>`).join('') || '<div style="font-size:12px;color:var(--muted);">Будь первым!</div>'}</div><div style="display:flex;gap:5px;"><input id="confInp" placeholder="Анонимный ответ..." onkeydown="if(event.key==='Enter') addConfession()"/><button class="btn btn-sm" onclick="addConfession()">➤</button></div></div>
       </div>`;
     }
 
     function petAndShopHtml() {
-      const pet = getPetInfo(state.me.xp || 0), owned = state.me.owned || [];
-      return `<div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);"><div class="ctitle"><span>${pet.icon} Твой питомец: ${pet.name} (Стадия ${pet.stage}/5)</span><span>⚡ ${state.me.xp || 0} XP</span></div><p style="font-size:12px;color:var(--sec);">Питомец растёт и эволюционирует за посты (+20 XP / +4 🪙), комментарии (+10 XP / +2 🪙) и лайки (+5 XP / +1 🪙). Дневной лимит фарма: 25 🪙 в сутки.</p><div style="margin-top:8px;"><strong>Твои ачивки:</strong> ${(state.me.achs || []).map(a => `<span class="bdg-ach">${esc(a)}</span>`).join('') || 'Пиши посты, чтобы открыть!'}</div></div>
-      <div class="card"><div class="ctitle"><span>💎 Магазин редких стилей</span><span>Баланс: <strong>${state.me.coins || 0} 🪙</strong></span></div><div class="grid-2">${COSMETICS.map(c => { const has = owned.includes(c.id), eq = state.me.frame === c.id || state.me.nameColor === c.css; return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;"><div><strong>${c.name}</strong><div style="font-size:12px;color:var(--sec);">${has ? 'Куплено' : `Цена: ${c.price} 🪙`}</div></div><button class="btn btn-sm ${has?'btn-sec':''}" onclick="buyCosmetic('${c.id}')">${has ? (eq ? 'Снять' : 'Надеть') : 'Купить'}</button></div>`; }).join('')}</div></div>`;
+      const { sp, lvl, hat, acc } = getUserPet(state.me), pets = state.me.pets || ['fox'], owned = state.me.owned || [];
+      return `<div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${renderPetSvg(state.me, 84)}
+            <div><strong style="font-size:16px;">${sp.name} • Уровень ${lvl}</strong><div style="font-size:12px;color:var(--accent);font-weight:700;">Смысл/Бонус: ${sp.perk}</div><div style="font-size:12px;color:var(--sec);">Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong> (лимит фарма: до ${10 + sp.coinBonus * 2} 🪙/день)</div></div>
+          </div>
+          <button class="btn" onclick="upgradePet()">⬆️ Прокачать (${fmtNum(lvl * 2500)} 🪙)</button>
+        </div>
+      </div>
+      <div class="card"><div class="ctitle">🐾 Выбор питомца (8 видов)</div><div class="grid-2">${PET_SPECIES.map(s => { const has = pets.includes(s.id), act = (state.me.activePet || 'fox') === s.id; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;">${renderPetSvg({ activePet:s.id, petLvl:1 }, 48)}<div><strong>${s.name}</strong><div style="font-size:11px;color:var(--accent);">${s.perk}</div><div style="font-size:11px;color:var(--sec);">${has ? 'Приручён' : `${fmtNum(s.price)} 🪙`}</div></div></div><button class="btn btn-sm ${act?'btn-gray':(has?'btn-sec':'')}" onclick="selectOrBuyPet('${s.id}')">${act ? 'Активен' : (has ? 'Выбрать' : 'Купить')}</button></div>`; }).join('')}</div></div>
+      <div class="card"><div class="ctitle">👕 Гардероб для питомца</div><div class="grid-2">${PET_GEAR.map(g => { const has = owned.includes(g.id), eq = hat === g.id || acc === g.id; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;justify-content:space-between;align-items:center;"><div><strong>${g.name}</strong><div style="font-size:11px;color:var(--sec);">${has ? 'В гардеробе' : `${fmtNum(g.price)} 🪙`}</div></div><button class="btn btn-sm ${has?'btn-sec':''}" onclick="buyGear('${g.id}')">${has ? (eq ? 'Снять' : 'Надеть') : 'Купить'}</button></div>`; }).join('')}</div></div>
+      <div class="card"><div class="ctitle">💎 Рамки и цвета ника</div><div class="grid-2">${COSMETICS.map(c => { const has = owned.includes(c.id), eq = state.me.frame === c.id || state.me.nameColor === c.css; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;justify-content:space-between;align-items:center;"><div><strong>${c.name}</strong><div style="font-size:11px;color:var(--sec);">${has ? 'Куплено' : `${fmtNum(c.price)} 🪙`}</div></div><button class="btn btn-sm ${has?'btn-sec':''}" onclick="buyCosmetic('${c.id}')">${has ? (eq ? 'Снять' : 'Надеть') : 'Купить'}</button></div>`; }).join('')}</div></div>`;
     }
 
-    function postBox() { return `<div class="card"><textarea id="pTxt" rows="2" placeholder="Что нового? (+20 ⚡ / +4 🪙)..." style="border:none;resize:none;"></textarea><div id="pPrev"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:5px;"><label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label><button class="btn btn-sm" onclick="addPost()">Опубликовать</button></div></div>`; }
+    function postBox() { return `<div class="card"><textarea id="pTxt" rows="2" placeholder="Что нового? (+20 ⚡ / +2 🪙)..." style="border:none;resize:none;"></textarea><div id="pPrev"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:5px;"><label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label><button class="btn btn-sm" onclick="addPost()">Опубликовать</button></div></div>`; }
     async function pickImg(inp) { if (inp.files?.[0]) { state.img = await compressImg(inp.files[0]); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:70px;border-radius:7px;"/>`; } }
-    async function addPost() { const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return; await pubEvt('POST', { id:gid('p'), authorId:state.me.id, pinned:false, text, img:state.img, likes:[], comments:[], createdAt:Date.now(), updatedAt:Date.now() }); state.img = ''; await rewardActivity(20, 4, 'Пост'); }
+    async function addPost() { const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return; await pubEvt('POST', { id:gid('p'), authorId:state.me.id, pinned:false, text, img:state.img, likes:[], comments:[], createdAt:Date.now(), updatedAt:Date.now() }); state.img = ''; await rewardActivity(20, 2, 'Пост'); }
 
     function postsHtml(list) {
-      const creator = isOwner(state.me);
+      const canDelPost = getRank(state.me) >= 2;
       return list.map(p => {
-        const a = db.users[p.authorId], liked = (p.likes || []).includes(state.me.id), pet = getPetInfo(a?.xp || 0);
-        return `<div class="card ${p.pinned?'pin':''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}<div>${nameHtml(a)} <span>${pet.icon}</span><div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>${creator?`<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_POST',{id:'${p.id}'})">🗑️</button>`:''}</div><div style="white-space:pre-wrap;">${esc(p.text)}</div>${p.img?`<img src="${p.img}" style="width:100%;max-height:320px;object-fit:cover;border-radius:9px;margin-top:6px;"/>`:''}<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-sm ${liked?'':'btn-gray'}" onclick="likePost('${p.id}')">❤️ ${(p.likes||[]).length}</button></div>${(p.comments||[]).map(c=>`<div style="background:#f8fafc;padding:5px 8px;border-radius:8px;margin-top:5px;font-size:12px;"><strong>${nameHtml(db.users[c.authorId])}:</strong> ${esc(c.text)}</div>`).join('')}<div style="display:flex;gap:6px;margin-top:6px;"><input id="ci-${p.id}" placeholder="Комментарий (+2 🪙)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')"/><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div></div>`;
+        const a = db.users[p.authorId], liked = (p.likes || []).includes(state.me.id);
+        return `<div class="card ${p.pinned?'pin':''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}${renderPetSvg(a,32)}<div>${nameHtml(a)}<div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>${canDelPost?`<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_POST',{id:'${p.id}'})">🗑️</button>`:''}</div><div style="white-space:pre-wrap;">${esc(p.text)}</div>${p.img?`<img src="${p.img}" style="width:100%;max-height:320px;object-fit:cover;border-radius:9px;margin-top:6px;"/>`:''}<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-sm ${liked?'':'btn-gray'}" onclick="likePost('${p.id}')">❤️ ${(p.likes||[]).length}</button></div>${(p.comments||[]).map(c=>`<div style="background:#f8fafc;padding:5px 8px;border-radius:8px;margin-top:5px;font-size:12px;"><strong>${nameHtml(db.users[c.authorId])}:</strong> ${esc(c.text)}</div>`).join('')}<div style="display:flex;gap:6px;margin-top:6px;"><input id="ci-${p.id}" placeholder="Комментарий (+1 🪙)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')"/><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div></div>`;
       }).join('');
     }
     async function likePost(id) { const p = db.posts[id]; if (!p) return; const likes = [...(p.likes || [])], i = likes.indexOf(state.me.id); if (i === -1) { likes.push(state.me.id); await rewardActivity(5, 1, 'Лайк'); } else likes.splice(i, 1); await pubEvt('POST', { ...p, likes, updatedAt:Date.now() }); }
-    async function addComm(id) { const i = document.getElementById('ci-' + id), t = i.value.trim(), p = db.posts[id]; if (!t || !p) return; i.value = ''; await pubEvt('POST', { ...p, comments:[...(p.comments || []), { authorId:state.me.id, text:t }], updatedAt:Date.now() }); await rewardActivity(10, 2, 'Комментарий'); }
+    async function addComm(id) { const i = document.getElementById('ci-' + id), t = i.value.trim(), p = db.posts[id]; if (!t || !p) return; i.value = ''; await pubEvt('POST', { ...p, comments:[...(p.comments || []), { authorId:state.me.id, text:t }], updatedAt:Date.now() }); await rewardActivity(10, 1, 'Комментарий'); }
 
     function profileHtml(uid) {
-      const u = db.users[uid] || state.me, isMe = u.id === state.me.id, pet = getPetInfo(u.xp || 0);
-      return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:12px;">${avHtml(u, 'av-lg')}<div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username)}</span></h2><div>${esc(u.status || '')}</div><div style="font-size:12px;color:var(--sec);">📍 ${esc(u.city || '')} • ${pet.icon} ${pet.name} • 🪙 ${u.coins || 0}</div><div>${(u.achs || []).map(a => `<span class="bdg-ach">${esc(a)}</span>`).join('')}</div></div></div><div>${isMe ? `<button class="btn btn-sec" onclick="openEdit()">🎨 Стиль профиля</button>` : `<button class="btn" onclick="state.chatId='${u.id}';nav('messages')">Написать</button>`}</div></div></div>${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id))}`;
+      const u = db.users[uid] || state.me, isMe = u.id === state.me.id, { sp, lvl } = getUserPet(u);
+      const giftsHtml = (u.gifts || []).length ? `<div style="margin-top:8px;"><strong>🎁 Подарки (${u.gifts.length}):</strong> ${u.gifts.map(g => `<span class="bdg-ach" title="От: ${esc(g.fromName)}">${g.icon} ${esc(g.name)}</span>`).join('')}</div>` : '';
+      return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:12px;">${avHtml(u, 'av-lg')}${renderPetSvg(u, 64)}<div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username)}</span></h2><div>${esc(u.status || '')}</div><div style="font-size:12px;color:var(--sec);">📍 ${esc(u.city || '')} • ${sp.name} (Ур. ${lvl}) • 🪙 ${fmtNum(u.coins || 0)}</div><div>${(u.achs || []).map(a => `<span class="bdg-ach">${esc(a)}</span>`).join('')}</div>${giftsHtml}</div></div><div style="display:flex;gap:6px;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">🎨 Стиль профиля</button>` : `<button class="btn" onclick="openGiftModal('${u.id}')">🎁 Подарить</button><button class="btn btn-sec" onclick="state.chatId='${u.id}';nav('messages')">Написать</button>`}</div></div></div>${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id))}`;
     }
     function openEdit() { document.getElementById('eName').value = state.me.name; document.getElementById('eStatus').value = state.me.status || ''; document.getElementById('eCity').value = state.me.city || ''; document.getElementById('eBg').value = state.me.bgCss || ''; document.getElementById('eCard').value = state.me.cardCss || ''; document.getElementById('eMusic').value = state.me.profileMusic || ''; openModal('editModal'); }
     async function saveProfile() { const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImg(f) : (state.me.avatar || ''); await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), bgCss:document.getElementById('eBg').value, cardCss:document.getElementById('eCard').value, profileMusic:document.getElementById('eMusic').value, avatar, updatedAt:Date.now() }); applyProfileTheme(state.me); closeModal('editModal'); }
 
-    // ИГРЫ, ЧАТЫ, ВИДЕО, БАРАХОЛКА, МУЗЫКА И ПАНЕЛЬ ВЛАДЕЛЬЦА
+    // ИГРЫ, ЧАТЫ, ВИДЕО, БАРАХОЛКА, МУЗЫКА
     function gamesHtml() { return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button></div></div></div><div id="gStage"></div>`; }
     function mountGame(t) {
       const st = document.getElementById('gStage'); if (!st) return;
       if (t === 'neocity') { st.innerHTML = `<div class="card"><iframe src="https://timer-com.github.io/neo-sity-10/" style="width:100%;height:540px;border:none;border-radius:9px;"></iframe></div>`; return; }
-      st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><strong>🏰 Бастион 2.0 (Клик — поставить турель за 50💰)</strong><button class="btn btn-sm" id="bwBtn">⚔️ Старт волны</button></div><canvas id="bCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
+      st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><strong>🏰 Бастион 2.0 (Клик — турель за 50💰)</strong><button class="btn btn-sm" id="bwBtn">⚔️ Старт волны</button></div><canvas id="bCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
       const cv = document.getElementById('bCv'), ctx = cv.getContext('2d'); let gold = 150, hp = 100, wave = 1, towers = [], enemies = [], left = 0;
       document.getElementById('bwBtn').onclick = () => { if (!left && !enemies.length) left = 5 + wave * 2; };
       cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (720 / r.width), y = (e.clientY - r.top) * (280 / r.height); if (gold >= 50 && Math.abs(y - 140) > 22) { gold -= 50; towers.push({ x, y, cd:0 }); } };
@@ -654,9 +759,28 @@
       return `<div class="card"><div class="ctitle">🎵 Музыка (Justice и др.)</div>${cur ? `<audio id="tcAudio" controls autoplay loop style="width:100%;margin-bottom:8px;" src="${buildWav(cur)}"></audio>` : ''}${PRESET_MUSIC.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);"><strong>${esc(t.artist)} — ${esc(t.title)}</strong><button class="btn btn-sm" onclick="playTrack('${t.id}')">▶ Слушать</button></div>`).join('')}</div>`;
     }
 
+    // ПАНЕЛЬ УПРАВЛЕНИЯ СОЗДАТЕЛЯ И АДМИНИСТРАЦИИ (РОЛИ, БАЛАНС, УДАЛЕНИЕ)
+    async function setUserRole(uid, role) {
+      if (!isOwner(state.me) || uid === OWNER_ID) return;
+      await pubEvt('USER', { ...db.users[uid], role, updatedAt:Date.now() });
+      toast(`Чин обновлён: ${ROLES[role].label}`);
+    }
+    async function adjCoins(uid, delta) {
+      const target = db.users[uid]; if (!target) return;
+      if (getRank(state.me) < 3 || (getRank(target) >= getRank(state.me) && !isOwner(state.me))) return;
+      const nextCoins = Math.max(0, (target.coins || 0) + delta);
+      await pubEvt('USER', { ...target, coins:nextCoins, updatedAt:Date.now() });
+      toast(`Баланс ${target.name}: ${fmtNum(nextCoins)} 🪙`);
+    }
+
     function ownerPanelHtml() {
-      if (!isOwner(state.me)) return '';
-      return `<div class="card"><div class="ctitle">👑 Панель владельца (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Аккаунт</th><th>Дата / IP / Гео</th><th>XP / Монеты</th><th>Действия</th></tr></thead><tbody>${Object.values(db.users).map(u => `<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br/>IP: <strong>${esc(u.regIp||'—')}</strong><br/>${esc(u.regGeo||'—')}</td><td>${u.xp||0} XP / ${u.coins||0} 🪙</td><td><button class="btn btn-sec btn-sm" onclick="pubEvt('USER',{...db.users['${u.id}'],xp:(db.users['${u.id}'].xp||0)+100,updatedAt:Date.now()})">+100 XP</button> ${!isOwner(u)?`<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_USER',{id:'${u.id}'})">🗑️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+      const myRank = getRank(state.me);
+      if (myRank < 1) return '';
+      return `<div class="card"><div class="ctitle">👑 Управление платформой (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Аккаунт и Чин</th><th>Дата / IP / Гео</th><th>Баланс 🪙 / XP</th><th>Действия</th></tr></thead><tbody>${Object.values(db.users).map(u => {
+        const canEditTarget = isOwner(state.me) ? !isOwner(u) : (myRank > getRank(u));
+        const roleSelect = isOwner(state.me) && !isOwner(u) ? `<select style="padding:3px;font-size:11px;margin-top:4px;" onchange="setUserRole('${u.id}',this.value)">${['user','mod','smod','admin'].map(r => `<option value="${r}" ${getRole(u)===r?'selected':''}>${ROLES[r].label}</option>`).join('')}</select>` : `<div style="font-size:11px;">${ROLES[getRole(u)].label}</div>`;
+        return `<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}${roleSelect}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br/>IP: <strong>${esc(u.regIp||'—')}</strong><br/>${esc(u.regGeo||'—')}</td><td><strong>${fmtNum(u.coins||0)} 🪙</strong><br/>${fmtNum(u.xp||0)} XP</td><td>${myRank >= 3 && (canEditTarget || isOwner(state.me)) ? `<div style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000)">-1к</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-100000)">-100к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',10000)">+10к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',1000000)">+1М</button>${canEditTarget && myRank >= 3 ? `<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_USER',{id:'${u.id}'})">🗑️</button>` : ''}</div>` : 'Только модерация ленты'}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
