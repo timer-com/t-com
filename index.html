@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Единый рабочий сервер KVdb.io + EMQX)
+# Социальная сеть tc.com (Единый сервер Firebase Realtime Database)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -59,7 +59,7 @@
     <div class="h-in">
       <div style="display:flex;align-items:center;gap:7px;">
         <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
-        <span class="srv" id="srvBadge"><span class="dot"></span><span id="srvTxt">Сервер: Подключение...</span></span>
+        <span class="srv" id="srvBadge"><span class="dot"></span><span id="srvTxt">Сервер: Подключение к Firebase...</span></span>
       </div>
       <div id="hRight" style="display:none;align-items:center;gap:7px;">
         <span class="pill-top" id="coinBadge" onclick="nav('pet')">🪙 0 • ⚡ 0 XP</span>
@@ -72,7 +72,7 @@
     <div>
       <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — единая социальная сеть</h1>
       <p style="color:var(--sec);margin-bottom:10px;">Живые питомцы, общая Стена города, анонимные Вопросы дня, редкие ачивки, игры и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер</strong>: все аккаунты, посты и чаты хранятся на облачном сервере и доступны с любого устройства</li><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок (лимит 25 🪙 в день) для покупки редких рамок и цветов ника</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
+      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: все аккаунты, посты и чаты хранятся постоянно и доступны с любого устройства</li><li>🐾 <strong>Живой питомец</strong> растёт от твоих постов, лайков и входов</li><li>🪙 <strong>Ценные монеты</strong>: медленный заработок (лимит 25 🪙 в день) для покупки редких рамок и цветов ника</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
     </div>
     <div>
       <div class="card">
@@ -139,14 +139,12 @@
   <div id="toasts" style="position:fixed;bottom:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:6px;"></div>
 
   <script>
-    // Единый неизменяемый облачный сервер KVdb.io (без регистрации, с поддержкой CORS для GitHub Pages)
-    const KVDB_BUCKET = 'TcComSocialNet2026DBx9';
-    const KVDB_URL = `https://kvdb.io/${KVDB_BUCKET}/state_json`;
-    const EMQX_WS_URL = 'wss://broker.emqx.io:8084/mqtt';
-    const SYNC_CHANNEL = 'tc_com_kvdb_2026_v1';
+    // Единый неизменяемый облачный сервер Firebase Realtime Database
+    const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
+    const SYNC_CHANNEL = 'tc_com_firebase_2026_v1';
 
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
-    let OWNER_HASH = '', bus = null, activeGameLoop = null, isSavingCloud = false;
+    let OWNER_HASH = '', activeGameLoop = null, fbStream = null;
     const wavCache = {};
 
     const PRESET_MUSIC = [
@@ -207,10 +205,10 @@
         r.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            const sc = Math.min(1, 200 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+            const sc = Math.min(1, 240 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
             cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL('image/jpeg', 0.45); res(out.length <= 6000 ? out : '');
+            const out = cv.toDataURL('image/jpeg', 0.55); res(out.length <= 25000 ? out : '');
           };
           img.onerror = () => res(''); img.src = ev.target.result;
         };
@@ -228,19 +226,22 @@
       try { const raw = getStore('tc_db_' + SYNC_CHANNEL); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['users','posts','msgs','videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:1500, coins:500, owned:[], frame:'', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      const welcome = 'Добро пожаловать в tc.com! Все аккаунты, посты, чаты и Стена города хранятся на едином постоянном сервере и доступны с любого устройства.';
+      const welcome = 'Добро пожаловать в tc.com! Все аккаунты, посты, чаты и Стена города хранятся на постоянном сервере Firebase и синхронизируются между всеми устройствами.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       saveDB();
     }
     function saveDB() { try { setStore('tc_db_' + SYNC_CHANNEL, JSON.stringify(db)); } catch (e) {} }
 
     // ========================================================================
-    // ЕДИНЫЙ ОБЛАЧНЫЙ СЕРВЕР KVDB.IO (АВТОИНИЦИАЛИЗАЦИЯ + СЛИЯНИЕ ДАННЫХ)
+    // ЕДИНЫЙ ПОСТОЯННЫЙ СЕРВЕР FIREBASE REALTIME DATABASE (REST + SSE STREAM)
     // ========================================================================
-    function setSrvState(ok) {
+    function setSrvState(ok, errTxt = '') {
       state.srvOk = ok;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн' : 'Сервер: Подключение...'; }
+      if (b && t) {
+        b.className = ok ? 'srv on' : 'srv err';
+        t.textContent = ok ? 'Сервер: Онлайн (Firebase)' : (errTxt || 'Сервер: Подключение к Firebase...');
+      }
     }
 
     function mergeRemoteDB(remote) {
@@ -288,20 +289,34 @@
       return changed;
     }
 
-    async function pullFromCloud() {
+    async function fbWritePath(path, data) {
+      const res = await fetchT(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: data === null ? 'DELETE' : 'PUT',
+        headers: { 'Content-Type':'application/json' },
+        body: data === null ? undefined : JSON.stringify(data)
+      }, 8000);
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) setSrvState(false, 'Включите Test Mode в Rules Firebase');
+        else setSrvState(false);
+        throw new Error('Firebase HTTP ' + res.status);
+      }
+      setSrvState(true);
+    }
+
+    async function pullFromFirebase() {
       try {
-        const res = await fetchT(KVDB_URL + '?_t=' + Date.now(), {}, 7000);
-        if (res.status === 404) {
-          // Первый запуск: инициализируем базу на сервере KVdb.io
-          const wr = await fetchT(KVDB_URL, { method:'POST', body:JSON.stringify(db) }, 7000);
-          if (wr.ok || wr.status === 201 || wr.status === 204) { setSrvState(true); return true; }
-          throw new Error('Init failed');
+        const res = await fetchT(`${FIREBASE_DB_URL}/tc_data.json?_t=${Date.now()}`, {}, 7500);
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) setSrvState(false, 'Откройте Rules в Firebase (read/write: true)');
+          else setSrvState(false);
+          return false;
         }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        if (text) {
-          const remote = JSON.parse(text);
+        const remote = await res.json();
+        if (remote === null) {
+          await fbWritePath('tc_data', db);
+        } else {
           const changed = mergeRemoteDB(remote);
+          if (!remote.users?.[OWNER_ID]) await fbWritePath(`tc_data/users/${OWNER_ID}`, db.users[OWNER_ID]);
           if (changed && state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
         }
         setSrvState(true);
@@ -312,90 +327,67 @@
       }
     }
 
-    async function pushToCloud() {
-      if (isSavingCloud) return;
-      isSavingCloud = true;
+    function startFirebaseStream() {
+      if (fbStream) { try { fbStream.close(); } catch (e) {} fbStream = null; }
       try {
-        await pullFromCloud();
-        const res = await fetchT(KVDB_URL, { method:'POST', body:JSON.stringify(db) }, 8000);
-        if (!res.ok && res.status !== 201 && res.status !== 204) throw new Error('HTTP ' + res.status);
-        setSrvState(true);
-        sendWsPing();
-      } catch (e) {
-        setSrvState(false);
-      } finally {
-        isSavingCloud = false;
-      }
-    }
-
-    // ========================================================================
-    // СИГНАЛ РЕАЛЬНОГО ВРЕМЕНИ (EMQX WEBSOCKET + BROADCASTCHANNEL)
-    // ========================================================================
-    let ws = null, wsReady = false, wsPingTimer = null;
-    try { if ('BroadcastChannel' in window) { bus = new BroadcastChannel('tc_bus_' + SYNC_CHANNEL); bus.onmessage = () => pullFromCloud(); } } catch (e) {}
-
-    const encUtf = s => { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-    function encLen(len) { const out = []; do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; out.push(d); } while (len > 0); return out; }
-    function connectWebSocketNotify() {
-      if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
-      wsReady = false; clearInterval(wsPingTimer);
-      try {
-        const sock = new WebSocket(EMQX_WS_URL, 'mqtt');
-        sock.binaryType = 'arraybuffer'; ws = sock;
-        sock.onopen = () => {
-          const vh = [...encUtf('MQTT'), 4, 2, 0, 30], pl = encUtf('tc_' + Math.random().toString(36).slice(2, 10));
-          sock.send(new Uint8Array([0x10, ...encLen(vh.length + pl.length), ...vh, ...pl]));
-          wsPingTimer = setInterval(() => { if (sock.readyState === 1) sock.send(new Uint8Array([0xC0, 0x00])); }, 20000);
+        fbStream = new EventSource(`${FIREBASE_DB_URL}/tc_data.json`);
+        fbStream.addEventListener('put', () => { setSrvState(true); pullFromFirebase(); });
+        fbStream.addEventListener('patch', () => { setSrvState(true); pullFromFirebase(); });
+        fbStream.onerror = () => {
+          try { fbStream.close(); } catch (e) {}
+          setTimeout(startFirebaseStream, 5000);
         };
-        sock.onmessage = ev => {
-          const u = new Uint8Array(ev.data); if (!u.length) return;
-          const type = u[0] >> 4;
-          if (type === 2) {
-            wsReady = true;
-            const vh = [0, 1], pl = [...encUtf(`tc_db_ping/${SYNC_CHANNEL}`), 0];
-            sock.send(new Uint8Array([0x82, ...encLen(vh.length + pl.length), ...vh, ...pl]));
-          } else if (type === 3) {
-            pullFromCloud();
-          }
-        };
-        sock.onclose = () => { wsReady = false; clearInterval(wsPingTimer); setTimeout(connectWebSocketNotify, 4000); };
-      } catch (e) {}
-    }
-    function sendWsPing() {
-      if (bus) try { bus.postMessage({ ts:Date.now() }); } catch (e) {}
-      if (!ws || ws.readyState !== 1 || !wsReady) return;
-      try {
-        const tb = encUtf(`tc_db_ping/${SYNC_CHANNEL}`), pb = new TextEncoder().encode(String(Date.now()));
-        ws.send(new Uint8Array([0x30, ...encLen(tb.length + pb.length), ...tb, ...pb]));
       } catch (e) {}
     }
 
     async function pubEvt(type, payload) {
+      let path = '', val = payload;
       if (type === 'USER') {
         payload = guardOwner(payload);
         db.users[payload.id] = payload;
         if (state.me && payload.id === state.me.id) { state.me = payload; syncHeader(); }
+        path = `tc_data/users/${payload.id}`; val = payload;
       } else if (type === 'DEL_USER' && payload?.id && payload.id !== OWNER_ID) {
         db.deletedUsers[payload.id] = true; delete db.users[payload.id];
-        for (const [pid, p] of Object.entries(db.posts)) if (p.authorId === payload.id) { db.deletedPosts[pid] = true; delete db.posts[pid]; }
+        await fbWritePath(`tc_data/deletedUsers/${payload.id}`, true).catch(() => {});
+        await fbWritePath(`tc_data/users/${payload.id}`, null).catch(() => {});
+        for (const [pid, p] of Object.entries(db.posts)) {
+          if (p.authorId === payload.id) {
+            db.deletedPosts[pid] = true; delete db.posts[pid];
+            await fbWritePath(`tc_data/deletedPosts/${pid}`, true).catch(() => {});
+            await fbWritePath(`tc_data/posts/${pid}`, null).catch(() => {});
+          }
+        }
+        saveDB(); if (state.me) render(); return;
       } else if (type === 'POST' && payload?.id) {
         db.posts[payload.id] = payload;
+        path = `tc_data/posts/${payload.id}`; val = payload;
       } else if (type === 'DEL_POST' && payload?.id) {
         db.deletedPosts[payload.id] = true; delete db.posts[payload.id];
+        await fbWritePath(`tc_data/deletedPosts/${payload.id}`, true).catch(() => {});
+        await fbWritePath(`tc_data/posts/${payload.id}`, null).catch(() => {});
+        saveDB(); if (state.me) render(); return;
       } else if (type === 'VIDEO' && payload?.id) {
         db.videos[payload.id] = payload;
+        path = `tc_data/videos/${payload.id}`; val = payload;
       } else if (type === 'PRODUCT' && payload?.id) {
         db.products[payload.id] = payload;
+        path = `tc_data/products/${payload.id}`; val = payload;
       } else if (type === 'WALL' && payload?.key) {
         db.wall[payload.key] = payload;
+        path = `tc_data/wall/${payload.key}`; val = payload;
       } else if (type === 'CONFESS' && payload?.id) {
         db.confessions[payload.id] = payload;
+        path = `tc_data/confessions/${payload.id}`; val = payload;
       } else if (type === 'MSG' && payload?.id) {
         db.msgs[payload.id] = payload;
+        path = `tc_data/msgs/${payload.id}`; val = payload;
       }
       saveDB();
       if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
-      await pushToCloud();
+      if (path) {
+        try { await fbWritePath(path, val); } catch (e) { toast('⚠️ Ошибка записи в Firebase (проверьте вкладку Rules)'); }
+      }
     }
 
     // ========================================================================
@@ -484,9 +476,9 @@
 
     async function boot() {
       await initDB();
-      await pullFromCloud();
-      connectWebSocketNotify();
-      setInterval(() => pullFromCloud(), 5000);
+      await pullFromFirebase();
+      startFirebaseStream();
+      setInterval(() => pullFromFirebase(), 6000);
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
@@ -502,14 +494,14 @@
       document.body.style.setProperty('--cardBg', u?.cardCss || '');
     }
     async function doLogin() {
-      await pullFromCloud();
+      await pullFromFirebase();
       const un = normUser(document.getElementById('lUser').value), u = Object.values(db.users).find(x => normUser(x.username) === un);
       if (!u || (await hashSecret(document.getElementById('lPass').value, u.salt || '')) !== u.passHash) { toast('Неверный логин или пароль'); return; }
       state.uid = u.id; setStore('tc_uid', u.id); enterApp(u);
     }
     async function registerNow() {
       if (!state.regVerified) return;
-      await pullFromCloud();
+      await pullFromFirebase();
       const name = document.getElementById('rName').value.trim(), un = normUser(document.getElementById('rUser').value), city = document.getElementById('rCity').value.trim() || 'Не указан', pass = document.getElementById('rPass').value, sec = document.getElementById('rSecret').value.trim().toLowerCase();
       if (!name || un.length < 3 || pass.length < 6 || !sec || hasBadWords(name) || hasBadWords(un) || Object.values(db.users).some(u => normUser(u.username) === un)) { toast('Проверьте поля (или логин занят / цензура)'); return; }
       const salt = Math.random().toString(36).slice(2, 10), id = gid('u'), now = Date.now();
@@ -518,7 +510,7 @@
       state.uid = id; setStore('tc_uid', id); enterApp(u); await pubEvt('USER', u);
     }
     async function confirmSecReset() {
-      await pullFromCloud();
+      await pullFromFirebase();
       const un = normUser(document.getElementById('fUser').value), u = Object.values(db.users).find(x => normUser(x.username) === un), np = document.getElementById('fSecPass').value;
       if (!u || isOwner(u) || np.length < 6 || (await hashSecret(document.getElementById('fSecWord').value.trim().toLowerCase(), u.salt)) !== u.secretHash) { toast('Ошибка сброса'); return; }
       const salt = Math.random().toString(36).slice(2, 10);
