@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Админ Абьюз Geometry Dash на 2 часа, Рулетка и ±1B/±100B)
+# Социальная сеть tc.com (Добавлена игра BloxdCraft 3D / Minecraft-TC)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -150,8 +150,8 @@
     const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
     const SYNC_CHANNEL = 'tc_com_firebase_2026_v1';
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
-    const ABUSE_DURATION_MS = 2 * 60 * 60 * 1000; // 2 часа
-    const ABUSE_COIN_CAP = 100000; // Лимит фарма до 100 000 монет за ивент
+    const ABUSE_DURATION_MS = 2 * 60 * 60 * 1000;
+    const ABUSE_COIN_CAP = 100000;
     let OWNER_HASH = '', activeGameLoop = null, fbStream = null, giftTargetId = '';
     const wavCache = {};
 
@@ -281,9 +281,6 @@
     }
     function saveDB() { try { setStore('tc_db_' + SYNC_CHANNEL, JSON.stringify(db)); } catch (e) {} }
 
-    // ========================================================================
-    // ЕДИНЫЙ ПОСТОЯННЫЙ СЕРВЕР FIREBASE REALTIME DATABASE
-    // ========================================================================
     function setSrvState(ok, errTxt = '') {
       state.srvOk = ok;
       const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
@@ -424,9 +421,6 @@
       if (path) { try { await fbWritePath(path, val); } catch (e) {} }
     }
 
-    // ========================================================================
-    // АДМИН АБЬЮЗ (ТОЛЬКО СОЗДАТЕЛЬ): GEOMETRY DASH НА 2 ЧАСА ДО 100 000 МОНЕТ
-    // ========================================================================
     async function toggleAdminAbuse() {
       if (!isOwner(state.me)) return;
       if (isAbuseLive()) {
@@ -452,9 +446,6 @@
       </div>`;
     }
 
-    // ========================================================================
-    // ВИЗУАЛЬНЫЕ ПИТОМЦЫ (SVG + ОДЕЖДА + ПРОКАЧКА + БОНУСЫ) И ПОДАРКИ
-    // ========================================================================
     function getUserPet(u) {
       const sp = PET_SPECIES.find(s => s.id === (u?.activePet || 'fox')) || PET_SPECIES[0];
       const lvl = Math.max(1, u?.petLvl || 1);
@@ -745,18 +736,18 @@
     async function saveProfile() { const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImg(f) : (state.me.avatar || ''); await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), bgCss:document.getElementById('eBg').value, cardCss:document.getElementById('eCard').value, profileMusic:document.getElementById('eMusic').value, avatar, updatedAt:Date.now() }); applyProfileTheme(state.me); closeModal('editModal'); }
 
     // ========================================================================
-    // ИГРЫ: БАСТИОН 2.0, НЕО-СИТИ, РУЛЕТКА КАЗИНО И GEOMETRY DASH (АДМИН АБЬЮЗ)
+    // ИГРЫ: БАСТИОН 2.0, НЕО-СИТИ, BLOXDCRAFT 3D (MINECRAFT-TC), РУЛЕТКА И ГД
     // ========================================================================
     function gamesHtml() {
       const abuseTab = isAbuseLive() ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#dc2626,#9333ea);" onclick="state.gameTab='gd_abuse';render()">⚡ Geometry Dash (Абьюз)</button>` : '';
-      return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;flex-wrap:wrap;">${abuseTab}<button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='roulette';render()">🎰 Рулетка Казино</button></div></div></div><div id="gStage"></div>`;
+      return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;flex-wrap:wrap;">${abuseTab}<button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='minecraft';render()">⛏️ BloxdCraft 3D</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='roulette';render()">🎰 Рулетка Казино</button></div></div></div><div id="gStage"></div>`;
     }
 
     async function spinRoulette(betType) {
       const bet = Math.floor(Number(document.getElementById('rBet')?.value || 0));
       if (bet < 10) { toast('Минимальная ставка 10 🪙'); return; }
       if ((state.me.coins || 0) < bet) { toast('Недостаточно монет!'); return; }
-      const num = Math.floor(Math.random() * 37); // 0 - Зелёное, нечёт - Красное, чёт - Чёрное
+      const num = Math.floor(Math.random() * 37);
       const color = num === 0 ? 'green' : (num % 2 === 1 ? 'red' : 'black');
       let mult = 0;
       if (betType === 'green' && color === 'green') mult = 14;
@@ -770,7 +761,14 @@
 
     function mountGame(t) {
       const st = document.getElementById('gStage'); if (!st) return;
-      if (t === 'neocity') { st.innerHTML = `<div class="card"><iframe src="https://timer-com.github.io/neo-sity-10/" style="width:100%;height:540px;border:none;border-radius:9px;"></iframe></div>`; return; }
+      if (t === 'neocity') {
+        st.innerHTML = `<div class="card"><iframe src="https://timer-com.github.io/neo-sity-10/" style="width:100%;height:560px;border:none;border-radius:9px;" allowfullscreen></iframe></div>`;
+        return;
+      }
+      if (t === 'minecraft') {
+        st.innerHTML = `<div class="card"><div class="ctitle"><span>⛏️ BloxdCraft 3D (Minecraft-TC)</span><a href="https://timer-com.github.io/minecraft-TC/" target="_blank" class="btn btn-sec btn-sm">↗ На весь экран</a></div><iframe src="https://timer-com.github.io/minecraft-TC/" style="width:100%;height:580px;border:none;border-radius:9px;" allow="pointer-lock; fullscreen" allowfullscreen></iframe></div>`;
+        return;
+      }
 
       if (t === 'roulette') {
         const res = state.rouletteRes;
@@ -848,20 +846,17 @@
               c.x -= 6.2;
               if (!c.got && Math.hypot(109 - c.x, py + 14 - c.y) < 24) {
                 c.got = true;
-                runCoins += 250; // Быстрый фарм на Админ Абьюзе
+                runCoins += 250;
                 if (runCoins >= 1000) { bankGdCoins(runCoins); runCoins = 0; }
               }
             }
             coins = coins.filter(c => !c.got && c.x > -20);
           }
 
-          // Шипы
           ctx.fillStyle = '#f43f5e';
           for (const o of obs) { ctx.beginPath(); ctx.moveTo(o.x, 214); ctx.lineTo(o.x + o.w / 2, 214 - o.h); ctx.lineTo(o.x + o.w, 214); ctx.fill(); }
-          // Монеты
           ctx.fillStyle = '#facc15';
           for (const c of coins) { ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, 7); ctx.fill(); }
-          // Кубик ГД
           ctx.save(); ctx.translate(109, py + 14); ctx.rotate(rot * Math.PI / 180);
           ctx.fillStyle = '#22d3ee'; ctx.fillRect(-14, -14, 28, 28);
           ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(-14, -14, 28, 28);
