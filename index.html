@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Добавлена игра BloxdCraft 3D / Minecraft-TC)
+# Социальная сеть tc.com (Магазин игр tc.com Store наподобие Steam)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -33,7 +33,7 @@
     .ctitle { font-size:15px; font-weight:800; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:7px; flex-wrap:wrap; }
     .btn { background:var(--grad); color:#fff; border:none; padding:6px 11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
     .btn:disabled { opacity:0.45; cursor:not-allowed; }
-    .btn-sec { background:#ede9fe; color:#5b21b6; } .btn-gray { background:#f1f5f9; color:var(--sec); } .btn-danger { background:#ffe4e6; color:#e11d48; } .btn-sm { padding:4px 8px; font-size:12px; }
+    .btn-sec { background:#ede9fe; color:#5b21b6; } .btn-gray { background:#f1f5f9; color:var(--sec); } .btn-danger { background:#ffe4e6; color:#e11d48; } .btn-green { background:#16a34a; color:#fff; } .btn-sm { padding:4px 8px; font-size:12px; }
     input, textarea, select { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:8px; font-size:13px; outline:none; background:#fff; }
     .fg { margin-bottom:7px; }
     .auth-grid { max-width:820px; margin:20px auto; padding:0 12px; display:grid; grid-template-columns:1fr 370px; gap:18px; }
@@ -53,6 +53,7 @@
     .bdg-ach { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-size:11px; font-weight:700; padding:2px 6px; border-radius:8px; margin:2px 3px 0 0; }
     .pet-box { display:inline-flex; align-items:center; justify-content:center; border-radius:16px; background:radial-gradient(circle,#fff,#e0e7ff); border:2px solid #c7d2fe; flex-shrink:0; }
     .abuse-banner { background:linear-gradient(90deg,#dc2626,#9333ea,#2563eb); color:#fff; padding:8px 12px; border-radius:10px; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:800; box-shadow:0 4px 14px rgba(220,38,38,0.28); }
+    .steam-card { background:linear-gradient(145deg,#171a21,#1b2838); color:#c7d5e0; border-radius:11px; padding:11px; border:1px solid #2a475e; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
     @media (max-width:768px) { .wrap,.auth-grid,.chat-box{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} }
   </style>
 </head>
@@ -73,8 +74,8 @@
   <div id="authView" class="auth-grid" style="display:none;">
     <div>
       <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — единая социальная сеть</h1>
-      <p style="color:var(--sec);margin-bottom:10px;">Визуальные питомцы с одеждой и баффами, элитные подарки друзьям, Стена города, Вопросы дня, игры и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: мгновенная синхронизация между всеми устройствами</li><li>🐾 <strong>8 видов питомцев</strong>: одевай, прокачивай уровень и получай бонусы к доходу монет</li><li>🎁 <strong>Подарки друзьям</strong>: от стикеров до легендарных артефактов за 1 000 000 и 1 000 000 000 🪙</li><li>🧱 <strong>Стена города</strong> и <strong>🎭 Вопрос дня</strong></li></ul></div>
+      <p style="color:var(--sec);margin-bottom:10px;">Визуальные питомцы с одеждой и баффами, магазин игр tc.com Store наподобие Steam, элитные подарки друзьям, Стена города и музыка <strong>Justice</strong>.</p>
+      <div class="card"><strong>💎 Экономика и фишки:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: мгновенная синхронизация между всеми устройствами</li><li>🎮 <strong>tc.com Store (Steam)</strong>: покупай игры за монеты и запускай их в своей библиотеке</li><li>🐾 <strong>8 видов питомцев</strong>: одевай, прокачивай уровень и получай бонусы к доходу монет</li><li>🎁 <strong>Подарки друзьям</strong>: от стикеров до легендарных артефактов за 1 000 000 и 1 000 000 000 🪙</li></ul></div>
     </div>
     <div>
       <div class="card">
@@ -106,7 +107,7 @@
       <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Профиль</div>
       <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента и Стена</div>
       <div class="nav" id="n-pet" onclick="nav('pet')">🐾 Питомец и Бутик</div>
-      <div class="nav" id="n-games" onclick="nav('games')">🎮 Игры</div>
+      <div class="nav" id="n-games" onclick="nav('games')">🎮 tc.com Store</div>
       <div class="nav" id="n-messages" onclick="nav('messages')">💬 Чаты</div>
       <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
       <div class="nav" id="n-market" onclick="nav('market')">🛍️ Барахолка</div>
@@ -163,6 +164,15 @@
       user:   { rank:0, label:'Участник', badge:'' }
     };
 
+    // Базовый каталог игр tc.com Store (наподобие Steam)
+    const BASE_GAMES = [
+      { id:'g_bastion',   title:'🏰 Бастион 2.0',       genre:'Стратегия • Tower Defense', desc:'Строй лазерные турели и защищай цитадель от волн врагов.', price:0,          mode:'bastion',   url:'' },
+      { id:'g_roulette',  title:'🎰 Рулетка Казино',    genre:'Азарт • Монеты',            desc:'Испытай удачу: красное, чёрное или зеро x14.', price:0,          mode:'roulette',  url:'' },
+      { id:'g_neocity',   title:'🌆 Нео-Сити',          genre:'Градостроитель • Киберпанк',desc:'Построй мегаполис будущего, управляй энергией и бюджетом.', price:1000000,    mode:'iframe',    url:'https://timer-com.github.io/neo-sity-10/' },
+      { id:'g_minecraft', title:'⛏️ BloxdCraft 3D',     genre:'Песочница • Выживание',     desc:'Бесконечный воксельный 3D-мир с крафтом, блоками и строительством.', price:25000000,   mode:'iframe',    url:'https://timer-com.github.io/minecraft-TC/' },
+      { id:'g_cyberarena',title:'⚔️ Кибер-Арена',       genre:'Экшен • Шутер Арена',       desc:'Динамичная арена против кибер-дронов с прокачкой оружия и комбо.', price:1000000000, mode:'cyberarena',url:'' }
+    ];
+
     const PET_SPECIES = [
       { id:'fox',     name:'Кибер-Лис',       body:'#f97316', ear:'#ea580c', perk:'+15% к XP за посты', xpMult:1.15, coinBonus:0, price:0 },
       { id:'cat',     name:'Нео-Кот',         body:'#6366f1', ear:'#4338ca', perk:'+1 🪙 бонус к активностям', xpMult:1, coinBonus:1, price:2500 },
@@ -218,8 +228,8 @@
     const BAD_RX = [/хуй|хуе|пизд|ебат|ебл|ёб|бляд|сука|мудак|пидор|гандон|шлюх|смерт|fuck|shit|bitch|cunt|dick|cock|whore|nigger|porn|death|kill/i];
     const hasBadWords = t => BAD_RX.some(rx => rx.test(String(t||'').toLowerCase()));
 
-    let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{}, abuse:{ active:false, endsAt:0, id:'' } };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5', rouletteRes:null };
+    let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, games:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{}, abuse:{ active:false, endsAt:0, id:'' } };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, activeGameId:'', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5', rouletteRes:null };
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -272,10 +282,10 @@
     async function initDB() {
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
       try { const raw = getStore('tc_db_' + SYNC_CHANNEL); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
-      ['users','posts','msgs','videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
+      ['users','posts','msgs','videos','products','games','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
       if (!db.abuse || typeof db.abuse !== 'object') db.abuse = { active:false, endsAt:0, id:'' };
-      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, role:'owner', avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:2500, coins:2000000000, owned:[], pets:['fox','dragon','phoenix'], activePet:'phoenix', petLvl:10, petHat:'hat_crown', petAcc:'acc_aura', gifts:[], frame:'fr-gold', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      const welcome = 'Добро пожаловать в tc.com! Прокачивай визуальных питомцев, одевай их в бутике, дари друзьям легендарные подарки и общайся на едином сервере Firebase.';
+      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, role:'owner', avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:2500, coins:2000000000, owned:[], ownedGames:[], pets:['fox','dragon','phoenix'], activePet:'phoenix', petLvl:10, petHat:'hat_crown', petAcc:'acc_aura', gifts:[], frame:'fr-gold', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
+      const welcome = 'Добро пожаловать в tc.com! Заходи в tc.com Store, покупай топовые игры за монеты, прокачивай визуальных питомцев и дари друзьям легендарные подарки.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
       saveDB();
     }
@@ -329,6 +339,9 @@
       for (const [prid, rpr] of Object.entries(remote.products || {})) {
         if (rpr?.id && !db.products[prid]) { db.products[prid] = rpr; changed = true; }
       }
+      for (const [gmId, rgm] of Object.entries(remote.games || {})) {
+        if (rgm?.id && !db.games[gmId]) { db.games[gmId] = rgm; changed = true; }
+      }
       for (const [wk, rw] of Object.entries(remote.wall || {})) {
         if (rw?.key && (!db.wall[wk] || (rw.updatedAt || 0) > (db.wall[wk].updatedAt || 0))) { db.wall[wk] = rw; changed = true; }
       }
@@ -359,7 +372,7 @@
         else {
           const changed = mergeRemoteDB(remote);
           if (!remote.users?.[OWNER_ID]) await fbWritePath(`tc_data/users/${OWNER_ID}`, db.users[OWNER_ID]);
-          if (changed && state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
+          if (changed && state.me && !(state.view === 'games' && state.activeGameId) && !(state.view === 'music' && state.activeTrackId)) render();
         }
         setSrvState(true);
         return true;
@@ -409,6 +422,8 @@
         db.videos[payload.id] = payload; path = `tc_data/videos/${payload.id}`; val = payload;
       } else if (type === 'PRODUCT' && payload?.id) {
         db.products[payload.id] = payload; path = `tc_data/products/${payload.id}`; val = payload;
+      } else if (type === 'GAME' && payload?.id) {
+        db.games[payload.id] = payload; path = `tc_data/games/${payload.id}`; val = payload;
       } else if (type === 'WALL' && payload?.key) {
         db.wall[payload.key] = payload; path = `tc_data/wall/${payload.key}`; val = payload;
       } else if (type === 'CONFESS' && payload?.id) {
@@ -417,7 +432,7 @@
         db.msgs[payload.id] = payload; path = `tc_data/msgs/${payload.id}`; val = payload;
       }
       saveDB();
-      if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
+      if (state.me && !(state.view === 'games' && state.activeGameId) && !(state.view === 'music' && state.activeTrackId)) render();
       if (path) { try { await fbWritePath(path, val); } catch (e) {} }
     }
 
@@ -430,7 +445,7 @@
         const now = Date.now();
         await pubEvt('ABUSE', { active:true, endsAt:now + ABUSE_DURATION_MS, id:gid('ab'), updatedAt:now });
         toast('⚡ АДМИН АБЬЮЗ ЗАПУЩЕН НА 2 ЧАСА! Geometry Dash открыт для всех!');
-        state.gameTab = 'gd_abuse';
+        state.activeGameId = 'g_gd_abuse';
         nav('games');
       }
       syncHeader();
@@ -442,7 +457,7 @@
       const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
       return `<div class="abuse-banner">
         <div>⚡ ИДЁТ АДМИН АБЬЮЗ! Geometry Dash: нафармлено ${fmtNum(farmed)} / 100 000 🪙 (осталось ${remMin} мин.)</div>
-        <button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="state.gameTab='gd_abuse';nav('games')">▶️ Играть в Geometry Dash</button>
+        <button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="state.activeGameId='g_gd_abuse';nav('games')">▶️ Играть в Geometry Dash</button>
       </div>`;
     }
 
@@ -602,7 +617,7 @@
       setInterval(() => {
         if (db.abuse?.active && (db.abuse.endsAt || 0) <= Date.now()) {
           db.abuse.active = false; saveDB();
-          if (state.me) { syncHeader(); if (state.view === 'games' && state.gameTab === 'gd_abuse') { state.gameTab = 'bastion'; render(); } }
+          if (state.me) { syncHeader(); if (state.view === 'games' && state.activeGameId === 'g_gd_abuse') { state.activeGameId = ''; render(); } }
         }
         pullFromFirebase();
       }, 6000);
@@ -631,7 +646,7 @@
       if (!name || un.length < 3 || pass.length < 6 || !sec || hasBadWords(name) || hasBadWords(un) || Object.values(db.users).some(u => normUser(u.username) === un)) { toast('Проверьте поля (или логин занят / цензура)'); return; }
       const salt = Math.random().toString(36).slice(2, 10), id = gid('u'), now = Date.now();
       const achs = Object.keys(db.users).length <= 100 ? ['🚀 Первопроходец'] : [];
-      const u = { id, name, username:un, role:'user', salt, passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, avatar:'', status:'Новый участник tc.com', city, regIp:state.regVerified.ip, regGeo:state.regVerified.geo, regLat:state.regVerified.lat, regLon:state.regVerified.lon, xp:20, coins:5, owned:[], pets:['fox'], activePet:'fox', petLvl:1, petHat:'', petAcc:'', gifts:[], frame:'', nameColor:'', achs, createdAt:now, updatedAt:now };
+      const u = { id, name, username:un, role:'user', salt, passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, avatar:'', status:'Новый участник tc.com', city, regIp:state.regVerified.ip, regGeo:state.regVerified.geo, regLat:state.regVerified.lat, regLon:state.regVerified.lon, xp:20, coins:5, owned:[], ownedGames:[], pets:['fox'], activePet:'fox', petLvl:1, petHat:'', petAcc:'', gifts:[], frame:'', nameColor:'', achs, createdAt:now, updatedAt:now };
       state.uid = id; setStore('tc_uid', id); enterApp(u); await pubEvt('USER', u);
     }
     async function confirmSecReset() {
@@ -677,7 +692,7 @@
       if (state.view === 'feed') m.innerHTML = ban + wallAndConfessHtml() + postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned?1:0)-(a.pinned?1:0) || b.createdAt - a.createdAt));
       else if (state.view === 'pet') m.innerHTML = ban + petAndShopHtml();
       else if (state.view === 'profile') m.innerHTML = ban + profileHtml(state.param || state.me.id);
-      else if (state.view === 'games') { m.innerHTML = ban + gamesHtml(); mountGame(state.gameTab); }
+      else if (state.view === 'games') { m.innerHTML = ban + steamStoreHtml(); if (state.activeGameId) mountGame(state.activeGameId); }
       else if (state.view === 'messages') m.innerHTML = ban + chatHtml();
       else if (state.view === 'videos') m.innerHTML = ban + videosHtml();
       else if (state.view === 'market') m.innerHTML = ban + marketHtml();
@@ -736,11 +751,100 @@
     async function saveProfile() { const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImg(f) : (state.me.avatar || ''); await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), bgCss:document.getElementById('eBg').value, cardCss:document.getElementById('eCard').value, profileMusic:document.getElementById('eMusic').value, avatar, updatedAt:Date.now() }); applyProfileTheme(state.me); closeModal('editModal'); }
 
     // ========================================================================
-    // ИГРЫ: БАСТИОН 2.0, НЕО-СИТИ, BLOXDCRAFT 3D (MINECRAFT-TC), РУЛЕТКА И ГД
+    // TC.COM STORE (МАГАЗИН И БИБЛИОТЕКА ИГР НАПОДОБИЕ STEAM)
     // ========================================================================
-    function gamesHtml() {
-      const abuseTab = isAbuseLive() ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#dc2626,#9333ea);" onclick="state.gameTab='gd_abuse';render()">⚡ Geometry Dash (Абьюз)</button>` : '';
-      return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;flex-wrap:wrap;">${abuseTab}<button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='minecraft';render()">⛏️ BloxdCraft 3D</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='roulette';render()">🎰 Рулетка Казино</button></div></div></div><div id="gStage"></div>`;
+    function getAllGames() {
+      const custom = Object.values(db.games || {});
+      return [...BASE_GAMES, ...custom];
+    }
+
+    function isGameUnlocked(game) {
+      if (!game) return false;
+      if (game.id === 'g_gd_abuse') return isAbuseLive();
+      if (isOwner(state.me) || (game.price || 0) <= 0) return true;
+      return (state.me.ownedGames || []).includes(game.id);
+    }
+
+    async function buyGame(gameId) {
+      const g = getAllGames().find(x => x.id === gameId);
+      if (!g || isGameUnlocked(g)) return;
+      if ((state.me.coins || 0) < g.price) {
+        toast(`Недостаточно монет! Нужно ${fmtNum(g.price)} 🪙`);
+        return;
+      }
+      const nextOwned = [...new Set([...(state.me.ownedGames || []), g.id])];
+      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, ownedGames:nextOwned, updatedAt:Date.now() });
+      state.activeGameId = g.id;
+      toast(`🎮 Игра «${g.title}» куплена и добавлена в вашу библиотеку!`);
+    }
+
+    function launchGame(gameId) {
+      if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; }
+      state.activeGameId = gameId;
+      render();
+    }
+
+    function closeGameStage() {
+      if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; }
+      state.activeGameId = '';
+      render();
+    }
+
+    async function addStoreGame() {
+      if (!isOwner(state.me)) return;
+      const title = document.getElementById('sgTitle')?.value.trim();
+      const url = document.getElementById('sgUrl')?.value.trim();
+      const desc = document.getElementById('sgDesc')?.value.trim() || 'Эксклюзивная игра в каталоге tc.com Store.';
+      const price = Math.max(0, Math.floor(Number(document.getElementById('sgPrice')?.value || 0)));
+      if (!title || !url) { toast('Укажите название и ссылку на игру'); return; }
+      const id = gid('gm');
+      await pubEvt('GAME', { id, title, genre:'tc.com Store • Веб-игра', desc, price, mode:'iframe', url, createdAt:Date.now() });
+      toast(`✅ Игра «${title}» добавлена в магазин tc.com Store!`);
+    }
+
+    function steamStoreHtml() {
+      const all = getAllGames();
+      const ownerForm = isOwner(state.me) ? `<div class="card" style="background:#fff7ed;border:1px solid #fed7aa;">
+        <div class="ctitle">👑 Добавить новую игру по ссылке в tc.com Store</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input id="sgTitle" placeholder="Название игры (например: 🚀 Космо-Рейнджер)" />
+          <input id="sgUrl" placeholder="Ссылка https://..." />
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:6px;">
+          <input id="sgDesc" placeholder="Короткое описание игры" />
+          <input type="number" id="sgPrice" placeholder="Цена в 🪙 (0 = бесплатно)" value="1000000" />
+          <button class="btn btn-sm" onclick="addStoreGame()">+ В магазин</button>
+        </div>
+      </div>` : '';
+
+      const abuseCard = isAbuseLive() ? `<div class="steam-card" style="border-color:#ef4444;background:linear-gradient(145deg,#3b0764,#7f1d1d);">
+        <div><div style="font-size:11px;color:#fca5a5;font-weight:700;">⚡ ВРЕМЕННЫЙ ИВЕНТ • АДМИН АБЬЮЗ</div><strong style="font-size:16px;color:#fff;">Geometry Dash (Фарм до 100 000 🪙)</strong><p style="font-size:12px;margin-top:4px;">Доступно всем во время Админ Абьюза!</p></div>
+        <button class="btn btn-sm" style="background:#facc15;color:#0f172a;justify-content:center;" onclick="launchGame('g_gd_abuse')">▶️ ИГРАТЬ СЕЙЧАС</button>
+      </div>` : '';
+
+      const cards = all.map(g => {
+        const unlocked = isGameUnlocked(g);
+        const priceTxt = (g.price || 0) <= 0 ? 'Бесплатно' : `${fmtNum(g.price)} 🪙`;
+        const actionBtn = unlocked
+          ? `<button class="btn btn-green btn-sm" style="width:100%;justify-content:center;" onclick="launchGame('${g.id}')">▶️ ИГРАТЬ (В библиотеке)</button>`
+          : `<button class="btn btn-sm" style="width:100%;justify-content:center;" onclick="buyGame('${g.id}')">🛒 Купить за ${fmtNum(g.price)} 🪙</button>`;
+        return `<div class="steam-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span style="font-size:11px;color:#66c0f4;font-weight:700;">${esc(g.genre || 'Игра')}</span><span style="font-size:11px;background:${unlocked?'#14532d':'#2a475e'};color:${unlocked?'#86efac':'#fff'};padding:2px 7px;border-radius:6px;font-weight:700;">${unlocked ? '✓ В библиотеке' : priceTxt}</span></div>
+            <div style="font-size:16px;font-weight:900;color:#fff;margin-top:4px;">${esc(g.title)}</div>
+            <div style="font-size:12px;color:#acb2b8;margin-top:4px;line-height:1.4;">${esc(g.desc || '')}</div>
+          </div>
+          ${actionBtn}
+        </div>`;
+      }).join('');
+
+      return `<div class="card" style="background:linear-gradient(135deg,#171a21,#1b2838);color:#fff;">
+        <div class="ctitle" style="margin-bottom:4px;"><span>🎮 tc.com Store — Игровой магазин и библиотека</span><span style="font-size:12px;color:#66c0f4;">Ваш баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></span></div>
+        <div style="font-size:12px;color:#acb2b8;">Покупай игры за монеты, чтобы навсегда открыть доступ в свою библиотеку!</div>
+      </div>
+      ${ownerForm}
+      <div id="gStage"></div>
+      <div class="grid-2">${abuseCard}${cards}</div>`;
     }
 
     async function spinRoulette(betType) {
@@ -759,22 +863,90 @@
       toast(win > 0 ? `🎰 Выпало ${num} (${color === 'green' ? '🟢 0' : color === 'red' ? '🔴' : '⚫'})! Выигрыш: +${fmtNum(win)} 🪙` : `🎰 Выпало ${num} (${color === 'green' ? '🟢 0' : color === 'red' ? '🔴' : '⚫'}). Ставка не сыграла.`);
     }
 
-    function mountGame(t) {
+    function mountGame(gameId) {
       const st = document.getElementById('gStage'); if (!st) return;
-      if (t === 'neocity') {
-        st.innerHTML = `<div class="card"><iframe src="https://timer-com.github.io/neo-sity-10/" style="width:100%;height:560px;border:none;border-radius:9px;" allowfullscreen></iframe></div>`;
-        return;
-      }
-      if (t === 'minecraft') {
-        st.innerHTML = `<div class="card"><div class="ctitle"><span>⛏️ BloxdCraft 3D (Minecraft-TC)</span><a href="https://timer-com.github.io/minecraft-TC/" target="_blank" class="btn btn-sec btn-sm">↗ На весь экран</a></div><iframe src="https://timer-com.github.io/minecraft-TC/" style="width:100%;height:580px;border:none;border-radius:9px;" allow="pointer-lock; fullscreen" allowfullscreen></iframe></div>`;
+      if (gameId === 'g_gd_abuse') {
+        if (!isAbuseLive()) { state.activeGameId = ''; render(); return; }
+        const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
+        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;border:2px solid #ef4444;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px;">
+            <strong>⚡ Geometry Dash — АДМИН АБЬЮЗ (Клик / Пробел — прыжок)</strong>
+            <div style="display:flex;align-items:center;gap:8px;"><span id="gdFarmLbl" style="color:#facc15;font-weight:800;">Нафармлено: ${fmtNum(farmed)} / 100 000 🪙</span><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div>
+          </div>
+          <canvas id="gdCv" width="720" height="260" style="width:100%;background:#050811;border-radius:8px;cursor:pointer;"></canvas>
+        </div>`;
+        const cv = document.getElementById('gdCv'), ctx = cv.getContext('2d');
+        let py = 186, vy = 0, rot = 0, obs = [], coins = [], runCoins = 0, tick = 0, dead = false;
+        const jump = () => { if (dead) { dead = false; obs = []; coins = []; runCoins = 0; py = 186; vy = 0; return; } if (py >= 185) vy = -11.5; };
+        cv.onclick = jump;
+        window.onkeydown = e => { if (e.code === 'Space' && state.view === 'games' && state.activeGameId === 'g_gd_abuse') { e.preventDefault(); jump(); } };
+
+        async function bankGdCoins(add) {
+          if (!isAbuseLive() || add <= 0) return;
+          const curAbuse = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
+          const realAdd = Math.max(0, Math.min(add, ABUSE_COIN_CAP - curAbuse));
+          if (realAdd <= 0) return;
+          const nextAbuse = curAbuse + realAdd;
+          const lbl = document.getElementById('gdFarmLbl');
+          if (lbl) lbl.textContent = `Нафармлено: ${fmtNum(nextAbuse)} / 100 000 🪙`;
+          await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) + realAdd, abuseId:db.abuse.id, abuseCoins:nextAbuse, updatedAt:Date.now() });
+        }
+
+        function gdLoop() {
+          if (state.view !== 'games' || state.activeGameId !== 'g_gd_abuse' || !isAbuseLive()) return;
+          tick++;
+          ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 260);
+          ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 214, 720, 46);
+          ctx.strokeStyle = '#6366f1'; ctx.beginPath(); ctx.moveTo(0, 214); ctx.lineTo(720, 214); ctx.stroke();
+          if (!dead) {
+            vy += 0.65; py += vy;
+            if (py >= 186) { py = 186; vy = 0; rot = Math.round(rot / 90) * 90; } else rot += 6;
+            if (tick % 65 === 0) obs.push({ x:730, w:24, h:28 });
+            if (tick % 28 === 0) coins.push({ x:730, y:125 + Math.random() * 55 });
+            for (const o of obs) {
+              o.x -= 6.2;
+              if (95 + 24 > o.x + 5 && 95 < o.x + o.w - 5 && py + 28 > 214 - o.h + 4) { dead = true; if (runCoins > 0) { bankGdCoins(runCoins); runCoins = 0; } }
+            }
+            obs = obs.filter(o => o.x > -30);
+            for (const c of coins) {
+              c.x -= 6.2;
+              if (!c.got && Math.hypot(109 - c.x, py + 14 - c.y) < 24) { c.got = true; runCoins += 250; if (runCoins >= 1000) { bankGdCoins(runCoins); runCoins = 0; } }
+            }
+            coins = coins.filter(c => !c.got && c.x > -20);
+          }
+          ctx.fillStyle = '#f43f5e';
+          for (const o of obs) { ctx.beginPath(); ctx.moveTo(o.x, 214); ctx.lineTo(o.x + o.w / 2, 214 - o.h); ctx.lineTo(o.x + o.w, 214); ctx.fill(); }
+          ctx.fillStyle = '#facc15';
+          for (const c of coins) { ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, 7); ctx.fill(); }
+          ctx.save(); ctx.translate(109, py + 14); ctx.rotate(rot * Math.PI / 180);
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(-14, -14, 28, 28); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(-14, -14, 28, 28);
+          ctx.restore();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`В кармане забега: +${fmtNum(runCoins)} 🪙`, 14, 24);
+          if (dead) { ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('💥 Столкновение! Нажми на экран для нового забега', 140, 120); }
+          activeGameLoop = requestAnimationFrame(gdLoop);
+        }
+        activeGameLoop = requestAnimationFrame(gdLoop);
         return;
       }
 
-      if (t === 'roulette') {
+      const g = getAllGames().find(x => x.id === gameId);
+      if (!g) return;
+      if (!isGameUnlocked(g)) {
+        toast(`Сначала купите игру «${g.title}» за ${fmtNum(g.price)} 🪙!`);
+        state.activeGameId = '';
+        return;
+      }
+
+      if (g.mode === 'iframe') {
+        st.innerHTML = `<div class="card" style="border:2px solid #4f46e5;"><div class="ctitle"><span>${esc(g.title)}</span><div style="display:flex;gap:6px;"><a href="${esc(g.url)}" target="_blank" class="btn btn-sec btn-sm">↗ На весь экран</a><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div></div><iframe src="${esc(g.url)}" style="width:100%;height:580px;border:none;border-radius:9px;" allow="pointer-lock; fullscreen" allowfullscreen></iframe></div>`;
+        return;
+      }
+
+      if (g.mode === 'roulette') {
         const res = state.rouletteRes;
         const badge = res ? `<div style="padding:10px;border-radius:10px;background:#1e293b;color:#fff;margin-bottom:10px;text-align:center;font-size:15px;font-weight:800;">Выпало число: <span style="font-size:22px;color:${res.color==='green'?'#22c55e':res.color==='red'?'#ef4444':'#cbd5e1'};">${res.num}</span> • ${res.win > 0 ? `🎉 Выигрыш +${fmtNum(res.win)} 🪙` : `Проигрыш -${fmtNum(res.bet)} 🪙`}</div>` : '';
         st.innerHTML = `<div class="card" style="background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff;">
-          <div class="ctitle"><span>🎰 Рулетка Казино tc.com</span><span>Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></span></div>
+          <div class="ctitle"><span>🎰 Рулетка Казино tc.com</span><div style="display:flex;align-items:center;gap:8px;"><span>Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></span><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div></div>
           ${badge}
           <div class="fg"><label style="font-size:12px;color:#cbd5e1;">Сумма ставки (🪙)</label><input type="number" id="rBet" value="100" min="10" style="background:#1e293b;color:#fff;border-color:#334155;"/></div>
           <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
@@ -793,90 +965,53 @@
         return;
       }
 
-      if (t === 'gd_abuse') {
-        if (!isAbuseLive()) { state.gameTab = 'bastion'; render(); return; }
-        const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
-        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px;">
-            <strong>⚡ Geometry Dash — АДМИН АБЬЮЗ (Клик / Пробел — прыжок)</strong>
-            <span id="gdFarmLbl" style="color:#facc15;font-weight:800;">Нафармлено: ${fmtNum(farmed)} / 100 000 🪙</span>
-          </div>
-          <canvas id="gdCv" width="720" height="260" style="width:100%;background:#050811;border-radius:8px;cursor:pointer;"></canvas>
-        </div>`;
-        const cv = document.getElementById('gdCv'), ctx = cv.getContext('2d');
-        let py = 186, vy = 0, rot = 0, obs = [], coins = [], runCoins = 0, tick = 0, dead = false;
-        const jump = () => { if (dead) { dead = false; obs = []; coins = []; runCoins = 0; py = 186; vy = 0; return; } if (py >= 185) vy = -11.5; };
-        cv.onclick = jump;
-        window.onkeydown = e => { if (e.code === 'Space' && state.view === 'games' && state.gameTab === 'gd_abuse') { e.preventDefault(); jump(); } };
-
-        async function bankGdCoins(add) {
-          if (!isAbuseLive() || add <= 0) return;
-          const curAbuse = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
-          const realAdd = Math.max(0, Math.min(add, ABUSE_COIN_CAP - curAbuse));
-          if (realAdd <= 0) return;
-          const nextAbuse = curAbuse + realAdd;
-          const lbl = document.getElementById('gdFarmLbl');
-          if (lbl) lbl.textContent = `Нафармлено: ${fmtNum(nextAbuse)} / 100 000 🪙`;
-          await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) + realAdd, abuseId:db.abuse.id, abuseCoins:nextAbuse, updatedAt:Date.now() });
-        }
-
-        function gdLoop() {
-          if (state.view !== 'games' || state.gameTab !== 'gd_abuse' || !isAbuseLive()) return;
+      if (g.mode === 'cyberarena') {
+        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;border:2px solid #ec4899;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><strong>⚔️ Кибер-Арена (Клик по врагам — лазерный выстрел!)</strong><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div><canvas id="caCv" width="720" height="300" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
+        const cv = document.getElementById('caCv'), ctx = cv.getContext('2d');
+        let score = 0, hp = 100, bots = [], beams = [], tick = 0;
+        cv.onclick = e => {
+          if (hp <= 0) { score = 0; hp = 100; bots = []; return; }
+          const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (720 / r.width), y = (e.clientY - r.top) * (300 / r.height);
+          beams.push({ x1:360, y1:150, x2:x, y2:y, ttl:8 });
+          for (const b of bots) { if (Math.hypot(b.x - x, b.y - y) < 28) { b.hp -= 50; if (b.hp <= 0) score += 100; } }
+        };
+        function caLoop() {
+          if (state.view !== 'games' || state.activeGameId !== g.id) return;
           tick++;
-          ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 260);
-          ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 214, 720, 46);
-          ctx.strokeStyle = '#6366f1'; ctx.beginPath(); ctx.moveTo(0, 214); ctx.lineTo(720, 214); ctx.stroke();
-
-          if (!dead) {
-            vy += 0.65; py += vy;
-            if (py >= 186) { py = 186; vy = 0; rot = Math.round(rot / 90) * 90; } else rot += 6;
-            if (tick % 65 === 0) obs.push({ x:730, w:24, h:28 });
-            if (tick % 28 === 0) coins.push({ x:730, y:125 + Math.random() * 55 });
-
-            for (const o of obs) {
-              o.x -= 6.2;
-              if (95 + 24 > o.x + 5 && 95 < o.x + o.w - 5 && py + 28 > 214 - o.h + 4) {
-                dead = true;
-                if (runCoins > 0) { bankGdCoins(runCoins); runCoins = 0; }
-              }
+          ctx.fillStyle = '#060913'; ctx.fillRect(0, 0, 720, 300);
+          ctx.strokeStyle = '#1e1b4b';
+          for (let gx = 0; gx < 720; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 300); ctx.stroke(); }
+          if (hp > 0) {
+            if (tick % 38 === 0) {
+              const ang = Math.random() * Math.PI * 2;
+              bots.push({ x:360 + Math.cos(ang) * 380, y:150 + Math.sin(ang) * 200, hp:50 });
             }
-            obs = obs.filter(o => o.x > -30);
-
-            for (const c of coins) {
-              c.x -= 6.2;
-              if (!c.got && Math.hypot(109 - c.x, py + 14 - c.y) < 24) {
-                c.got = true;
-                runCoins += 250;
-                if (runCoins >= 1000) { bankGdCoins(runCoins); runCoins = 0; }
-              }
+            for (const b of bots) {
+              const a = Math.atan2(150 - b.y, 360 - b.x);
+              b.x += Math.cos(a) * 1.9; b.y += Math.sin(a) * 1.9;
+              if (Math.hypot(360 - b.x, 150 - b.y) < 22) { hp = Math.max(0, hp - 15); b.hp = 0; }
             }
-            coins = coins.filter(c => !c.got && c.x > -20);
+            bots = bots.filter(b => b.hp > 0);
           }
-
-          ctx.fillStyle = '#f43f5e';
-          for (const o of obs) { ctx.beginPath(); ctx.moveTo(o.x, 214); ctx.lineTo(o.x + o.w / 2, 214 - o.h); ctx.lineTo(o.x + o.w, 214); ctx.fill(); }
-          ctx.fillStyle = '#facc15';
-          for (const c of coins) { ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, 7); ctx.fill(); }
-          ctx.save(); ctx.translate(109, py + 14); ctx.rotate(rot * Math.PI / 180);
-          ctx.fillStyle = '#22d3ee'; ctx.fillRect(-14, -14, 28, 28);
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(-14, -14, 28, 28);
-          ctx.restore();
-
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
-          ctx.fillText(`В кармане забега: +${fmtNum(runCoins)} 🪙 (сохраняется автоматически)`, 14, 24);
-          if (dead) { ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('💥 Столкновение! Нажми на экран для нового забега', 140, 120); }
-          activeGameLoop = requestAnimationFrame(gdLoop);
+          for (const bm of beams) { ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); bm.ttl--; }
+          beams = beams.filter(bm => bm.ttl > 0);
+          ctx.fillStyle = '#ec4899';
+          for (const b of bots) { ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); }
+          ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.arc(360, 150, 18, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`❤️ Щит: ${hp}% • 🏆 Очки: ${score}`, 14, 24);
+          if (hp <= 0) { ctx.fillStyle = '#facc15'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('💀 Арена проиграна! Кликни чтобы начать заново', 140, 155); }
+          activeGameLoop = requestAnimationFrame(caLoop);
         }
-        activeGameLoop = requestAnimationFrame(gdLoop);
+        activeGameLoop = requestAnimationFrame(caLoop);
         return;
       }
 
-      st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><strong>🏰 Бастион 2.0 (Клик — турель за 50💰)</strong><button class="btn btn-sm" id="bwBtn">⚔️ Старт волны</button></div><canvas id="bCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
+      st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><strong>🏰 Бастион 2.0 (Клик — турель за 50💰)</strong><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="bwBtn">⚔️ Старт волны</button><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div></div><canvas id="bCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
       const cv = document.getElementById('bCv'), ctx = cv.getContext('2d'); let gold = 150, hp = 100, wave = 1, towers = [], enemies = [], left = 0;
       document.getElementById('bwBtn').onclick = () => { if (!left && !enemies.length) left = 5 + wave * 2; };
       cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (720 / r.width), y = (e.clientY - r.top) * (280 / r.height); if (gold >= 50 && Math.abs(y - 140) > 22) { gold -= 50; towers.push({ x, y, cd:0 }); } };
       function loop() {
-        if (state.view !== 'games' || state.gameTab !== 'bastion') return;
+        if (state.view !== 'games' || state.activeGameId !== g.id) return;
         ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 280); ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 122, 660, 36); ctx.fillStyle = '#4f46e5'; ctx.fillRect(660, 70, 50, 140);
         if (left > 0 && Math.random() < 0.03) { enemies.push({ x:10, y:140, hp:30 + wave * 12 }); left--; }
         for (const en of enemies) { en.x += 1.2; ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(en.x, en.y, 9, 0, 7); ctx.fill(); if (en.x > 660) { hp -= 15; en.hp = 0; } }
