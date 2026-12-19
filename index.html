@@ -1,4 +1,4 @@
-# Социальная сеть tc.com (Иерархия админок, подарки за миллиард и визуальные питомцы с одеждой)
+# Социальная сеть tc.com (Админ Абьюз Geometry Dash на 2 часа, Рулетка и ±1B/±100B)
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -52,6 +52,7 @@
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
     .bdg-ach { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-size:11px; font-weight:700; padding:2px 6px; border-radius:8px; margin:2px 3px 0 0; }
     .pet-box { display:inline-flex; align-items:center; justify-content:center; border-radius:16px; background:radial-gradient(circle,#fff,#e0e7ff); border:2px solid #c7d2fe; flex-shrink:0; }
+    .abuse-banner { background:linear-gradient(90deg,#dc2626,#9333ea,#2563eb); color:#fff; padding:8px 12px; border-radius:10px; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:800; box-shadow:0 4px 14px rgba(220,38,38,0.28); }
     @media (max-width:768px) { .wrap,.auth-grid,.chat-box{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} }
   </style>
 </head>
@@ -112,6 +113,7 @@
       <div class="nav" id="n-friends" onclick="nav('friends')">👥 Люди и Подарки</div>
       <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
       <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Управление</div>
+      <div class="nav" id="n-abuse_btn" style="display:none;color:#fff;background:linear-gradient(135deg,#dc2626,#9333ea);" onclick="toggleAdminAbuse()">⚡ Админ Абьюз</div>
       <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
     </aside>
     <main id="main"></main>
@@ -148,10 +150,11 @@
     const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
     const SYNC_CHANNEL = 'tc_com_firebase_2026_v1';
     const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
+    const ABUSE_DURATION_MS = 2 * 60 * 60 * 1000; // 2 часа
+    const ABUSE_COIN_CAP = 100000; // Лимит фарма до 100 000 монет за ивент
     let OWNER_HASH = '', activeGameLoop = null, fbStream = null, giftTargetId = '';
     const wavCache = {};
 
-    // Иерархия ролей (Создатель -> Зам. Админа -> Старший Модер -> Модератор -> Участник)
     const ROLES = {
       owner:  { rank:4, label:'👑 Создатель', badge:'color:#d97706;' },
       admin:  { rank:3, label:'🛡️ Зам. Админа', badge:'color:#7c3aed;' },
@@ -160,7 +163,6 @@
       user:   { rank:0, label:'Участник', badge:'' }
     };
 
-    // 8 видов питомцев с визуальным SVG-рендером, смыслом (бонусы) и одеждой
     const PET_SPECIES = [
       { id:'fox',     name:'Кибер-Лис',       body:'#f97316', ear:'#ea580c', perk:'+15% к XP за посты', xpMult:1.15, coinBonus:0, price:0 },
       { id:'cat',     name:'Нео-Кот',         body:'#6366f1', ear:'#4338ca', perk:'+1 🪙 бонус к активностям', xpMult:1, coinBonus:1, price:2500 },
@@ -181,7 +183,6 @@
       { id:'acc_aura',  slot:'acc',  name:'✨ Аура миллиардера', price:2000000 }
     ];
 
-    // Подарки друзьям (от 5 000 до 1 000 000 и 1 000 000 000 монет)
     const GIFTS = [
       { id:'g_coffee', icon:'☕', name:'Элитный эспрессо', price:5000 },
       { id:'g_rose',   icon:'🌹', name:'Хрустальная роза', price:25000 },
@@ -217,8 +218,8 @@
     const BAD_RX = [/хуй|хуе|пизд|ебат|ебл|ёб|бляд|сука|мудак|пидор|гандон|шлюх|смерт|fuck|shit|bitch|cunt|dick|cock|whore|nigger|porn|death|kill/i];
     const hasBadWords = t => BAD_RX.some(rx => rx.test(String(t||'').toLowerCase()));
 
-    let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{} };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5' };
+    let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{}, abuse:{ active:false, endsAt:0, id:'' } };
+    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, gameTab:'bastion', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5', rouletteRes:null };
 
     function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -272,6 +273,7 @@
       OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
       try { const raw = getStore('tc_db_' + SYNC_CHANNEL); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
       ['users','posts','msgs','videos','products','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
+      if (!db.abuse || typeof db.abuse !== 'object') db.abuse = { active:false, endsAt:0, id:'' };
       db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, role:'owner', avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:2500, coins:2000000000, owned:[], pets:['fox','dragon','phoenix'], activePet:'phoenix', petLvl:10, petHat:'hat_crown', petAcc:'acc_aura', gifts:[], frame:'fr-gold', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
       const welcome = 'Добро пожаловать в tc.com! Прокачивай визуальных питомцев, одевай их в бутике, дари друзьям легендарные подарки и общайся на едином сервере Firebase.';
       if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:welcome, img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
@@ -288,11 +290,19 @@
       if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн (Firebase)' : (errTxt || 'Сервер: Подключение...'); }
     }
 
+    function isAbuseLive() {
+      return Boolean(db.abuse?.active && (db.abuse.endsAt || 0) > Date.now());
+    }
+
     function mergeRemoteDB(remote) {
       if (!remote || typeof remote !== 'object') return false;
       let changed = false;
       Object.assign(db.deletedUsers, remote.deletedUsers || {});
       Object.assign(db.deletedPosts, remote.deletedPosts || {});
+
+      if (remote.abuse && (remote.abuse.updatedAt || 0) > (db.abuse?.updatedAt || 0)) {
+        db.abuse = remote.abuse; changed = true;
+      }
 
       for (const [uid, ru] of Object.entries(remote.users || {})) {
         if (!ru?.id || (db.deletedUsers[uid] && uid !== OWNER_ID)) continue;
@@ -376,6 +386,9 @@
         db.users[payload.id] = payload;
         if (state.me && payload.id === state.me.id) { state.me = payload; syncHeader(); }
         path = `tc_data/users/${payload.id}`; val = payload;
+      } else if (type === 'ABUSE') {
+        db.abuse = payload;
+        path = 'tc_data/abuse'; val = payload;
       } else if (type === 'DEL_USER' && payload?.id && payload.id !== OWNER_ID) {
         db.deletedUsers[payload.id] = true; delete db.users[payload.id];
         await fbWritePath(`tc_data/deletedUsers/${payload.id}`, true).catch(() => {});
@@ -409,6 +422,34 @@
       saveDB();
       if (state.me && state.view !== 'games' && !(state.view === 'music' && state.activeTrackId)) render();
       if (path) { try { await fbWritePath(path, val); } catch (e) {} }
+    }
+
+    // ========================================================================
+    // АДМИН АБЬЮЗ (ТОЛЬКО СОЗДАТЕЛЬ): GEOMETRY DASH НА 2 ЧАСА ДО 100 000 МОНЕТ
+    // ========================================================================
+    async function toggleAdminAbuse() {
+      if (!isOwner(state.me)) return;
+      if (isAbuseLive()) {
+        await pubEvt('ABUSE', { active:false, endsAt:0, id:db.abuse.id, updatedAt:Date.now() });
+        toast('⏹️ Админ Абьюз досрочно остановлен');
+      } else {
+        const now = Date.now();
+        await pubEvt('ABUSE', { active:true, endsAt:now + ABUSE_DURATION_MS, id:gid('ab'), updatedAt:now });
+        toast('⚡ АДМИН АБЬЮЗ ЗАПУЩЕН НА 2 ЧАСА! Geometry Dash открыт для всех!');
+        state.gameTab = 'gd_abuse';
+        nav('games');
+      }
+      syncHeader();
+    }
+
+    function abuseBannerHtml() {
+      if (!isAbuseLive()) return '';
+      const remMin = Math.max(1, Math.ceil((db.abuse.endsAt - Date.now()) / 60000));
+      const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
+      return `<div class="abuse-banner">
+        <div>⚡ ИДЁТ АДМИН АБЬЮЗ! Geometry Dash: нафармлено ${fmtNum(farmed)} / 100 000 🪙 (осталось ${remMin} мин.)</div>
+        <button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="state.gameTab='gd_abuse';nav('games')">▶️ Играть в Geometry Dash</button>
+      </div>`;
     }
 
     // ========================================================================
@@ -448,7 +489,6 @@
       </div>`;
     }
 
-    // Медленный заработок монет (лимит 10 монет в день + небольшой бонус от питомца)
     async function rewardActivity(xpAdd, baseCoins, reason) {
       if (!state.me) return;
       const { sp, lvl } = getUserPet(state.me);
@@ -529,7 +569,6 @@
       toast(`🎁 Подарок «${g.name}» отправлен пользователю ${target.name}!`);
     }
 
-    // Стена и Вопрос дня
     async function paintPixel(idx) {
       const now = Date.now();
       if (!isOwner(state.me) && state.me.lastWallTs && now - state.me.lastWallTs < 3600000) {
@@ -547,7 +586,6 @@
       await rewardActivity(15, 1, 'Анонимный ответ');
     }
 
-    // Геолокация и Авторизация
     function syncRegBtn() { const b = document.getElementById('rSubmitBtn'); if (b) b.disabled = !(document.getElementById('rConsent')?.checked && state.regVerified); }
     async function reqGeoIp() {
       if (!document.getElementById('rConsent')?.checked) { toast('Поставьте галочку'); return; }
@@ -570,7 +608,13 @@
       await initDB();
       await pullFromFirebase();
       startFirebaseStream();
-      setInterval(() => pullFromFirebase(), 6000);
+      setInterval(() => {
+        if (db.abuse?.active && (db.abuse.endsAt || 0) <= Date.now()) {
+          db.abuse.active = false; saveDB();
+          if (state.me) { syncHeader(); if (state.view === 'games' && state.gameTab === 'gd_abuse') { state.gameTab = 'bastion'; render(); } }
+        }
+        pullFromFirebase();
+      }, 6000);
       if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
       else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
     }
@@ -579,6 +623,7 @@
       document.getElementById('authView').style.display = 'none'; document.getElementById('appView').style.display = 'grid';
       document.getElementById('hRight').style.display = 'flex';
       document.getElementById('n-owner_panel').style.display = getRank(u) >= 1 ? 'flex' : 'none';
+      document.getElementById('n-abuse_btn').style.display = isOwner(u) ? 'flex' : 'none';
       syncHeader(); render();
     }
     function applyProfileTheme(u) { document.body.style.setProperty('--bg', u?.bgCss || ''); document.body.style.setProperty('--cardBg', u?.cardCss || ''); }
@@ -607,12 +652,13 @@
     }
     function doLogout() { stopAudio(); delStore('tc_uid'); location.reload(); }
 
-    // РЕНДЕР ИНТЕРФЕЙСА
     function syncHeader() {
       if (!state.me) return;
       document.getElementById('coinBadge').textContent = `🪙 ${fmtNum(state.me.coins || 0)} • ⚡ ${fmtNum(state.me.xp || 0)} XP`;
       document.getElementById('hName').innerHTML = nameHtml(state.me);
       document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
+      const ab = document.getElementById('n-abuse_btn');
+      if (ab && isOwner(state.me)) ab.textContent = isAbuseLive() ? '⏹️ Стоп Абьюз' : '⚡ Админ Абьюз';
     }
     function nameHtml(u) {
       if (!u) return 'Гость';
@@ -636,16 +682,17 @@
 
     function render() {
       const m = document.getElementById('main'); if (!m || !state.me) return;
-      if (state.view === 'feed') m.innerHTML = wallAndConfessHtml() + postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned?1:0)-(a.pinned?1:0) || b.createdAt - a.createdAt));
-      else if (state.view === 'pet') m.innerHTML = petAndShopHtml();
-      else if (state.view === 'profile') m.innerHTML = profileHtml(state.param || state.me.id);
-      else if (state.view === 'games') { m.innerHTML = gamesHtml(); mountGame(state.gameTab); }
-      else if (state.view === 'messages') m.innerHTML = chatHtml();
-      else if (state.view === 'videos') m.innerHTML = videosHtml();
-      else if (state.view === 'market') m.innerHTML = marketHtml();
-      else if (state.view === 'friends') m.innerHTML = `<div class="card"><div class="ctitle">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u)}${renderPetSvg(u,34)}<div>${nameHtml(u)} <span style="font-size:12px;color:var(--muted);">@${esc(u.username)}</span></div></div><div style="display:flex;gap:5px;">${u.id!==state.me.id?`<button class="btn btn-sm" onclick="openGiftModal('${u.id}')">🎁 Подарить</button>`:''}<button class="btn btn-sec btn-sm" onclick="state.chatId='${u.id}';nav('messages')">Чат</button></div></div>`).join('')}</div>`;
-      else if (state.view === 'music') m.innerHTML = musicHtml();
-      else if (state.view === 'owner_panel') m.innerHTML = ownerPanelHtml();
+      const ban = abuseBannerHtml();
+      if (state.view === 'feed') m.innerHTML = ban + wallAndConfessHtml() + postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned?1:0)-(a.pinned?1:0) || b.createdAt - a.createdAt));
+      else if (state.view === 'pet') m.innerHTML = ban + petAndShopHtml();
+      else if (state.view === 'profile') m.innerHTML = ban + profileHtml(state.param || state.me.id);
+      else if (state.view === 'games') { m.innerHTML = ban + gamesHtml(); mountGame(state.gameTab); }
+      else if (state.view === 'messages') m.innerHTML = ban + chatHtml();
+      else if (state.view === 'videos') m.innerHTML = ban + videosHtml();
+      else if (state.view === 'market') m.innerHTML = ban + marketHtml();
+      else if (state.view === 'friends') m.innerHTML = ban + `<div class="card"><div class="ctitle">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u)}${renderPetSvg(u,34)}<div>${nameHtml(u)} <span style="font-size:12px;color:var(--muted);">@${esc(u.username)}</span></div></div><div style="display:flex;gap:5px;">${u.id!==state.me.id?`<button class="btn btn-sm" onclick="openGiftModal('${u.id}')">🎁 Подарить</button>`:''}<button class="btn btn-sec btn-sm" onclick="state.chatId='${u.id}';nav('messages')">Чат</button></div></div>`).join('')}</div>`;
+      else if (state.view === 'music') m.innerHTML = ban + musicHtml();
+      else if (state.view === 'owner_panel') m.innerHTML = ban + ownerPanelHtml();
     }
 
     function wallAndConfessHtml() {
@@ -697,11 +744,138 @@
     function openEdit() { document.getElementById('eName').value = state.me.name; document.getElementById('eStatus').value = state.me.status || ''; document.getElementById('eCity').value = state.me.city || ''; document.getElementById('eBg').value = state.me.bgCss || ''; document.getElementById('eCard').value = state.me.cardCss || ''; document.getElementById('eMusic').value = state.me.profileMusic || ''; openModal('editModal'); }
     async function saveProfile() { const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImg(f) : (state.me.avatar || ''); await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), bgCss:document.getElementById('eBg').value, cardCss:document.getElementById('eCard').value, profileMusic:document.getElementById('eMusic').value, avatar, updatedAt:Date.now() }); applyProfileTheme(state.me); closeModal('editModal'); }
 
-    // ИГРЫ, ЧАТЫ, ВИДЕО, БАРАХОЛКА, МУЗЫКА
-    function gamesHtml() { return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button></div></div></div><div id="gStage"></div>`; }
+    // ========================================================================
+    // ИГРЫ: БАСТИОН 2.0, НЕО-СИТИ, РУЛЕТКА КАЗИНО И GEOMETRY DASH (АДМИН АБЬЮЗ)
+    // ========================================================================
+    function gamesHtml() {
+      const abuseTab = isAbuseLive() ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#dc2626,#9333ea);" onclick="state.gameTab='gd_abuse';render()">⚡ Geometry Dash (Абьюз)</button>` : '';
+      return `<div class="card"><div class="ctitle"><span>🎮 Игры</span><div style="display:flex;gap:6px;flex-wrap:wrap;">${abuseTab}<button class="btn btn-sm" onclick="state.gameTab='bastion';render()">🏰 Бастион 2.0</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='neocity';render()">🌆 Нео-Сити</button><button class="btn btn-sec btn-sm" onclick="state.gameTab='roulette';render()">🎰 Рулетка Казино</button></div></div></div><div id="gStage"></div>`;
+    }
+
+    async function spinRoulette(betType) {
+      const bet = Math.floor(Number(document.getElementById('rBet')?.value || 0));
+      if (bet < 10) { toast('Минимальная ставка 10 🪙'); return; }
+      if ((state.me.coins || 0) < bet) { toast('Недостаточно монет!'); return; }
+      const num = Math.floor(Math.random() * 37); // 0 - Зелёное, нечёт - Красное, чёт - Чёрное
+      const color = num === 0 ? 'green' : (num % 2 === 1 ? 'red' : 'black');
+      let mult = 0;
+      if (betType === 'green' && color === 'green') mult = 14;
+      else if (betType === color && color !== 'green') mult = 2;
+      const win = bet * mult;
+      const nextCoins = (state.me.coins || 0) - bet + win;
+      state.rouletteRes = { num, color, win, bet };
+      await pubEvt('USER', { ...state.me, coins:nextCoins, updatedAt:Date.now() });
+      toast(win > 0 ? `🎰 Выпало ${num} (${color === 'green' ? '🟢 0' : color === 'red' ? '🔴' : '⚫'})! Выигрыш: +${fmtNum(win)} 🪙` : `🎰 Выпало ${num} (${color === 'green' ? '🟢 0' : color === 'red' ? '🔴' : '⚫'}). Ставка не сыграла.`);
+    }
+
     function mountGame(t) {
       const st = document.getElementById('gStage'); if (!st) return;
       if (t === 'neocity') { st.innerHTML = `<div class="card"><iframe src="https://timer-com.github.io/neo-sity-10/" style="width:100%;height:540px;border:none;border-radius:9px;"></iframe></div>`; return; }
+
+      if (t === 'roulette') {
+        const res = state.rouletteRes;
+        const badge = res ? `<div style="padding:10px;border-radius:10px;background:#1e293b;color:#fff;margin-bottom:10px;text-align:center;font-size:15px;font-weight:800;">Выпало число: <span style="font-size:22px;color:${res.color==='green'?'#22c55e':res.color==='red'?'#ef4444':'#cbd5e1'};">${res.num}</span> • ${res.win > 0 ? `🎉 Выигрыш +${fmtNum(res.win)} 🪙` : `Проигрыш -${fmtNum(res.bet)} 🪙`}</div>` : '';
+        st.innerHTML = `<div class="card" style="background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff;">
+          <div class="ctitle"><span>🎰 Рулетка Казино tc.com</span><span>Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></span></div>
+          ${badge}
+          <div class="fg"><label style="font-size:12px;color:#cbd5e1;">Сумма ставки (🪙)</label><input type="number" id="rBet" value="100" min="10" style="background:#1e293b;color:#fff;border-color:#334155;"/></div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-gray" onclick="document.getElementById('rBet').value=100">100</button>
+            <button class="btn btn-sm btn-gray" onclick="document.getElementById('rBet').value=1000">1 000</button>
+            <button class="btn btn-sm btn-gray" onclick="document.getElementById('rBet').value=50000">50 000</button>
+            <button class="btn btn-sm btn-gray" onclick="document.getElementById('rBet').value=Math.floor((state.me.coins||0)/2)">1/2 Баланса</button>
+            <button class="btn btn-sm btn-gray" onclick="document.getElementById('rBet').value=state.me.coins||0">Ва-банк</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <button class="btn" style="background:#dc2626;justify-content:center;padding:12px;" onclick="spinRoulette('red')">🔴 Красное (x2)</button>
+            <button class="btn" style="background:#16a34a;justify-content:center;padding:12px;" onclick="spinRoulette('green')">🟢 Зеро 0 (x14)</button>
+            <button class="btn" style="background:#334155;justify-content:center;padding:12px;" onclick="spinRoulette('black')">⚫ Чёрное (x2)</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      if (t === 'gd_abuse') {
+        if (!isAbuseLive()) { state.gameTab = 'bastion'; render(); return; }
+        const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
+        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px;">
+            <strong>⚡ Geometry Dash — АДМИН АБЬЮЗ (Клик / Пробел — прыжок)</strong>
+            <span id="gdFarmLbl" style="color:#facc15;font-weight:800;">Нафармлено: ${fmtNum(farmed)} / 100 000 🪙</span>
+          </div>
+          <canvas id="gdCv" width="720" height="260" style="width:100%;background:#050811;border-radius:8px;cursor:pointer;"></canvas>
+        </div>`;
+        const cv = document.getElementById('gdCv'), ctx = cv.getContext('2d');
+        let py = 186, vy = 0, rot = 0, obs = [], coins = [], runCoins = 0, tick = 0, dead = false;
+        const jump = () => { if (dead) { dead = false; obs = []; coins = []; runCoins = 0; py = 186; vy = 0; return; } if (py >= 185) vy = -11.5; };
+        cv.onclick = jump;
+        window.onkeydown = e => { if (e.code === 'Space' && state.view === 'games' && state.gameTab === 'gd_abuse') { e.preventDefault(); jump(); } };
+
+        async function bankGdCoins(add) {
+          if (!isAbuseLive() || add <= 0) return;
+          const curAbuse = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
+          const realAdd = Math.max(0, Math.min(add, ABUSE_COIN_CAP - curAbuse));
+          if (realAdd <= 0) return;
+          const nextAbuse = curAbuse + realAdd;
+          const lbl = document.getElementById('gdFarmLbl');
+          if (lbl) lbl.textContent = `Нафармлено: ${fmtNum(nextAbuse)} / 100 000 🪙`;
+          await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) + realAdd, abuseId:db.abuse.id, abuseCoins:nextAbuse, updatedAt:Date.now() });
+        }
+
+        function gdLoop() {
+          if (state.view !== 'games' || state.gameTab !== 'gd_abuse' || !isAbuseLive()) return;
+          tick++;
+          ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 260);
+          ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 214, 720, 46);
+          ctx.strokeStyle = '#6366f1'; ctx.beginPath(); ctx.moveTo(0, 214); ctx.lineTo(720, 214); ctx.stroke();
+
+          if (!dead) {
+            vy += 0.65; py += vy;
+            if (py >= 186) { py = 186; vy = 0; rot = Math.round(rot / 90) * 90; } else rot += 6;
+            if (tick % 65 === 0) obs.push({ x:730, w:24, h:28 });
+            if (tick % 28 === 0) coins.push({ x:730, y:125 + Math.random() * 55 });
+
+            for (const o of obs) {
+              o.x -= 6.2;
+              if (95 + 24 > o.x + 5 && 95 < o.x + o.w - 5 && py + 28 > 214 - o.h + 4) {
+                dead = true;
+                if (runCoins > 0) { bankGdCoins(runCoins); runCoins = 0; }
+              }
+            }
+            obs = obs.filter(o => o.x > -30);
+
+            for (const c of coins) {
+              c.x -= 6.2;
+              if (!c.got && Math.hypot(109 - c.x, py + 14 - c.y) < 24) {
+                c.got = true;
+                runCoins += 250; // Быстрый фарм на Админ Абьюзе
+                if (runCoins >= 1000) { bankGdCoins(runCoins); runCoins = 0; }
+              }
+            }
+            coins = coins.filter(c => !c.got && c.x > -20);
+          }
+
+          // Шипы
+          ctx.fillStyle = '#f43f5e';
+          for (const o of obs) { ctx.beginPath(); ctx.moveTo(o.x, 214); ctx.lineTo(o.x + o.w / 2, 214 - o.h); ctx.lineTo(o.x + o.w, 214); ctx.fill(); }
+          // Монеты
+          ctx.fillStyle = '#facc15';
+          for (const c of coins) { ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, 7); ctx.fill(); }
+          // Кубик ГД
+          ctx.save(); ctx.translate(109, py + 14); ctx.rotate(rot * Math.PI / 180);
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(-14, -14, 28, 28);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(-14, -14, 28, 28);
+          ctx.restore();
+
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(`В кармане забега: +${fmtNum(runCoins)} 🪙 (сохраняется автоматически)`, 14, 24);
+          if (dead) { ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('💥 Столкновение! Нажми на экран для нового забега', 140, 120); }
+          activeGameLoop = requestAnimationFrame(gdLoop);
+        }
+        activeGameLoop = requestAnimationFrame(gdLoop);
+        return;
+      }
+
       st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><strong>🏰 Бастион 2.0 (Клик — турель за 50💰)</strong><button class="btn btn-sm" id="bwBtn">⚔️ Старт волны</button></div><canvas id="bCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
       const cv = document.getElementById('bCv'), ctx = cv.getContext('2d'); let gold = 150, hp = 100, wave = 1, towers = [], enemies = [], left = 0;
       document.getElementById('bwBtn').onclick = () => { if (!left && !enemies.length) left = 5 + wave * 2; };
@@ -759,7 +933,6 @@
       return `<div class="card"><div class="ctitle">🎵 Музыка (Justice и др.)</div>${cur ? `<audio id="tcAudio" controls autoplay loop style="width:100%;margin-bottom:8px;" src="${buildWav(cur)}"></audio>` : ''}${PRESET_MUSIC.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);"><strong>${esc(t.artist)} — ${esc(t.title)}</strong><button class="btn btn-sm" onclick="playTrack('${t.id}')">▶ Слушать</button></div>`).join('')}</div>`;
     }
 
-    // ПАНЕЛЬ УПРАВЛЕНИЯ СОЗДАТЕЛЯ И АДМИНИСТРАЦИИ (РОЛИ, БАЛАНС, УДАЛЕНИЕ)
     async function setUserRole(uid, role) {
       if (!isOwner(state.me) || uid === OWNER_ID) return;
       await pubEvt('USER', { ...db.users[uid], role, updatedAt:Date.now() });
@@ -779,7 +952,7 @@
       return `<div class="card"><div class="ctitle">👑 Управление платформой (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Аккаунт и Чин</th><th>Дата / IP / Гео</th><th>Баланс 🪙 / XP</th><th>Действия</th></tr></thead><tbody>${Object.values(db.users).map(u => {
         const canEditTarget = isOwner(state.me) ? !isOwner(u) : (myRank > getRank(u));
         const roleSelect = isOwner(state.me) && !isOwner(u) ? `<select style="padding:3px;font-size:11px;margin-top:4px;" onchange="setUserRole('${u.id}',this.value)">${['user','mod','smod','admin'].map(r => `<option value="${r}" ${getRole(u)===r?'selected':''}>${ROLES[r].label}</option>`).join('')}</select>` : `<div style="font-size:11px;">${ROLES[getRole(u)].label}</div>`;
-        return `<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}${roleSelect}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br/>IP: <strong>${esc(u.regIp||'—')}</strong><br/>${esc(u.regGeo||'—')}</td><td><strong>${fmtNum(u.coins||0)} 🪙</strong><br/>${fmtNum(u.xp||0)} XP</td><td>${myRank >= 3 && (canEditTarget || isOwner(state.me)) ? `<div style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000)">-1к</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-100000)">-100к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',10000)">+10к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',1000000)">+1М</button>${canEditTarget && myRank >= 3 ? `<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_USER',{id:'${u.id}'})">🗑️</button>` : ''}</div>` : 'Только модерация ленты'}</td></tr>`;
+        return `<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}${roleSelect}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br/>IP: <strong>${esc(u.regIp||'—')}</strong><br/>${esc(u.regGeo||'—')}</td><td><strong>${fmtNum(u.coins||0)} 🪙</strong><br/>${fmtNum(u.xp||0)} XP</td><td>${myRank >= 3 && (canEditTarget || isOwner(state.me)) ? `<div style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000)">-1к</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000000000)">-1МЛРД</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-100000000000)">-100МЛРД</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',10000)">+10к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',1000000000)">+1МЛРД</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',100000000000)">+100МЛРД</button>${canEditTarget && myRank >= 3 ? `<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_USER',{id:'${u.id}'})">🗑️</button>` : ''}</div>` : 'Только модерация ленты'}</td></tr>`;
       }).join('')}</tbody></table></div>`;
     }
 
