@@ -1,934 +1,438 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tc.com — Социальная сеть и VAPOR Store</title>
-  <style>
-    :root { --accent:#4f46e5; --grad:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899); --text:#0f172a; --sec:#475569; --muted:#94a3b8; --border:#e2e8f0; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-    body { background:var(--bg,radial-gradient(circle at top left,#e0e7ff,#fae8ff,#f1f5f9)); min-height:100vh; color:var(--text); font-size:14px; }
-    header { position:sticky; top:0; z-index:99; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); height:48px; display:flex; align-items:center; justify-content:center; padding:0 12px; }
-    .h-in { width:100%; max-width:1100px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .logo { display:flex; align-items:center; gap:6px; font-weight:900; font-size:18px; cursor:pointer; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .logo-b { background:var(--grad); -webkit-text-fill-color:#fff; padding:2px 7px; border-radius:7px; font-size:14px; }
-    .srv { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 8px; border-radius:11px; background:#e0f2fe; color:#0369a1; }
-    .srv.on { background:#dcfce7; color:#15803d; } .srv.err { background:#fef3c7; color:#b45309; }
-    .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
-    .pill-top { background:#fef3c7; color:#92400e; font-weight:800; font-size:11px; padding:3px 8px; border-radius:11px; cursor:pointer; border:1px solid #fcd34d; }
-    .av { width:34px; height:34px; border-radius:50%; background:var(--grad); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
-    .av img { width:100%; height:100%; object-fit:cover; }
-    .av-lg { width:72px; height:72px; font-size:24px; } .av-sm { width:24px; height:24px; font-size:10px; }
-    .fr-fire { box-shadow:0 0 0 3px #f97316,0 0 12px #ef4444; } .fr-neon { box-shadow:0 0 0 3px #06b6d4,0 0 12px #3b82f6; } .fr-gold { box-shadow:0 0 0 3px #eab308,0 0 14px #f59e0b; }
-    .wrap { max-width:1100px; margin:12px auto; padding:0 12px; display:grid; grid-template-columns:185px 1fr; gap:12px; }
-    .side { display:flex; flex-direction:column; gap:3px; }
-    .nav { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:9px; cursor:pointer; font-weight:600; color:var(--sec); }
-    .nav.act { background:#fff; color:var(--accent); box-shadow:0 2px 6px rgba(79,70,229,0.12); }
-    .card { background:var(--cardBg,rgba(255,255,255,0.95)); border-radius:13px; border:1px solid #fff; box-shadow:0 3px 12px rgba(15,23,42,0.05); padding:12px; margin-bottom:11px; }
-    .card.pin { border:2px solid #f59e0b; background:#fffbeb; }
-    .ctitle { font-size:15px; font-weight:800; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:7px; flex-wrap:wrap; }
-    .btn { background:var(--grad); color:#fff; border:none; padding:6px 11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
-    .btn:disabled { opacity:0.45; cursor:not-allowed; }
-    .btn-sec { background:#ede9fe; color:#5b21b6; } .btn-gray { background:#f1f5f9; color:var(--sec); } .btn-danger { background:#ffe4e6; color:#e11d48; } .btn-green { background:linear-gradient(180deg,#75b022,#588a1b); color:#fff; } .btn-sm { padding:4px 8px; font-size:12px; }
-    input, textarea, select { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:8px; font-size:13px; outline:none; background:#fff; }
-    .fg { margin-bottom:7px; }
-    .auth-grid { max-width:820px; margin:20px auto; padding:0 12px; display:grid; grid-template-columns:1fr 370px; gap:18px; }
-    .modal { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; z-index:200; padding:12px; }
-    .modal.open { display:flex; }
-    .mbox { background:#fff; border-radius:13px; width:100%; max-width:460px; padding:14px; max-height:90vh; overflow-y:auto; }
-    .chat-box { display:grid; grid-template-columns:200px 1fr; height:430px; padding:0; overflow:hidden; }
-    .chat-list { border-right:1px solid var(--border); overflow-y:auto; }
-    .chat-u { display:flex; align-items:center; gap:7px; padding:8px; cursor:pointer; border-bottom:1px solid #f1f5f9; }
-    .chat-u.act { background:#eef2ff; }
-    .chat-msgs { flex:1; padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; background:#f8fafc; }
-    .msg { max-width:75%; padding:6px 9px; border-radius:10px; } .msg.in { background:#fff; border:1px solid var(--border); align-self:flex-start; } .msg.out { background:var(--grad); color:#fff; align-self:flex-end; }
-    .wall-grid { display:grid; grid-template-columns:repeat(16,1fr); gap:2px; background:#cbd5e1; padding:3px; border-radius:8px; }
-    .px-cell { aspect-ratio:1; border-radius:2px; cursor:pointer; border:none; }
-    .tbl { width:100%; border-collapse:collapse; font-size:12px; } .tbl th,.tbl td { text-align:left; padding:5px; border-bottom:1px solid var(--border); }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
-    .bdg-ach { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-size:11px; font-weight:700; padding:2px 6px; border-radius:8px; margin:2px 3px 0 0; }
-    .pet-box { display:inline-flex; align-items:center; justify-content:center; border-radius:16px; background:radial-gradient(circle,#fff,#e0e7ff); border:2px solid #c7d2fe; flex-shrink:0; }
-    .abuse-banner { background:linear-gradient(90deg,#dc2626,#9333ea,#2563eb); color:#fff; padding:8px 12px; border-radius:10px; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:800; }
-    .vp-wrap { background:#1b2838; color:#c7d5e0; border-radius:12px; overflow:hidden; border:1px solid #2a475e; }
-    .vp-top { background:#171a21; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #2a475e; }
-    .vp-tabs { display:flex; gap:14px; align-items:center; font-weight:800; font-size:13px; }
-    .vp-tab { cursor:pointer; color:#8f98a0; padding-bottom:3px; border-bottom:2px solid transparent; }
-    .vp-tab.act { color:#66c0f4; border-bottom-color:#66c0f4; }
-    .vp-sub { background:linear-gradient(90deg,#2a475e,#1b2838); padding:7px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; }
-    .vp-hero { display:grid; grid-template-columns:1.35fr 1fr; background:#0f1922; border-bottom:1px solid #2a475e; }
-    .vp-art { min-height:190px; display:flex; flex-direction:column; justify-content:flex-end; padding:14px; position:relative; }
-    .vp-info { background:#16202d; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
-    .vp-row { background:#16202d; border:1px solid #2a475e; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
-    .vp-tag { background:#2a475e; color:#66c0f4; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:700; display:inline-block; margin-right:4px; }
-    @media (max-width:768px) { .wrap,.auth-grid,.chat-box,.vp-hero{grid-template-columns:1fr;} .side{flex-direction:row;overflow-x:auto;} .nav{white-space:nowrap;} }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tc.com — Социальная сеть и VAPOR Store</title>
+<style>
+:root{--acc:#4f46e5;--gr:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);--tx:#0f172a;--sec:#475569;--mut:#94a3b8;--bd:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg,radial-gradient(circle at top left,#e0e7ff,#fae8ff,#f1f5f9));min-height:100vh;color:var(--tx);font-size:14px}
+header{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px}
+.hi{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:18px;cursor:pointer;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lb{background:var(--gr);-webkit-text-fill-color:#fff;padding:2px 7px;border-radius:7px;font-size:14px}
+.srv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:11px;background:#e0f2fe;color:#0369a1}
+.srv.on{background:#dcfce7;color:#15803d}.srv.err{background:#fef3c7;color:#b45309}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill{background:#fef3c7;color:#92400e;font-weight:800;font-size:11px;padding:3px 8px;border-radius:11px;cursor:pointer;border:1px solid #fcd34d}
+.av{width:34px;height:34px;border-radius:50%;background:var(--gr);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}.av-lg{width:70px;height:70px;font-size:22px}.av-sm{width:24px;height:24px;font-size:10px}
+.fr-fire{box-shadow:0 0 0 3px #f97316,0 0 12px #ef4444}.fr-neon{box-shadow:0 0 0 3px #06b6d4,0 0 12px #3b82f6}.fr-gold{box-shadow:0 0 0 3px #eab308,0 0 14px #f59e0b}
+.wrap{max-width:1100px;margin:12px auto;padding:0 12px;display:grid;grid-template-columns:185px 1fr;gap:12px}
+.side{display:flex;flex-direction:column;gap:3px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--sec)}
+.nav.act{background:#fff;color:var(--acc);box-shadow:0 2px 6px rgba(79,70,229,.12)}
+.card{background:var(--cbg,rgba(255,255,255,.96));border-radius:13px;border:1px solid #fff;box-shadow:0 3px 12px rgba(15,23,42,.05);padding:12px;margin-bottom:10px}
+.card.pin{border:2px solid #f59e0b;background:#fffbeb}
+.ct{font-size:15px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{background:var(--gr);color:#fff;border:none;padding:6px 11px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.b-sec{background:#ede9fe;color:#5b21b6}.b-gr{background:#f1f5f9;color:var(--sec)}.b-del{background:#ffe4e6;color:#e11d48}.b-st{background:linear-gradient(180deg,#75b022,#588a1b);color:#fff}.b-sm{padding:4px 8px;font-size:12px}
+input,textarea,select{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;font-size:13px;outline:none;background:#fff}
+.fg{margin-bottom:7px}.ag{max-width:820px;margin:18px auto;padding:0 12px;display:grid;grid-template-columns:1fr 365px;gap:16px}
+.mod{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:12px}.mod.open{display:flex}
+.mb{background:#fff;border-radius:13px;width:100%;max-width:480px;padding:14px;max-height:90vh;overflow-y:auto}
+.cb{display:grid;grid-template-columns:195px 1fr;height:420px;padding:0;overflow:hidden}.cl{border-right:1px solid var(--bd);overflow-y:auto}
+.cu{display:flex;align-items:center;gap:7px;padding:8px;cursor:pointer;border-bottom:1px solid #f1f5f9}.cu.act{background:#eef2ff}
+.cm{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:#f8fafc}
+.msg{max-width:75%;padding:6px 9px;border-radius:10px}.msg.in{background:#fff;border:1px solid var(--bd);align-self:flex-start}.msg.out{background:var(--gr);color:#fff;align-self:flex-end}
+.wg{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;background:#cbd5e1;padding:3px;border-radius:8px}.px{aspect-ratio:1;border-radius:2px;cursor:pointer;border:none}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl th,.tbl td{text-align:left;padding:5px;border-bottom:1px solid var(--bd)}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px}
+.ach{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:11px;font-weight:700;padding:2px 6px;border-radius:8px;margin:2px 3px 0 0}
+.pet{display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:radial-gradient(circle,#fff,#e0e7ff);border:2px solid #c7d2fe;flex-shrink:0}
+.abn{background:linear-gradient(90deg,#dc2626,#9333ea,#2563eb);color:#fff;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-weight:800}
+.vp{background:#1b2838;color:#c7d5e0;border-radius:12px;overflow:hidden;border:1px solid #2a475e}
+.vpt{background:#171a21;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #2a475e}
+.vptabs{display:flex;gap:14px;font-weight:800;font-size:13px}.vptab{cursor:pointer;color:#8f98a0;padding-bottom:3px;border-bottom:2px solid transparent}.vptab.act{color:#66c0f4;border-bottom-color:#66c0f4}
+.vps{background:linear-gradient(90deg,#2a475e,#1b2838);padding:7px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+.vph{display:grid;grid-template-columns:1.3fr 1fr;background:#0f1922;border-bottom:1px solid #2a475e}.vpa{min-height:175px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.vpi{background:#16202d;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.vpr{background:#16202d;border:1px solid #2a475e;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tag{background:#2a475e;color:#66c0f4;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;display:inline-block;margin-right:4px}
+@media(max-width:768px){.wrap,.ag,.cb,.vph{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.nav{white-space:nowrap}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="h-in">
-      <div style="display:flex;align-items:center;gap:7px;">
-        <div class="logo" onclick="nav('feed')"><span class="logo-b">tc</span>tc.com</div>
-        <span class="srv" id="srvBadge"><span class="dot"></span><span id="srvTxt">Сервер: Подключение...</span></span>
-      </div>
-      <div id="hRight" style="display:none;align-items:center;gap:7px;">
-        <span class="pill-top" id="coinBadge" onclick="nav('pet')">🪙 0 • ⚡ 0 XP</span>
-        <div style="display:flex;align-items:center;gap:6px;cursor:pointer;" onclick="nav('profile', state.me.id)"><span id="hName" style="font-weight:700;"></span><div id="hAv"></div></div>
-      </div>
-    </div>
-  </header>
+<header><div class="hi">
+  <div style="display:flex;align-items:center;gap:7px">
+    <div class="logo" onclick="nav('feed')"><span class="lb">tc</span>tc.com</div>
+    <span class="srv" id="srvB"><span class="dot"></span><span id="srvT">Firebase: Подключение...</span></span>
+  </div>
+  <div id="hR" style="display:none;align-items:center;gap:7px">
+    <span class="pill" id="cBdg" onclick="nav('pet')">🪙 0 • ⚡ 0 XP</span>
+    <div style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="nav('profile',S.me.id)"><span id="hNm"></span><div id="hAv"></div></div>
+  </div>
+</div></header>
 
-  <div id="authView" class="auth-grid" style="display:none;">
-    <div>
-      <h1 style="font-size:24px;font-weight:900;margin-bottom:8px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">tc.com — социальная сеть и VAPOR Store</h1>
-      <p style="color:var(--sec);margin-bottom:10px;">Визуальные питомцы с одеждой и бонусами, игровой магазин VAPOR × tc.com, подарки друзьям, Стена города и музыка <strong>Justice</strong>.</p>
-      <div class="card"><strong>💎 Фишки платформы:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5;"><li>🗄️ <strong>Единый сервер Firebase</strong>: синхронизация всех устройств</li><li>🎮 <strong>VAPOR × tc.com</strong>: покупай игры за монеты и запускай в библиотеке</li><li>🐾 <strong>8 видов питомцев</strong>: одевай, прокачивай и получай бонусы</li><li>🎁 <strong>Подарки друзьям</strong>: до 1 000 000 000 🪙</li></ul></div>
-      <div style="font-size:11px;color:var(--sec);margin-top:8px;">Copyright (c) 2026 Timer-Community. Все права защищены. • <a style="color:var(--accent);cursor:pointer;font-weight:700;" onclick="openModal('licenseModal')">📜 Лицензия</a></div>
+<div id="authV" class="ag" style="display:none">
+  <div>
+    <h1 style="font-size:23px;font-weight:900;margin-bottom:8px;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent">tc.com — социальная сеть и VAPOR Store</h1>
+    <p style="color:var(--sec);margin-bottom:10px">Визуальные питомцы с одеждой, игровой магазин VAPOR × tc.com, подарки друзьям, Стена города и музыка <strong>Justice</strong>.</p>
+    <div class="card"><strong>💎 Платформа:</strong><ul style="margin:6px 0 0 16px;font-size:12px;color:var(--sec);line-height:1.5"><li>🗄️ <strong>Единый сервер Firebase</strong>: постоянное облачное хранение</li><li>🎮 <strong>VAPOR × tc.com</strong>: покупай игры за монеты</li><li>🐾 <strong>8 питомцев</strong>: одевай, качай и получай бонусы</li><li>🎁 <strong>Подарки</strong>: до 1 000 000 000 🪙</li></ul></div>
+    <div style="font-size:11px;color:var(--sec)">Copyright (c) 2026 Timer-Community. Все права защищены. • <a style="color:var(--acc);cursor:pointer;font-weight:700" onclick="openM('licM')">📜 Лицензия</a></div>
+  </div>
+  <div>
+    <div class="card"><div class="ct">Вход</div>
+      <div class="fg"><input id="lU" placeholder="@логин"></div>
+      <div class="fg"><input type="password" id="lP" placeholder="Пароль" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn" style="width:100%" onclick="doLogin()">Войти</button>
+      <div style="text-align:center;margin-top:6px"><a style="font-size:12px;cursor:pointer" onclick="openM('fgM')">Сбросить пароль</a></div>
     </div>
-    <div>
-      <div class="card">
-        <div class="ctitle">Вход</div>
-        <div class="fg"><input id="lUser" placeholder="@логин" /></div>
-        <div class="fg"><input type="password" id="lPass" placeholder="Пароль" onkeydown="if(event.key==='Enter') doLogin()" /></div>
-        <button class="btn" style="width:100%;" onclick="doLogin()">Войти</button>
-        <div style="text-align:center;margin-top:6px;"><a style="font-size:12px;" onclick="openModal('forgotModal')">Сбросить пароль</a></div>
+    <div class="card"><div class="ct">Регистрация</div>
+      <div class="fg"><input id="rN" placeholder="Имя"></div>
+      <div class="fg"><input id="rU" placeholder="@логин (от 3 букв)"></div>
+      <div class="fg"><input id="rC" placeholder="Город"></div>
+      <div class="fg"><input type="password" id="rP" placeholder="Пароль (от 6 символов)"></div>
+      <div class="fg"><input id="rS" placeholder="Секретное слово"></div>
+      <div style="background:#f8fafc;border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px">
+        <label style="display:flex;gap:5px;cursor:pointer;margin-bottom:5px"><input type="checkbox" id="rOk" style="width:auto" onchange="syncReg()"><span>Согласен на проверку геолокации и IP</span></label>
+        <button type="button" class="btn b-sec b-sm" style="width:100%" id="bGeo" onclick="reqGeo()">📡 Разрешить геолокацию и IP</button>
+        <div id="gSt" style="margin-top:5px"></div>
       </div>
-      <div class="card">
-        <div class="ctitle">Регистрация</div>
-        <div class="fg"><input id="rName" placeholder="Имя" /></div>
-        <div class="fg"><input id="rUser" placeholder="@логин (от 3 букв)" /></div>
-        <div class="fg"><input id="rCity" placeholder="Город" /></div>
-        <div class="fg"><input type="password" id="rPass" placeholder="Пароль (от 6 символов)" /></div>
-        <div class="fg"><input id="rSecret" placeholder="Секретное слово" /></div>
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;">
-          <label style="display:flex;gap:5px;cursor:pointer;margin-bottom:5px;"><input type="checkbox" id="rConsent" style="width:auto;" onchange="syncRegBtn()"/><span>Согласен на проверку геолокации и IP при регистрации</span></label>
-          <button type="button" class="btn btn-sec btn-sm" style="width:100%;" id="btnGrantLoc" onclick="reqGeoIp()">📡 Разрешить геолокацию и IP</button>
-          <div id="regLocStatus" style="margin-top:5px;"></div>
-        </div>
-        <button class="btn" id="rSubmitBtn" style="width:100%;" disabled onclick="registerNow()">Создать аккаунт</button>
-      </div>
+      <button class="btn" id="rSub" style="width:100%" disabled onclick="doReg()">Создать аккаунт</button>
     </div>
   </div>
+</div>
 
-  <div id="appView" class="wrap" style="display:none;">
-    <aside class="side">
-      <div class="nav" id="n-profile" onclick="nav('profile', state.me.id)">👤 Профиль</div>
-      <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента и Стена</div>
-      <div class="nav" id="n-pet" onclick="nav('pet')">🐾 Питомец и Бутик</div>
-      <div class="nav" id="n-games" onclick="nav('games')">🎮 VAPOR Store</div>
-      <div class="nav" id="n-messages" onclick="nav('messages')">💬 Чаты</div>
-      <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
-      <div class="nav" id="n-market" onclick="nav('market')">🛍️ Барахолка</div>
-      <div class="nav" id="n-friends" onclick="nav('friends')">👥 Люди и Подарки</div>
-      <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
-      <div class="nav" id="n-license" onclick="nav('license')">📜 Лицензия</div>
-      <div class="nav" id="n-owner_panel" style="display:none;color:#c2410c;background:#fff7ed;" onclick="nav('owner_panel')">👑 Управление</div>
-      <div class="nav" id="n-abuse_btn" style="display:none;color:#fff;background:linear-gradient(135deg,#dc2626,#9333ea);" onclick="toggleAdminAbuse()">⚡ Админ Абьюз</div>
-      <div class="nav" onclick="doLogout()" style="color:var(--muted);">🚪 Выйти</div>
-    </aside>
-    <main id="main"></main>
-  </div>
+<div id="appV" class="wrap" style="display:none">
+  <aside class="side">
+    <div class="nav" id="n-profile" onclick="nav('profile',S.me.id)">👤 Профиль</div>
+    <div class="nav act" id="n-feed" onclick="nav('feed')">🔥 Лента и Стена</div>
+    <div class="nav" id="n-pet" onclick="nav('pet')">🐾 Питомец и Бутик</div>
+    <div class="nav" id="n-games" onclick="nav('games')">🎮 VAPOR Store</div>
+    <div class="nav" id="n-messages" onclick="nav('messages')">💬 Чаты</div>
+    <div class="nav" id="n-videos" onclick="nav('videos')">🎬 Видео</div>
+    <div class="nav" id="n-market" onclick="nav('market')">🛍️ Барахолка</div>
+    <div class="nav" id="n-friends" onclick="nav('friends')">👥 Люди и Подарки</div>
+    <div class="nav" id="n-music" onclick="nav('music')">🎵 Музыка</div>
+    <div class="nav" id="n-license" onclick="nav('license')">📜 Лицензия</div>
+    <div class="nav" id="n-owner" style="display:none;color:#c2410c;background:#fff7ed" onclick="nav('owner')">👑 Управление</div>
+    <div class="nav" id="n-abuse" style="display:none;color:#fff;background:linear-gradient(135deg,#dc2626,#9333ea)" onclick="togAbuse()">⚡ Админ Абьюз</div>
+    <div class="nav" onclick="doOut()" style="color:var(--mut)">🚪 Выйти</div>
+  </aside>
+  <main id="main"></main>
+</div>
 
-  <div class="modal" id="forgotModal"><div class="mbox">
-    <div class="ctitle"><span>Сброс пароля</span><span style="cursor:pointer;" onclick="closeModal('forgotModal')">✕</span></div>
-    <div class="fg"><input id="fUser" placeholder="@логин" /></div>
-    <div class="fg"><input id="fSecWord" placeholder="Секретное слово" /></div>
-    <div class="fg"><input type="password" id="fSecPass" placeholder="Новый пароль" /></div>
-    <button class="btn" style="width:100%;" onclick="confirmSecReset()">Сохранить</button>
-  </div></div>
+<div class="mod" id="fgM"><div class="mb"><div class="ct"><span>Сброс пароля</span><span style="cursor:pointer" onclick="closeM('fgM')">✕</span></div>
+  <div class="fg"><input id="fU" placeholder="@логин"></div><div class="fg"><input id="fW" placeholder="Секретное слово"></div><div class="fg"><input type="password" id="fP" placeholder="Новый пароль"></div>
+  <button class="btn" style="width:100%" onclick="doReset()">Сохранить</button>
+</div></div>
 
-  <div class="modal" id="giftModal"><div class="mbox">
-    <div class="ctitle"><span>🎁 Подарить другу: <span id="gTargetName"></span></span><span style="cursor:pointer;" onclick="closeModal('giftModal')">✕</span></div>
-    <div id="giftList" style="display:flex;flex-direction:column;gap:6px;"></div>
-  </div></div>
+<div class="mod" id="gfM"><div class="mb"><div class="ct"><span>🎁 Подарить: <span id="gTN"></span></span><span style="cursor:pointer" onclick="closeM('gfM')">✕</span></div><div id="gList" style="display:flex;flex-direction:column;gap:6px"></div></div></div>
+<div class="mod" id="licM"><div class="mb"><div class="ct"><span>📜 Лицензионное соглашение</span><span style="cursor:pointer" onclick="closeM('licM')">✕</span></div><div id="licMB"></div></div></div>
 
-  <div class="modal" id="licenseModal"><div class="mbox" style="max-width:560px;">
-    <div class="ctitle"><span>📜 Лицензионное соглашение</span><span style="cursor:pointer;" onclick="closeModal('licenseModal')">✕</span></div>
-    <div id="licenseModalBody"></div>
-  </div></div>
+<div class="mod" id="edM"><div class="mb"><div class="ct"><span>🎨 Стиль профиля</span><span style="cursor:pointer" onclick="closeM('edM')">✕</span></div>
+  <div class="fg"><input id="eN" placeholder="Имя"></div><div class="fg"><input id="eSt" placeholder="Статус"></div><div class="fg"><input id="eC" placeholder="Город"></div>
+  <div class="fg"><select id="eBg"><option value="">Фон: Стандарт</option><option value="linear-gradient(135deg,#0f172a,#1e1b4b)">Ночной космос</option><option value="linear-gradient(135deg,#fdf2f8,#fce7f3)">Розовый закат</option><option value="linear-gradient(135deg,#ecfdf5,#d1fae5)">Мятный бриз</option></select></div>
+  <div class="fg"><select id="eCd"><option value="">Блоки: Белый</option><option value="#fefce8">Кремовый</option><option value="#f0f9ff">Небесный</option></select></div>
+  <div class="fg"><select id="eMu"><option value="">Без музыки</option><option value="m_j1">Justice — Genesis</option><option value="m_j2">Justice — D.A.N.C.E.</option><option value="m_k1">Kavinsky — Nightcall</option></select></div>
+  <div class="fg"><input type="file" id="eFl" accept="image/*"></div>
+  <button class="btn" style="width:100%" onclick="saveProf()">Применить</button>
+</div></div>
 
-  <div class="modal" id="editModal"><div class="mbox">
-    <div class="ctitle"><span>🎨 Стиль профиля</span><span style="cursor:pointer;" onclick="closeModal('editModal')">✕</span></div>
-    <div class="fg"><input id="eName" placeholder="Имя" /></div>
-    <div class="fg"><input id="eStatus" placeholder="Статус" /></div>
-    <div class="fg"><input id="eCity" placeholder="Город" /></div>
-    <div class="fg"><label>Фон страницы</label><select id="eBg"><option value="">Стандартный</option><option value="linear-gradient(135deg,#0f172a,#1e1b4b)">Ночной космос</option><option value="linear-gradient(135deg,#fdf2f8,#fce7f3)">Розовый закат</option><option value="linear-gradient(135deg,#ecfdf5,#d1fae5)">Мятный бриз</option></select></div>
-    <div class="fg"><label>Цвет блоков</label><select id="eCard"><option value="">Белый</option><option value="#fefce8">Кремовый</option><option value="#f0f9ff">Небесный</option></select></div>
-    <div class="fg"><label>Фоновый трек профиля</label><select id="eMusic"><option value="">Без музыки</option><option value="m_j1">Justice — Genesis</option><option value="m_j2">Justice — D.A.N.C.E.</option><option value="m_k1">Kavinsky — Nightcall</option></select></div>
-    <div class="fg"><input type="file" id="eFile" accept="image/*" /></div>
-    <button class="btn" style="width:100%;" onclick="saveProfile()">Применить стиль</button>
-  </div></div>
+<div id="toasts" style="position:fixed;bottom:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:6px"></div>
 
-  <div id="toasts" style="position:fixed;bottom:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:6px;"></div>
+<script>
+const FB_URLS=[
+  'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app',
+  'https://t-com-3b3f9-default-rtdb.firebaseio.com'
+];
+let FB_URL=FB_URLS[0],OWNER_HASH='',gLoop=null,fbES=null,gTgt='';
+const CH='tc_fb_2026_v2',OID='u_owner',OUN='owner',OSALT='tc_owner_salt_2026',AB_MS=7200000,AB_CAP=100000,wavC={};
+const ROLES={owner:{r:4,l:'👑 Создатель',c:'color:#d97706'},admin:{r:3,l:'🛡️ Зам. Админа',c:'color:#7c3aed'},smod:{r:2,l:'⚔️ Ст. Модератор',c:'color:#2563eb'},mod:{r:1,l:'🔰 Модератор',c:'color:#059669'},user:{r:0,l:'Участник',c:''}};
+const GAMES=[
+  {id:'g_neo',t:'🌆 Нео-Сити',tg:['Градостроитель','Киберпанк'],d:'Построй киберпанк-мегаполис будущего.',p:1000000,m:'if',u:'https://timer-com.github.io/neo-sity-10/',bg:'linear-gradient(135deg,#0f172a,#312e81,#701a75)'},
+  {id:'g_mc',t:'⛏️ BloxdCraft 3D',tg:['3D Мир','Крафт'],d:'Бесконечный воксельный 3D-мир со всеми блоками и крафтом.',p:25000000,m:'if',u:'https://timer-com.github.io/minecraft-TC/',bg:'linear-gradient(135deg,#064e3b,#065f46,#1e3a8a)'},
+  {id:'g_ca',t:'⚔️ Кибер-Арена',tg:['Экшен','Шутер'],d:'Сражайся против волн кибер-дронов в неоновой арене.',p:1000000000,m:'ca',u:'',bg:'linear-gradient(135deg,#4c0519,#831843,#1e1b4b)'},
+  {id:'g_bs',t:'🏰 Бастион 2.0',tg:['Tower Defense'],d:'Ставь лазерные турели и защищай бастион.',p:0,m:'bs',u:'',bg:'linear-gradient(135deg,#1e293b,#334155,#0f172a)'},
+  {id:'g_rl',t:'🎰 Рулетка Казино',tg:['Казино','Риск'],d:'Красное (x2), Чёрное (x2) и Зеро 0 (x14).',p:0,m:'rl',u:'',bg:'linear-gradient(135deg,#14532d,#7f1d1d,#171a21)'}
+];
+const PETS=[
+  {id:'fox',n:'Кибер-Лис',b:'#f97316',e:'#ea580c',pk:'+15% XP за посты',xm:1.15,cb:0,p:0},
+  {id:'cat',n:'Нео-Кот',b:'#6366f1',e:'#4338ca',pk:'+1 🪙 к активностям',xm:1,cb:1,p:2500},
+  {id:'wolf',n:'Альфа-Волк',b:'#64748b',e:'#334155',pk:'+25% XP за комменты',xm:1.25,cb:0,p:8000},
+  {id:'panda',n:'Бамбу-Панда',b:'#f8fafc',e:'#0f172a',pk:'+2 🪙 к действиям',xm:1,cb:2,p:25000},
+  {id:'owl',n:'Мудрая Сова',b:'#a855f7',e:'#7e22ce',pk:'+35% XP всегда',xm:1.35,cb:0,p:75000},
+  {id:'robot',n:'Дроид TC-9',b:'#06b6d4',e:'#0e7490',pk:'+3 🪙 к доходу',xm:1.1,cb:3,p:250000},
+  {id:'dragon',n:'Квантовый Дракон',b:'#ef4444',e:'#b91c1c',pk:'+5 🪙 и +50% XP',xm:1.5,cb:5,p:1500000},
+  {id:'phoenix',n:'Звёздный Феникс',b:'#eab308',e:'#ca8a04',pk:'+10 🪙 и x2 XP',xm:2,cb:10,p:25000000}
+];
+const GEAR=[{id:'hat_cap',s:'hat',n:'🧢 Кепка',p:1500},{id:'hat_top',s:'hat',n:'🎩 Цилиндр',p:12000},{id:'hat_crown',s:'hat',n:'👑 Корона',p:500000},{id:'acc_glass',s:'acc',n:'🕶️ Кибер-очки',p:3500},{id:'acc_scarf',s:'acc',n:'🧣 Неон-шарф',p:9000},{id:'acc_aura',s:'acc',n:'✨ Аура миллиардера',p:2000000}];
+const GIFTS=[{id:'g1',i:'☕',n:'Эспрессо',p:5000},{id:'g2',i:'🌹',n:'Хрустальная роза',p:25000},{id:'g3',i:'⌚',n:'Часы Tourbillon',p:150000},{id:'g4',i:'🏎️',n:'Гиперкар tc-GT',p:1000000},{id:'g5',i:'🏝️',n:'Остров в облаке',p:50000000},{id:'g6',i:'🌌',n:'Галактика tc.com',p:1000000000}];
+const COSM=[{id:'fr-fire',t:'f',n:'🔥 Огненная рамка',p:15000},{id:'fr-neon',t:'f',n:'💎 Неоновая рамка',p:50000},{id:'fr-gold',t:'f',n:'👑 Золотая рамка',p:250000},{id:'nc-r',t:'c',n:'❤️ Рубиновый ник',css:'#e11d48',p:20000},{id:'nc-e',t:'c',n:'💚 Изумрудный ник',css:'#059669',p:40000},{id:'nc-g',t:'c',n:'✨ Золотой ник',css:'#d97706',p:150000}];
+const MUSIC=[
+  {id:'m_j1',a:'Justice',t:'Genesis',st:.256,ch:[[110,164.8,220],[98,146.8,196],[87.3,130.8,174.6],[82.4,123.5,164.8]],ml:[220,0,220,329.6,220,261.6,196,220,174.6,0,174.6,261.6,164.8,196,146.8,164.8]},
+  {id:'m_j2',a:'Justice',t:'D.A.N.C.E.',st:.265,ch:[[196,246.9,293.7],[164.8,196,246.9],[130.8,164.8,196],[146.8,185,220]],ml:[392,493.9,587.3,493.9,392,329.6,392,0,523.3,493.9,392,329.6,293.7,329.6,392,0]},
+  {id:'m_j3',a:'Justice',t:'Phantom Pt. II',st:.238,ch:[[130.8,196,261.6],[116.5,174.6,233.1],[103.8,155.6,207.7],[98,146.8,196]],ml:[523.3,523.3,622.3,523.3,466.2,523.3,392,466.2,415.3,415.3,466.2,392,349.2,392,311.1,293.7]},
+  {id:'m_k1',a:'Kavinsky',t:'Nightcall',st:.330,ch:[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,196,246.9]],ml:[659.3,0,587.3,523.3,493.9,0,440,0,523.3,0,493.9,440,392,0,329.6,0]}
+];
+const QOD=['Какая самая странная вещь случалась с вами в школе?','Какой фильм хотели бы стереть из памяти и посмотреть заново?','Какой поступок в вашей жизни оказался самым смелым?','О чём вы чаще всего думаете в 3 часа ночи?'];
+const BAD=/хуй|хуе|пизд|ебат|ебл|ёб|бляд|сука|мудак|пидор|гандон|шлюх|смерт|fuck|shit|bitch|cunt|dick|cock|whore|nigger|porn|death|kill/i;
+const hasBad=t=>BAD.test(String(t||'').toLowerCase());
 
-  <script>
-    const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
-    const SYNC_CHANNEL = 'tc_com_firebase_2026_v1';
-    const OWNER_ID = 'u_owner', OWNER_USERNAME = 'owner', OWNER_SALT = 'tc_owner_salt_2026';
-    const ABUSE_DURATION_MS = 2 * 60 * 60 * 1000, ABUSE_COIN_CAP = 100000;
-    let OWNER_HASH = '', activeGameLoop = null, fbStream = null, giftTargetId = '';
-    const wavCache = {};
+let db={users:{},posts:{},msgs:{},videos:{},products:{},games:{},wall:{},confessions:{},deletedPosts:{},deletedUsers:{},abuse:{active:false,endsAt:0,id:''}};
+let S={uid:lsG('tc_uid'),me:null,v:'feed',p:null,vpT:'store',vpQ:'',vpH:0,ag:'',chId:null,img:'',tr:'',geo:null,ok:false,wc:'#4f46e5',rl:null};
 
-    const ROLES = {
-      owner: { rank:4, label:'👑 Создатель', badge:'color:#d97706;' },
-      admin: { rank:3, label:'🛡️ Зам. Админа', badge:'color:#7c3aed;' },
-      smod:  { rank:2, label:'⚔️ Ст. Модератор', badge:'color:#2563eb;' },
-      mod:   { rank:1, label:'🔰 Модератор', badge:'color:#059669;' },
-      user:  { rank:0, label:'Участник', badge:'' }
-    };
+function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsD(k){try{localStorage.removeItem(k)}catch(e){}}
+async function hsh(str,salt){
+  if(window.crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+str));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=2166136261,s=salt+':'+str;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16);
+}
+const gid=p=>`${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const nUn=s=>String(s||'').trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9_]/g,'');
+const fmt=n=>Number(n||0).toLocaleString('ru-RU');
+const isOwn=u=>Boolean(u&&(u.isOwner||u.id===OID||nUn(u.username)===OUN));
+const gRole=u=>isOwn(u)?'owner':(ROLES[u?.role]?u.role:'user');
+const gRank=u=>ROLES[gRole(u)].r;
+function toast(t){const d=document.createElement('div');d.style.cssText='background:#0f172a;color:#fff;padding:8px 12px;border-radius:9px;font-size:12px';d.textContent=t;document.getElementById('toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
+async function fT(u,o={},ms=7500){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...o,signal:c.signal});clearTimeout(t);return r}catch(e){clearTimeout(t);throw e}}
 
-    const BASE_GAMES = [
-      { id:'g_neocity',   title:'🌆 Нео-Сити',      tags:['Градостроитель','Киберпанк','Песочница'], desc:'Построй киберпанк-мегаполис будущего, управляй энергией, налогами и небоскрёбами.', price:1000000,    mode:'iframe',     url:'https://timer-com.github.io/neo-sity-10/', bg:'linear-gradient(135deg,#0f172a,#312e81,#701a75)' },
-      { id:'g_minecraft', title:'⛏️ BloxdCraft 3D', tags:['3D Мир','Выживание','Крафт'],           desc:'Бесконечный воксельный 3D-мир со всеми блоками, верстаком, крафтом и полётом.',     price:25000000,   mode:'iframe',     url:'https://timer-com.github.io/minecraft-TC/', bg:'linear-gradient(135deg,#064e3b,#065f46,#1e3a8a)' },
-      { id:'g_cyberarena',title:'⚔️ Кибер-Арена',   tags:['Экшен','Шутер','Арена'],               desc:'Сражайся против волн кибер-дронов в неоновой арене с лазерным вооружением.',       price:1000000000, mode:'cyberarena', url:'', bg:'linear-gradient(135deg,#4c0519,#831843,#1e1b4b)' },
-      { id:'g_bastion',   title:'🏰 Бастион 2.0',   tags:['Стратегия','Tower Defense'],           desc:'Устанавливай лазерные турели вдоль дороги и защищай главную цитадель.',          price:0,          mode:'bastion',    url:'', bg:'linear-gradient(135deg,#1e293b,#334155,#0f172a)' },
-      { id:'g_roulette',  title:'🎰 Рулетка Казино',tags:['Казино','Монеты','Риск'],              desc:'Классическая рулетка: красное (x2), чёрное (x2) и зелёное зеро 0 (x14).',          price:0,          mode:'roulette',   url:'', bg:'linear-gradient(135deg,#14532d,#7f1d1d,#171a21)' }
-    ];
+function cImg(f){return new Promise(res=>{const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,220/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const o=cv.toDataURL('image/jpeg',.55);res(o.length<=24000?o:'')};im.onerror=()=>res('');im.src=ev.target.result};r.onerror=()=>res('');r.readAsDataURL(f)})}
+function gOwn(u){if(!u||(u.id!==OID&&nUn(u.username)!==OUN))return u;return{...u,id:OID,username:OUN,role:'owner',salt:OSALT,passHash:OWNER_HASH,isOwner:true,noPasswordReset:true,createdAt:u.createdAt||Date.now()}}
 
-    const PET_SPECIES = [
-      { id:'fox',     name:'Кибер-Лис',       body:'#f97316', ear:'#ea580c', perk:'+15% к XP за посты', xpMult:1.15, coinBonus:0, price:0 },
-      { id:'cat',     name:'Нео-Кот',         body:'#6366f1', ear:'#4338ca', perk:'+1 🪙 к активностям', xpMult:1, coinBonus:1, price:2500 },
-      { id:'wolf',    name:'Альфа-Волк',      body:'#64748b', ear:'#334155', perk:'+25% к XP за комменты', xpMult:1.25, coinBonus:0, price:8000 },
-      { id:'panda',   name:'Бамбу-Панда',     body:'#f8fafc', ear:'#0f172a', perk:'+2 🪙 к действиям', xpMult:1, coinBonus:2, price:25000 },
-      { id:'owl',     name:'Мудрая Сова',     body:'#a855f7', ear:'#7e22ce', perk:'+35% к XP всегда', xpMult:1.35, coinBonus:0, price:75000 },
-      { id:'robot',   name:'Дроид TC-9',      body:'#06b6d4', ear:'#0e7490', perk:'+3 🪙 к доходу', xpMult:1.1, coinBonus:3, price:250000 },
-      { id:'dragon',  name:'Квантовый Дракон',body:'#ef4444', ear:'#b91c1c', perk:'+5 🪙 и +50% XP', xpMult:1.5, coinBonus:5, price:1500000 },
-      { id:'phoenix', name:'Звёздный Феникс', body:'#eab308', ear:'#ca8a04', perk:'Легенда: +10 🪙 и x2 XP', xpMult:2.0, coinBonus:10, price:25000000 }
-    ];
+async function initDB(){
+  OWNER_HASH=await hsh('TC_Owner_2026!#',OSALT);
+  try{const r=lsG('tc_db_'+CH);if(r)db={...db,...JSON.parse(r)}}catch(e){}
+  ['users','posts','msgs','videos','products','games','wall','confessions','deletedPosts','deletedUsers'].forEach(k=>{if(!db[k]||typeof db[k]!=='object')db[k]={}});
+  if(!db.abuse||typeof db.abuse!=='object')db.abuse={active:false,endsAt:0,id:''};
+  db.users[OID]=gOwn(db.users[OID]||{id:OID,name:'Создатель tc.com',username:OUN,role:'owner',avatar:'',status:'Создатель и владелец tc.com 👑',city:'Казань',xp:2500,coins:2000000000,owned:[],ownedGames:[],pets:['fox','dragon','phoenix'],activePet:'phoenix',petLvl:10,petHat:'hat_crown',petAcc:'acc_aura',gifts:[],frame:'fr-gold',nameColor:'',achs:['🚀 Первопроходец'],createdAt:Date.now(),updatedAt:1});
+  if(!db.posts['p_1']&&!db.deletedPosts['p_1'])db.posts['p_1']={id:'p_1',authorId:OID,pinned:true,text:'Добро пожаловать в tc.com! Покупай игры в VAPOR Store, качай питомцев и дари подарки друзьям.',img:'',likes:[],comments:[],createdAt:Date.now()-3600000,updatedAt:2};
+  saveDB();
+}
+function saveDB(){try{lsS('tc_db_'+CH,JSON.stringify(db))}catch(e){}}
+function setSrv(ok,msg=''){S.ok=ok;const b=document.getElementById('srvB'),t=document.getElementById('srvT');if(b&&t){b.className=ok?'srv on':'srv err';t.textContent=ok?'Firebase: Онлайн':(msg||'Firebase: Ошибка связи')}}
+const abLive=()=>Boolean(db.abuse?.active&&(db.abuse.endsAt||0)>Date.now());
 
-    const PET_GEAR = [
-      { id:'hat_cap',   slot:'hat', name:'🧢 Кепка уличная',    price:1500 },
-      { id:'hat_top',   slot:'hat', name:'🎩 Цилиндр лорда',    price:12000 },
-      { id:'hat_crown', slot:'hat', name:'👑 Корона Императора', price:500000 },
-      { id:'acc_glass', slot:'acc', name:'🕶️ Кибер-очки',       price:3500 },
-      { id:'acc_scarf', slot:'acc', name:'🧣 Неоновый шарф',    price:9000 },
-      { id:'acc_aura',  slot:'acc', name:'✨ Аура миллиардера', price:2000000 }
-    ];
+function mergeDB(rem){
+  if(!rem||typeof rem!=='object')return false;let ch=false;
+  Object.assign(db.deletedUsers,rem.deletedUsers||{});Object.assign(db.deletedPosts,rem.deletedPosts||{});
+  if(rem.abuse&&(rem.abuse.updatedAt||0)>(db.abuse?.updatedAt||0)){db.abuse=rem.abuse;ch=true}
+  for(const[id,u]of Object.entries(rem.users||{})){
+    if(!u?.id||(db.deletedUsers[id]&&id!==OID))continue;if(id!==OID&&(hasBad(u.name)||hasBad(u.username)))continue;
+    const cu=gOwn(u);if(!db.users[id]||(cu.updatedAt||0)>(db.users[id].updatedAt||0)){db.users[id]=cu;ch=true;if(S.me&&id===S.me.id){S.me=cu;syncH()}}
+  }
+  for(const id of Object.keys(db.users))if(id!==OID&&db.deletedUsers[id]){delete db.users[id];ch=true}
+  for(const[id,p]of Object.entries(rem.posts||{})){if(!p?.id||db.deletedPosts[id]||db.deletedUsers[p.authorId])continue;if(!db.posts[id]||(p.updatedAt||0)>(db.posts[id].updatedAt||0)){db.posts[id]=p;ch=true}}
+  for(const id of Object.keys(db.posts))if(db.deletedPosts[id]){delete db.posts[id];ch=true}
+  ['msgs','videos','products','games','confessions'].forEach(k=>{for(const[id,x]of Object.entries(rem[k]||{}))if(x?.id&&!db[k][id]){db[k][id]=x;ch=true}});
+  for(const[k,w]of Object.entries(rem.wall||{}))if(w?.key&&(!db.wall[k]||(w.updatedAt||0)>(db.wall[k].updatedAt||0))){db.wall[k]=w;ch=true}
+  if(S.uid&&db.deletedUsers[S.uid]&&S.uid!==OID){lsD('tc_uid');location.reload()}
+  if(ch)saveDB();return ch;
+}
 
-    const GIFTS = [
-      { id:'g_coffee', icon:'☕', name:'Элитный эспрессо', price:5000 },
-      { id:'g_rose',   icon:'🌹', name:'Хрустальная роза', price:25000 },
-      { id:'g_watch',  icon:'⌚', name:'Часы Tourbillon', price:150000 },
-      { id:'g_lambo',  icon:'🏎️', name:'Гиперкар tc-GT', price:1000000 },
-      { id:'g_island', icon:'🏝️', name:'Частный остров в облаке', price:50000000 },
-      { id:'g_galaxy', icon:'🌌', name:'Галактика tc.com (Абсолют)', price:1000000000 }
-    ];
+async function fbPut(path,val){
+  const r=await fT(`${FB_URL}/${path}.json`,{method:val===null?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:val===null?undefined:JSON.stringify(val)},8000);
+  if(!r.ok){setSrv(false,`Firebase HTTP ${r.status}`);throw new Error(r.status)}
+  setSrv(true);
+}
+async function pullFB(){
+  for(const base of FB_URLS){
+    try{
+      const r=await fT(`${base}/tc_data.json?_=${Date.now()}`,{},6500);
+      if(!r.ok){setSrv(false,`Firebase HTTP ${r.status}`);continue}
+      FB_URL=base;const rem=await r.json();
+      if(rem===null)await fbPut('tc_data',db);
+      else{const ch=mergeDB(rem);if(!rem.users?.[OID])await fbPut(`tc_data/users/${OID}`,db.users[OID]);if(ch&&S.me&&!(S.v==='games'&&S.ag)&&!(S.v==='music'&&S.tr))render()}
+      setSrv(true);return true;
+    }catch(e){}
+  }
+  setSrv(false,'Firebase: Нет сети');return false;
+}
+function startES(){
+  if(fbES){try{fbES.close()}catch(e){}fbES=null}
+  try{fbES=new EventSource(`${FB_URL}/tc_data.json`);fbES.addEventListener('put',()=>{setSrv(true);pullFB()});fbES.addEventListener('patch',()=>{setSrv(true);pullFB()});fbES.onerror=()=>{try{fbES.close()}catch(e){}setTimeout(startES,5000)}}catch(e){}
+}
+async function pub(t,pl){
+  let p='',v=pl;
+  if(t==='USER'){pl=gOwn(pl);db.users[pl.id]=pl;if(S.me&&pl.id===S.me.id){S.me=pl;syncH()}p=`tc_data/users/${pl.id}`}
+  else if(t==='ABUSE'){db.abuse=pl;p='tc_data/abuse'}
+  else if(t==='DEL_USER'&&pl?.id&&pl.id!==OID){db.deletedUsers[pl.id]=true;delete db.users[pl.id];await fbPut(`tc_data/deletedUsers/${pl.id}`,true).catch(()=>{});await fbPut(`tc_data/users/${pl.id}`,null).catch(()=>{});saveDB();if(S.me)render();return}
+  else if(t==='POST'&&pl?.id){db.posts[pl.id]=pl;p=`tc_data/posts/${pl.id}`}
+  else if(t==='DEL_POST'&&pl?.id){db.deletedPosts[pl.id]=true;delete db.posts[pl.id];await fbPut(`tc_data/deletedPosts/${pl.id}`,true).catch(()=>{});await fbPut(`tc_data/posts/${pl.id}`,null).catch(()=>{});saveDB();if(S.me)render();return}
+  else if(t==='VIDEO'&&pl?.id){db.videos[pl.id]=pl;p=`tc_data/videos/${pl.id}`}
+  else if(t==='PRODUCT'&&pl?.id){db.products[pl.id]=pl;p=`tc_data/products/${pl.id}`}
+  else if(t==='GAME'&&pl?.id){db.games[pl.id]=pl;p=`tc_data/games/${pl.id}`}
+  else if(t==='WALL'&&pl?.key){db.wall[pl.key]=pl;p=`tc_data/wall/${pl.key}`}
+  else if(t==='CONFESS'&&pl?.id){db.confessions[pl.id]=pl;p=`tc_data/confessions/${pl.id}`}
+  else if(t==='MSG'&&pl?.id){db.msgs[pl.id]=pl;p=`tc_data/msgs/${pl.id}`}
+  saveDB();if(S.me&&!(S.v==='games'&&S.ag)&&!(S.v==='music'&&S.tr))render();
+  if(p){try{await fbPut(p,v)}catch(e){}}
+}
 
-    const COSMETICS = [
-      { id:'fr-fire', type:'frame', name:'🔥 Огненная рамка', price:15000 },
-      { id:'fr-neon', type:'frame', name:'💎 Неоновая рамка', price:50000 },
-      { id:'fr-gold', type:'frame', name:'👑 Золотая рамка', price:250000 },
-      { id:'nc-ruby', type:'color', name:'❤️ Рубиновый ник', css:'#e11d48', price:20000 },
-      { id:'nc-emerald', type:'color', name:'💚 Изумрудный ник', css:'#059669', price:40000 },
-      { id:'nc-gold', type:'color', name:'✨ Золотой ник', css:'#d97706', price:150000 }
-    ];
+async function togAbuse(){
+  if(!isOwn(S.me))return;
+  if(abLive()){await pub('ABUSE',{active:false,endsAt:0,id:db.abuse.id,updatedAt:Date.now()});toast('⏹️ Абьюз остановлен')}
+  else{const n=Date.now();await pub('ABUSE',{active:true,endsAt:n+AB_MS,id:gid('ab'),updatedAt:n});toast('⚡ АДМИН АБЬЮЗ ЗАПУЩЕН НА 2 ЧАСА!');S.ag='g_gd';nav('games')}
+  syncH();
+}
+function abBar(){if(!abLive())return'';const rm=Math.max(1,Math.ceil((db.abuse.endsAt-Date.now())/60000)),f=(S.me.abuseId===db.abuse.id)?(S.me.abuseCoins||0):0;return`<div class="abn"><div>⚡ АДМИН АБЬЮЗ! Geometry Dash: ${fmt(f)} / 100 000 🪙 (${rm} мин.)</div><button class="btn b-sm" style="background:#fff;color:#dc2626" onclick="S.ag='g_gd';nav('games')">▶️ Играть</button></div>`}
 
-    const PRESET_MUSIC = [
-      { id:'m_j1', artist:'Justice', title:'Genesis', step:0.256, chords:[[110,164.8,220],[98,146.8,196],[87.3,130.8,174.6],[82.4,123.5,164.8]], mel:[220,0,220,329.6,220,261.6,196,220,174.6,0,174.6,261.6,164.8,196,146.8,164.8] },
-      { id:'m_j2', artist:'Justice', title:'D.A.N.C.E.', step:0.265, chords:[[196,246.9,293.7],[164.8,196,246.9],[130.8,164.8,196],[146.8,185,220]], mel:[392,493.9,587.3,493.9,392,329.6,392,0,523.3,493.9,392,329.6,293.7,329.6,392,0] },
-      { id:'m_j3', artist:'Justice', title:'Phantom Pt. II', step:0.238, chords:[[130.8,196,261.6],[116.5,174.6,233.1],[103.8,155.6,207.7],[98,146.8,196]], mel:[523.3,523.3,622.3,523.3,466.2,523.3,392,466.2,415.3,415.3,466.2,392,349.2,392,311.1,293.7] },
-      { id:'m_k1', artist:'Kavinsky', title:'Nightcall', step:0.330, chords:[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,196,246.9]], mel:[659.3,0,587.3,523.3,493.9,0,440,0,523.3,0,493.9,440,392,0,329.6,0] }
-    ];
+function gPet(u){const sp=PETS.find(s=>s.id===(u?.activePet||'fox'))||PETS[0];return{sp,lvl:Math.max(1,u?.petLvl||1),hat:u?.petHat||'',acc:u?.petAcc||''}}
+function petSvg(u,sz=60){
+  const{sp,lvl,hat,acc}=gPet(u),sc=Math.min(1.18,.85+lvl*.03);
+  const ears=(sp.id==='owl'||sp.id==='robot')?`<polygon points="22,28 30,12 38,28" fill="${sp.e}"/><polygon points="62,28 70,12 78,28" fill="${sp.e}"/>`:`<polygon points="20,38 26,10 44,30" fill="${sp.e}"/><polygon points="80,38 74,10 56,30" fill="${sp.e}"/>`;
+  const hS=hat==='hat_cap'?`<rect x="30" y="14" width="40" height="10" rx="5" fill="#2563eb"/><rect x="44" y="19" width="32" height="5" rx="2" fill="#1d4ed8"/>`:hat==='hat_top'?`<rect x="28" y="18" width="44" height="5" rx="2" fill="#0f172a"/><rect x="35" y="4" width="30" height="16" rx="2" fill="#1e293b"/>`:hat==='hat_crown'?`<polygon points="30,20 35,6 45,15 50,4 55,15 65,6 70,20" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>`:'';
+  const aS=acc==='acc_glass'?`<rect x="30" y="44" width="16" height="9" rx="2" fill="#0f172a"/><rect x="54" y="44" width="16" height="9" rx="2" fill="#0f172a"/><line x1="46" y1="48" x2="54" y2="48" stroke="#0f172a" stroke-width="2"/>`:acc==='acc_scarf'?`<path d="M28 74 Q50 84 72 74 L68 84 Q50 92 32 84 Z" fill="#ec4899"/>`:acc==='acc_aura'?`<circle cx="50" cy="52" r="45" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>`:'';
+  return`<div class="pet" style="width:${sz}px;height:${sz}px" title="${sp.n} (Ур.${lvl} • ${sp.pk})"><svg viewBox="0 0 100 100" width="${sz-6}" height="${sz-6}"><g transform="translate(50,50) scale(${sc}) translate(-50,-50)">${ears}<circle cx="50" cy="54" r="30" fill="${sp.b}" stroke="#1e293b" stroke-width="2.5"/><ellipse cx="50" cy="62" rx="18" ry="13" fill="#fff" opacity=".88"/><circle cx="38" cy="48" r="4" fill="#0f172a"/><circle cx="62" cy="48" r="4" fill="#0f172a"/><polygon points="46,56 54,56 50,61" fill="#0f172a"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>${hS}${aS}</g></svg></div>`;
+}
+async function rew(xp,bc,rs){
+  if(!S.me)return;const{sp,lvl}=gPet(S.me),td=new Date().toISOString().slice(0,10),et=S.me.coinDay===td?(S.me.coinsToday||0):0;
+  const ac=Math.max(0,Math.min(bc+(lvl>=3?sp.cb:0),(10+sp.cb*2)-et)),fx=Math.round(xp*sp.xm),a=new Set(S.me.achs||[]);
+  if(Object.keys(db.users).length<=100)a.add('🚀 Первопроходец');if(new Date().getHours()>=2&&new Date().getHours()<=4)a.add('🦉 Полуночник');
+  await pub('USER',{...S.me,xp:(S.me.xp||0)+fx,coins:(S.me.coins||0)+ac,coinDay:td,coinsToday:et+ac,achs:Array.from(a),updatedAt:Date.now()});
+  toast(ac>0?`+${fx} ⚡ XP и +${ac} 🪙 (${rs})`:`+${fx} ⚡ XP (${rs})`);
+}
+async function buyPet(id){const sp=PETS.find(s=>s.id===id);if(!sp)return;const ps=S.me.pets||['fox'];if(ps.includes(id)){await pub('USER',{...S.me,activePet:id,updatedAt:Date.now()});return}if((S.me.coins||0)<sp.p){toast(`Нужно ${fmt(sp.p)} 🪙`);return}await pub('USER',{...S.me,coins:(S.me.coins||0)-sp.p,pets:[...ps,id],activePet:id,updatedAt:Date.now()})}
+async function upPet(){const l=S.me.petLvl||1,c=l*2500;if((S.me.coins||0)<c){toast(`Нужно ${fmt(c)} 🪙`);return}await pub('USER',{...S.me,coins:(S.me.coins||0)-c,petLvl:l+1,updatedAt:Date.now()})}
+async function buyGear(id){const g=GEAR.find(x=>x.id===id);if(!g)return;const ow=S.me.owned||[],f=g.s==='hat'?'petHat':'petAcc';if(ow.includes(id)){await pub('USER',{...S.me,[f]:S.me[f]===id?'':id,updatedAt:Date.now()});return}if((S.me.coins||0)<g.p){toast(`Нужно ${fmt(g.p)} 🪙`);return}await pub('USER',{...S.me,coins:(S.me.coins||0)-g.p,owned:[...ow,id],[f]:id,updatedAt:Date.now()})}
+async function buyCos(id){const c=COSM.find(x=>x.id===id);if(!c)return;const ow=S.me.owned||[];if(ow.includes(id)){await pub('USER',{...S.me,...(c.t==='f'?{frame:S.me.frame===id?'':id}:{nameColor:S.me.nameColor===c.css?'':c.css}),updatedAt:Date.now()});return}if((S.me.coins||0)<c.p){toast(`Нужно ${fmt(c.p)} 🪙`);return}await pub('USER',{...S.me,coins:(S.me.coins||0)-c.p,owned:[...ow,id],...(c.t==='f'?{frame:id}:{nameColor:c.css}),updatedAt:Date.now()})}
 
-    const Q_OF_DAY = [
-      'Какая самая странная вещь случалась с вами в школе?',
-      'Если бы можно было стереть из памяти один фильм и посмотреть заново — какой?',
-      'Какой поступок в вашей жизни оказался самым смелым?',
-      'О чём вы чаще всего думаете в 3 часа ночи?'
-    ];
+function openGift(uid){const t=db.users[uid];if(!t)return;gTgt=uid;document.getElementById('gTN').textContent=t.name;document.getElementById('gList').innerHTML=GIFTS.map(g=>`<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--bd);border-radius:9px;padding:8px"><div><strong>${g.i} ${g.n}</strong><div style="font-size:12px;color:var(--sec)">${fmt(g.p)} 🪙</div></div><button class="btn b-sm" onclick="sendGift('${g.id}')">Подарить</button></div>`).join('');openM('gfM')}
+async function sendGift(id){const g=GIFTS.find(x=>x.id===id),t=db.users[gTgt];if(!g||!t||(S.me.coins||0)<g.p){toast('Недостаточно монет');return}await pub('USER',{...S.me,coins:(S.me.coins||0)-g.p,updatedAt:Date.now()});const f=db.users[gTgt];await pub('USER',{...f,gifts:[...(f.gifts||[]),{i:g.i,n:g.n,from:S.me.name,ts:Date.now()}],updatedAt:Date.now()});closeM('gfM');toast(`🎁 Подарок «${g.n}» отправлен!`)}
 
-    const BAD_RX = [/хуй|хуе|пизд|ебат|ебл|ёб|бляд|сука|мудак|пидор|гандон|шлюх|смерт|fuck|shit|bitch|cunt|dick|cock|whore|nigger|porn|death|kill/i];
-    const hasBadWords = t => BAD_RX.some(rx => rx.test(String(t||'').toLowerCase()));
+async function pxWall(i){const n=Date.now();if(!isOwn(S.me)&&S.me.lastWallTs&&n-S.me.lastWallTs<3600000){toast('⏳ 1 пиксель в час');return}await pub('WALL',{key:'px_'+i,i,color:S.wc,by:S.me.username,updatedAt:n});await pub('USER',{...S.me,lastWallTs:n,updatedAt:n})}
+async function addConf(){const inp=document.getElementById('cInp'),t=inp?.value.trim();if(!t||hasBad(t))return;inp.value='';await pub('CONFESS',{id:gid('cf'),text:t,createdAt:Date.now()});await rew(15,1,'Ответ дня')}
 
-    let db = { users:{}, posts:{}, msgs:{}, videos:{}, products:{}, games:{}, wall:{}, confessions:{}, deletedPosts:{}, deletedUsers:{}, abuse:{ active:false, endsAt:0, id:'' } };
-    let state = { uid:getStore('tc_uid'), me:null, view:'feed', param:null, vpTab:'store', vpSearch:'', vpHeroIdx:0, activeGameId:'', chatId:null, img:'', activeTrackId:'', regVerified:null, srvOk:false, wallColor:'#4f46e5', rouletteRes:null };
+function syncReg(){const b=document.getElementById('rSub');if(b)b.disabled=!(document.getElementById('rOk')?.checked&&S.geo)}
+async function reqGeo(){
+  if(!document.getElementById('rOk')?.checked){toast('Поставьте галочку');return}
+  const b=document.getElementById('bGeo'),st=document.getElementById('gSt');b.disabled=true;st.textContent='Подтвердите в браузере...';
+  try{
+    const[pos,ip]=await Promise.all([new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:10000})),fT('https://ipwho.is/',{},4500).then(r=>r.json()).catch(()=>({}))]);
+    const g=`${[ip.country,ip.city].filter(Boolean).join(', ')||'Координаты'} [${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} • ±${Math.round(pos.coords.accuracy||0)}м]`;
+    S.geo={ip:ip.ip||'Определён',geo:g};st.innerHTML=`✅ IP: <strong>${esc(S.geo.ip)}</strong><br>📍 ${esc(g)}`;b.textContent='✓ Подтверждено';syncReg();
+  }catch(e){st.textContent='⛔ Разрешите геолокацию в браузере';b.disabled=false}
+}
 
-    function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-    function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-    function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
-    async function hashSecret(str, salt) {
-      if (window.crypto?.subtle) {
-        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + str));
-        return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
-      }
-      let h = 2166136261, s = salt + ':' + str;
-      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return (h >>> 0).toString(16);
-    }
-    const gid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const normUser = s => String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '');
-    const fmtNum = n => Number(n || 0).toLocaleString('ru-RU');
-    const isOwner = u => Boolean(u && (u.isOwner || u.id === OWNER_ID || normUser(u.username) === OWNER_USERNAME));
-    const getRole = u => isOwner(u) ? 'owner' : (ROLES[u?.role] ? u.role : 'user');
-    const getRank = u => ROLES[getRole(u)].rank;
-    function toast(t) { const d = document.createElement('div'); d.style.cssText = 'background:#0f172a;color:#fff;padding:8px 12px;border-radius:9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.2);'; d.textContent = t; document.getElementById('toasts').appendChild(d); setTimeout(() => d.remove(), 3500); }
+async function boot(){
+  document.getElementById('licMB').innerHTML=licBody();
+  await initDB();await pullFB();startES();
+  setInterval(()=>{if(db.abuse?.active&&(db.abuse.endsAt||0)<=Date.now()){db.abuse.active=false;saveDB();if(S.me)syncH()}pullFB()},6000);
+  if(S.uid&&db.users[S.uid]&&!db.deletedUsers[S.uid])enter(db.users[S.uid]);
+  else{lsD('tc_uid');document.getElementById('authV').style.display='grid'}
+}
+function enter(u){
+  S.me=u;setTheme(u);document.getElementById('authV').style.display='none';document.getElementById('appV').style.display='grid';document.getElementById('hR').style.display='flex';
+  document.getElementById('n-owner').style.display=gRank(u)>=1?'flex':'none';document.getElementById('n-abuse').style.display=isOwn(u)?'flex':'none';syncH();render();
+}
+function setTheme(u){document.body.style.setProperty('--bg',u?.bgCss||'');document.body.style.setProperty('--cbg',u?.cardCss||'')}
+async function doLogin(){await pullFB();const un=nUn(document.getElementById('lU').value),u=Object.values(db.users).find(x=>nUn(x.username)===un);if(!u||(await hsh(document.getElementById('lP').value,u.salt||''))!==u.passHash){toast('Неверный логин или пароль');return}S.uid=u.id;lsS('tc_uid',u.id);enter(u)}
+async function doReg(){
+  if(!S.geo)return;await pullFB();
+  const name=document.getElementById('rN').value.trim(),un=nUn(document.getElementById('rU').value),city=document.getElementById('rC').value.trim()||'Не указан',pass=document.getElementById('rP').value,sec=document.getElementById('rS').value.trim().toLowerCase();
+  if(!name||un.length<3||pass.length<6||!sec||hasBad(name)||hasBad(un)||Object.values(db.users).some(u=>nUn(u.username)===un)){toast('Проверьте поля');return}
+  const salt=Math.random().toString(36).slice(2,10),id=gid('u'),now=Date.now();
+  const u={id,name,username:un,role:'user',salt,passHash:await hsh(pass,salt),secretHash:await hsh(sec,salt),isOwner:false,avatar:'',status:'Новый участник tc.com',city,regIp:S.geo.ip,regGeo:S.geo.geo,xp:20,coins:5,owned:[],ownedGames:[],pets:['fox'],activePet:'fox',petLvl:1,petHat:'',petAcc:'',gifts:[],frame:'',nameColor:'',achs:Object.keys(db.users).length<=100?['🚀 Первопроходец']:[],createdAt:now,updatedAt:now};
+  S.uid=id;lsS('tc_uid',id);enter(u);await pub('USER',u);
+}
+async function doReset(){await pullFB();const un=nUn(document.getElementById('fU').value),u=Object.values(db.users).find(x=>nUn(x.username)===un),np=document.getElementById('fP').value;if(!u||isOwn(u)||np.length<6||(await hsh(document.getElementById('fW').value.trim().toLowerCase(),u.salt))!==u.secretHash){toast('Ошибка сброса');return}const salt=Math.random().toString(36).slice(2,10);await pub('USER',{...u,salt,passHash:await hsh(np,salt),updatedAt:Date.now()});closeM('fgM');toast('✅ Пароль обновлён')}
+function doOut(){stopAu();lsD('tc_uid');location.reload()}
 
-    async function fetchT(url, opt = {}, ms = 7500) {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-      try { const r = await fetch(url, { ...opt, signal:c.signal }); clearTimeout(t); return r; } catch (e) { clearTimeout(t); throw e; }
-    }
+function syncH(){if(!S.me)return;document.getElementById('cBdg').textContent=`🪙 ${fmt(S.me.coins||0)} • ⚡ ${fmt(S.me.xp||0)} XP`;document.getElementById('hNm').innerHTML=nmH(S.me);document.getElementById('hAv').innerHTML=avH(S.me,'av-sm');const a=document.getElementById('n-abuse');if(a&&isOwn(S.me))a.textContent=abLive()?'⏹️ Стоп Абьюз':'⚡ Админ Абьюз'}
+function nmH(u){if(!u)return'Гость';const r=ROLES[gRole(u)],st=r.c||(u.nameColor?`color:${u.nameColor}`:'');return`<span style="font-weight:800;${st}">${esc(u.name)}${gRank(u)>=1?` <span style="font-size:11px">${r.l}</span>`:''}</span>`}
+function avH(u,c=''){return u?`<div class="av ${c} ${u.frame||''}">${u.avatar?`<img src="${u.avatar}">`:esc(u.name.slice(0,2).toUpperCase())}</div>`:`<div class="av ${c}">?</div>`}
+function nav(v,p=null){if(gLoop){cancelAnimationFrame(gLoop);gLoop=null}S.v=v;S.p=p;document.querySelectorAll('.nav').forEach(x=>x.classList.remove('act'));document.getElementById('n-'+v)?.classList.add('act');if(v==='profile'){const t=db.users[p||S.me.id];setTheme(t);if(t?.profileMusic)playTr(t.profileMusic,true)}else setTheme(S.me);render()}
 
-    function compressImg(file) {
-      return new Promise(res => {
-        const r = new FileReader();
-        r.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const sc = Math.min(1, 240 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-            cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
-            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL('image/jpeg', 0.55); res(out.length <= 25000 ? out : '');
-          };
-          img.onerror = () => res(''); img.src = ev.target.result;
-        };
-        r.onerror = () => res(''); r.readAsDataURL(file);
-      });
-    }
+function render(){
+  const m=document.getElementById('main');if(!m||!S.me)return;const b=abBar();
+  if(S.v==='feed')m.innerHTML=b+wallH()+pBox()+postsH(Object.values(db.posts).sort((x,y)=>(y.pinned?1:0)-(x.pinned?1:0)||y.createdAt-x.createdAt));
+  else if(S.v==='pet')m.innerHTML=b+petShopH();
+  else if(S.v==='profile')m.innerHTML=b+profH(S.p||S.me.id);
+  else if(S.v==='games'){m.innerHTML=b+vpH();if(S.ag)mountG(S.ag)}
+  else if(S.v==='messages')m.innerHTML=b+chatH();
+  else if(S.v==='videos')m.innerHTML=b+vidH();
+  else if(S.v==='market')m.innerHTML=b+mktH();
+  else if(S.v==='friends')m.innerHTML=b+`<div class="card"><div class="ct">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);gap:6px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="nav('profile','${u.id}')">${avH(u)}${petSvg(u,34)}<div>${nmH(u)} <span style="font-size:12px;color:var(--mut)">@${esc(u.username)}</span></div></div><div style="display:flex;gap:5px">${u.id!==S.me.id?`<button class="btn b-sm" onclick="openGift('${u.id}')">🎁 Подарить</button>`:''}<button class="btn b-sec b-sm" onclick="S.chId='${u.id}';nav('messages')">Чат</button></div></div>`).join('')}</div>`;
+  else if(S.v==='music')m.innerHTML=b+musH();
+  else if(S.v==='license')m.innerHTML=b+`<div class="card"><div class="ct"><span>📜 Лицензия и авторские права (Timer-Community)</span><span style="font-size:11px;color:var(--mut)">ст. 1261 ГК РФ</span></div>${licBody()}</div>`;
+  else if(S.v==='owner')m.innerHTML=b+ownH();
+}
 
-    function guardOwner(u) {
-      if (!u || (u.id !== OWNER_ID && normUser(u.username) !== OWNER_USERNAME)) return u;
-      return { ...u, id:OWNER_ID, username:OWNER_USERNAME, role:'owner', salt:OWNER_SALT, passHash:OWNER_HASH, isOwner:true, noPasswordReset:true, createdAt:u.createdAt || Date.now() };
-    }
+function licBody(){return`<div style="background:#f8fafc;border:1px solid var(--bd);border-radius:10px;padding:11px;margin-bottom:9px"><strong>Copyright (c) 2026 Timer-Community. Все права защищены.</strong><div style="color:var(--sec);font-size:12px">Copyright (c) 2026 Timer-Community. All Rights Reserved.</div></div><p style="margin-bottom:9px;line-height:1.5">Настоящее программное обеспечение, его исходный код, дизайн, графика и сопутствующая документация являются интеллектуальной собственностью <strong>Timer-Community</strong> и охраняются законодательством об авторском праве Российской Федерации (ст. 1261 ГК РФ) и международными соглашениями.</p><div style="font-weight:800;margin-bottom:5px;color:#b91c1c">Без предварительного письменного разрешения правообладателя (Timer-Community) строго запрещается:</div><ol style="margin:0 0 10px 20px;line-height:1.55"><li>Копировать, изменять, декомпилировать или распространять исходный код и файлы проекта полностью или частично.</li><li>Использовать код, дизайн или любые материалы проекта в личных, коммерческих или иных целях.</li><li>Публиковать проект или его части на сторонних ресурсах от своего имени или под другим названием.</li></ol><div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:9px;font-size:12px;color:#92400e">Просмотр кода в браузере или репозитории разрешён исключительно для ознакомления с работой проекта и не передаёт никаких прав на его использование.</div>`}
 
-    async function initDB() {
-      OWNER_HASH = await hashSecret('TC_Owner_2026!#', OWNER_SALT);
-      try { const raw = getStore('tc_db_' + SYNC_CHANNEL); if (raw) db = { ...db, ...JSON.parse(raw) }; } catch (e) {}
-      ['users','posts','msgs','videos','products','games','wall','confessions','deletedPosts','deletedUsers'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
-      if (!db.abuse || typeof db.abuse !== 'object') db.abuse = { active:false, endsAt:0, id:'' };
-      db.users[OWNER_ID] = guardOwner(db.users[OWNER_ID] || { id:OWNER_ID, name:'Создатель tc.com', username:OWNER_USERNAME, role:'owner', avatar:'', status:'Создатель и владелец tc.com 👑', city:'Казань', xp:2500, coins:2000000000, owned:[], ownedGames:[], pets:['fox','dragon','phoenix'], activePet:'phoenix', petLvl:10, petHat:'hat_crown', petAcc:'acc_aura', gifts:[], frame:'fr-gold', nameColor:'', achs:['🚀 Первопроходец'], createdAt:Date.now(), updatedAt:1 });
-      if (!db.posts['p_1'] && !db.deletedPosts['p_1']) db.posts['p_1'] = { id:'p_1', authorId:OWNER_ID, pinned:true, text:'Добро пожаловать в tc.com! Заходи в VAPOR Store, покупай игры за монеты, прокачивай питомцев и дари подарки друзьям.', img:'', likes:[], comments:[], createdAt:Date.now()-3600000, updatedAt:2 };
-      saveDB();
-    }
-    function saveDB() { try { setStore('tc_db_' + SYNC_CHANNEL, JSON.stringify(db)); } catch (e) {} }
+function wallH(){const qi=Math.floor(Date.now()/86400000)%QOD.length,cf=Object.values(db.confessions).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);let c='';for(let i=0;i<64;i++)c+=`<button class="px" style="background:${db.wall['px_'+i]?.color||'#f1f5f9'}" onclick="pxWall(${i})"></button>`;return`<div class="g2" style="margin-bottom:10px"><div class="card" style="margin:0"><div class="ct"><span>🧱 Стена города</span><input type="color" value="${S.wc}" onchange="S.wc=this.value" style="width:30px;height:22px;padding:0;border:none"></div><div class="wg">${c}</div></div><div class="card" style="margin:0"><div class="ct">🎭 Вопрос дня (Анонимно)</div><div style="font-weight:700;color:var(--acc);margin-bottom:6px;font-size:13px">«${QOD[qi]}»</div><div style="max-height:105px;overflow-y:auto;margin-bottom:6px">${cf.map(x=>`<div style="background:#f8fafc;padding:5px 8px;border-radius:7px;margin-bottom:4px;font-size:12px">🕵️ ${esc(x.text)}</div>`).join('')||'<div style="font-size:12px;color:var(--mut)">Будь первым!</div>'}</div><div style="display:flex;gap:5px"><input id="cInp" placeholder="Анонимный ответ..." onkeydown="if(event.key==='Enter')addConf()"><button class="btn b-sm" onclick="addConf()">➤</button></div></div></div>`}
 
-    function setSrvState(ok, errTxt = '') {
-      state.srvOk = ok;
-      const b = document.getElementById('srvBadge'), t = document.getElementById('srvTxt');
-      if (b && t) { b.className = ok ? 'srv on' : 'srv err'; t.textContent = ok ? 'Сервер: Онлайн (Firebase)' : (errTxt || 'Сервер: Подключение...'); }
-    }
-    const isAbuseLive = () => Boolean(db.abuse?.active && (db.abuse.endsAt || 0) > Date.now());
+function petShopH(){
+  const{sp,lvl,hat,acc}=gPet(S.me),ps=S.me.pets||['fox'],ow=S.me.owned||[];
+  return`<div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7)"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div style="display:flex;align-items:center;gap:10px">${petSvg(S.me,80)}<div><strong style="font-size:16px">${sp.n} • Уровень ${lvl}</strong><div style="font-size:12px;color:var(--acc);font-weight:700">${sp.pk}</div><div style="font-size:12px;color:var(--sec)">Баланс: <strong>${fmt(S.me.coins||0)} 🪙</strong></div></div></div><button class="btn" onclick="upPet()">⬆️ Прокачать (${fmt(lvl*2500)} 🪙)</button></div></div>
+  <div class="card"><div class="ct">🐾 Выбор питомца (8 видов)</div><div class="g2">${PETS.map(s=>{const h=ps.includes(s.id),a=(S.me.activePet||'fox')===s.id;return`<div style="border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:6px"><div style="display:flex;align-items:center;gap:7px">${petSvg({activePet:s.id,petLvl:1},44)}<div><strong>${s.n}</strong><div style="font-size:11px;color:var(--acc)">${s.pk}</div><div style="font-size:11px;color:var(--sec)">${h?'Приручён':fmt(s.p)+' 🪙'}</div></div></div><button class="btn b-sm ${a?'b-gr':(h?'b-sec':'')}" onclick="buyPet('${s.id}')">${a?'Активен':(h?'Выбрать':'Купить')}</button></div>`}).join('')}</div></div>
+  <div class="card"><div class="ct">👕 Гардероб питомца</div><div class="g2">${GEAR.map(g=>{const h=ow.includes(g.id),e=hat===g.id||acc===g.id;return`<div style="border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;justify-content:space-between;align-items:center"><div><strong>${g.n}</strong><div style="font-size:11px;color:var(--sec)">${h?'В гардеробе':fmt(g.p)+' 🪙'}</div></div><button class="btn b-sm ${h?'b-sec':''}" onclick="buyGear('${g.id}')">${h?(e?'Снять':'Надеть'):'Купить'}</button></div>`}).join('')}</div></div>
+  <div class="card"><div class="ct">💎 Рамки и цвета ника</div><div class="g2">${COSM.map(c=>{const h=ow.includes(c.id),e=S.me.frame===c.id||S.me.nameColor===c.css;return`<div style="border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;justify-content:space-between;align-items:center"><div><strong>${c.n}</strong><div style="font-size:11px;color:var(--sec)">${h?'Куплено':fmt(c.p)+' 🪙'}</div></div><button class="btn b-sm ${h?'b-sec':''}" onclick="buyCos('${c.id}')">${h?(e?'Снять':'Надеть'):'Купить'}</button></div>`}).join('')}</div></div>`;
+}
 
-    function mergeRemoteDB(remote) {
-      if (!remote || typeof remote !== 'object') return false;
-      let changed = false;
-      Object.assign(db.deletedUsers, remote.deletedUsers || {});
-      Object.assign(db.deletedPosts, remote.deletedPosts || {});
-      if (remote.abuse && (remote.abuse.updatedAt || 0) > (db.abuse?.updatedAt || 0)) { db.abuse = remote.abuse; changed = true; }
-      for (const [uid, ru] of Object.entries(remote.users || {})) {
-        if (!ru?.id || (db.deletedUsers[uid] && uid !== OWNER_ID)) continue;
-        if (uid !== OWNER_ID && (hasBadWords(ru.name) || hasBadWords(ru.username))) continue;
-        const cleanU = guardOwner(ru);
-        if (!db.users[uid] || (cleanU.updatedAt || 0) > (db.users[uid].updatedAt || 0)) {
-          db.users[uid] = cleanU; changed = true;
-          if (state.me && uid === state.me.id) { state.me = cleanU; syncHeader(); }
-        }
-      }
-      for (const uid of Object.keys(db.users)) { if (uid !== OWNER_ID && db.deletedUsers[uid]) { delete db.users[uid]; changed = true; } }
-      for (const [pid, rp] of Object.entries(remote.posts || {})) {
-        if (!rp?.id || db.deletedPosts[pid] || db.deletedUsers[rp.authorId]) continue;
-        if (!db.posts[pid] || (rp.updatedAt || 0) > (db.posts[pid].updatedAt || 0)) { db.posts[pid] = rp; changed = true; }
-      }
-      for (const pid of Object.keys(db.posts)) { if (db.deletedPosts[pid]) { delete db.posts[pid]; changed = true; } }
-      for (const [mid, rm] of Object.entries(remote.msgs || {})) { if (rm?.id && !db.msgs[mid]) { db.msgs[mid] = rm; changed = true; } }
-      for (const [vid, rv] of Object.entries(remote.videos || {})) { if (rv?.id && !db.videos[vid]) { db.videos[vid] = rv; changed = true; } }
-      for (const [prid, rpr] of Object.entries(remote.products || {})) { if (rpr?.id && !db.products[prid]) { db.products[prid] = rpr; changed = true; } }
-      for (const [gmid, rgm] of Object.entries(remote.games || {})) { if (rgm?.id && !db.games[gmid]) { db.games[gmid] = rgm; changed = true; } }
-      for (const [wk, rw] of Object.entries(remote.wall || {})) { if (rw?.key && (!db.wall[wk] || (rw.updatedAt || 0) > (db.wall[wk].updatedAt || 0))) { db.wall[wk] = rw; changed = true; } }
-      for (const [cfid, rcf] of Object.entries(remote.confessions || {})) { if (rcf?.id && !db.confessions[cfid]) { db.confessions[cfid] = rcf; changed = true; } }
-      if (state.uid && db.deletedUsers[state.uid] && state.uid !== OWNER_ID) { delStore('tc_uid'); location.reload(); }
-      if (changed) saveDB();
-      return changed;
-    }
+function pBox(){return`<div class="card"><textarea id="pT" rows="2" placeholder="Что нового? (+20 ⚡ / +2 🪙)..." style="border:none;resize:none"></textarea><div id="pPv"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding-top:6px;margin-top:5px"><label class="btn b-gr b-sm" style="cursor:pointer">📷 Фото<input type="file" accept="image/*" style="display:none" onchange="pkImg(this)"></label><button class="btn b-sm" onclick="addP()">Опубликовать</button></div></div>`}
+async function pkImg(i){if(i.files?.[0]){S.img=await cImg(i.files[0]);document.getElementById('pPv').innerHTML=`<img src="${S.img}" style="max-height:70px;border-radius:7px">`}}
+async function addP(){const t=document.getElementById('pT').value.trim();if(!t&&!S.img)return;await pub('POST',{id:gid('p'),authorId:S.me.id,pinned:false,text:t,img:S.img,likes:[],comments:[],createdAt:Date.now(),updatedAt:Date.now()});S.img='';await rew(20,2,'Пост')}
+function postsH(ls){const del=gRank(S.me)>=2;return ls.map(p=>{const a=db.users[p.authorId],lk=(p.likes||[]).includes(S.me.id);return`<div class="card ${p.pinned?'pin':''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="nav('profile','${p.authorId}')">${avH(a)}${petSvg(a,32)}<div>${nmH(a)}<div style="font-size:11px;color:var(--mut)">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>${del?`<button class="btn b-del b-sm" onclick="pub('DEL_POST',{id:'${p.id}'})">🗑️</button>`:''}</div><div style="white-space:pre-wrap">${esc(p.text)}</div>${p.img?`<img src="${p.img}" style="width:100%;max-height:300px;object-fit:cover;border-radius:9px;margin-top:6px">`:''}<div style="margin-top:7px"><button class="btn b-sm ${lk?'':'b-gr'}" onclick="lkP('${p.id}')">❤️ ${(p.likes||[]).length}</button></div>${(p.comments||[]).map(c=>`<div style="background:#f8fafc;padding:5px 8px;border-radius:8px;margin-top:5px;font-size:12px"><strong>${nmH(db.users[c.authorId])}:</strong> ${esc(c.text)}</div>`).join('')}<div style="display:flex;gap:6px;margin-top:6px"><input id="ci-${p.id}" placeholder="Комментарий (+1 🪙)..." onkeydown="if(event.key==='Enter')adC('${p.id}')"><button class="btn b-sec b-sm" onclick="adC('${p.id}')">➤</button></div></div>`}).join('')}
+async function lkP(id){const p=db.posts[id];if(!p)return;const l=[...(p.likes||[])],i=l.indexOf(S.me.id);if(i===-1){l.push(S.me.id);await rew(5,1,'Лайк')}else l.splice(i,1);await pub('POST',{...p,likes:l,updatedAt:Date.now()})}
+async function adC(id){const i=document.getElementById('ci-'+id),t=i.value.trim(),p=db.posts[id];if(!t||!p)return;i.value='';await pub('POST',{...p,comments:[...(p.comments||[]),{authorId:S.me.id,text:t}],updatedAt:Date.now()});await rew(10,1,'Комментарий')}
 
-    async function fbWritePath(path, data) {
-      const res = await fetchT(`${FIREBASE_DB_URL}/${path}.json`, {
-        method: data === null ? 'DELETE' : 'PUT',
-        headers: { 'Content-Type':'application/json' },
-        body: data === null ? undefined : JSON.stringify(data)
-      }, 8000);
-      if (!res.ok) { setSrvState(false); throw new Error('HTTP ' + res.status); }
-      setSrvState(true);
-    }
+function profH(uid){const u=db.users[uid]||S.me,me=u.id===S.me.id,{sp,lvl}=gPet(u),gf=(u.gifts||[]).length?`<div style="margin-top:7px"><strong>🎁 Подарки (${u.gifts.length}):</strong> ${u.gifts.map(g=>`<span class="ach" title="От: ${esc(g.from)}">${g.i} ${esc(g.n)}</span>`).join('')}</div>`:'';return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div style="display:flex;align-items:center;gap:10px">${avH(u,'av-lg')}${petSvg(u,62)}<div><h2>${nmH(u)} <span style="font-size:13px;color:var(--mut)">@${esc(u.username)}</span></h2><div>${esc(u.status||'')}</div><div style="font-size:12px;color:var(--sec)">📍 ${esc(u.city||'')} • ${sp.n} (Ур.${lvl}) • 🪙 ${fmt(u.coins||0)}</div><div>${(u.achs||[]).map(a=>`<span class="ach">${esc(a)}</span>`).join('')}</div>${gf}</div></div><div style="display:flex;gap:6px">${me?`<button class="btn b-sec" onclick="openEd()">🎨 Стиль</button>`:`<button class="btn" onclick="openGift('${u.id}')">🎁 Подарить</button><button class="btn b-sec" onclick="S.chId='${u.id}';nav('messages')">Написать</button>`}</div></div></div>${me?pBox():''}${postsH(Object.values(db.posts).filter(p=>p.authorId===u.id))}`}
+function openEd(){document.getElementById('eN').value=S.me.name;document.getElementById('eSt').value=S.me.status||'';document.getElementById('eC').value=S.me.city||'';document.getElementById('eBg').value=S.me.bgCss||'';document.getElementById('eCd').value=S.me.cardCss||'';document.getElementById('eMu').value=S.me.profileMusic||'';openM('edM')}
+async function saveProf(){const f=document.getElementById('eFl').files?.[0],av=f?await cImg(f):(S.me.avatar||'');await pub('USER',{...S.me,name:document.getElementById('eN').value.trim()||S.me.name,status:document.getElementById('eSt').value.trim(),city:document.getElementById('eC').value.trim(),bgCss:document.getElementById('eBg').value,cardCss:document.getElementById('eCd').value,profileMusic:document.getElementById('eMu').value,avatar:av,updatedAt:Date.now()});setTheme(S.me);closeM('edM')}
 
-    async function pullFromFirebase() {
-      try {
-        const res = await fetchT(`${FIREBASE_DB_URL}/tc_data.json?_t=${Date.now()}`, {}, 7500);
-        if (!res.ok) { setSrvState(false); return false; }
-        const remote = await res.json();
-        if (remote === null) await fbWritePath('tc_data', db);
-        else {
-          const changed = mergeRemoteDB(remote);
-          if (!remote.users?.[OWNER_ID]) await fbWritePath(`tc_data/users/${OWNER_ID}`, db.users[OWNER_ID]);
-          if (changed && state.me && !(state.view === 'games' && state.activeGameId) && !(state.view === 'music' && state.activeTrackId)) render();
-        }
-        setSrvState(true); return true;
-      } catch (e) { setSrvState(false); return false; }
-    }
+const allG=()=>[...GAMES,...Object.values(db.games||{})];
+function gUnl(g){if(!g)return false;if(g.id==='g_gd')return abLive();if(isOwn(S.me)||(g.p||0)<=0)return true;return(S.me.ownedGames||[]).includes(g.id)}
+async function buyG(id){const g=allG().find(x=>x.id===id);if(!g||gUnl(g))return;if((S.me.coins||0)<g.p){toast(`Нужно ${fmt(g.p)} 🪙`);return}await pub('USER',{...S.me,coins:(S.me.coins||0)-g.p,ownedGames:[...new Set([...(S.me.ownedGames||[]),g.id])],updatedAt:Date.now()});S.ag=g.id;toast(`🎮 Игра «${g.t}» куплена!`)}
+function runG(id){if(gLoop){cancelAnimationFrame(gLoop);gLoop=null}S.ag=id;render()}
+function clsG(){if(gLoop){cancelAnimationFrame(gLoop);gLoop=null}S.ag='';render()}
+async function addSG(){if(!isOwn(S.me))return;const t=document.getElementById('sgT')?.value.trim(),u=document.getElementById('sgU')?.value.trim(),d=document.getElementById('sgD')?.value.trim()||'Игра VAPOR × tc.com',p=Math.max(0,Math.floor(Number(document.getElementById('sgP')?.value||0)));if(!t||!u){toast('Укажите название и ссылку');return}await pub('GAME',{id:gid('gm'),t,tg:['VAPOR'],d,p,m:'if',u,bg:'linear-gradient(135deg,#1e1b4b,#312e81,#0f172a)'});toast(`✅ Игра «${t}» добавлена!`)}
 
-    function startFirebaseStream() {
-      if (fbStream) { try { fbStream.close(); } catch (e) {} fbStream = null; }
-      try {
-        fbStream = new EventSource(`${FIREBASE_DB_URL}/tc_data.json`);
-        fbStream.addEventListener('put', () => { setSrvState(true); pullFromFirebase(); });
-        fbStream.addEventListener('patch', () => { setSrvState(true); pullFromFirebase(); });
-        fbStream.onerror = () => { try { fbStream.close(); } catch (e) {} setTimeout(startFirebaseStream, 5000); };
-      } catch (e) {}
-    }
+function vpH(){
+  const al=allG(),q=S.vpQ.trim().toLowerCase(),lc=al.filter(gUnl).length,fl=al.filter(g=>(!q||g.t.toLowerCase().includes(q)||g.d.toLowerCase().includes(q))&&(S.vpT!=='library'||gUnl(g))),hr=al[S.vpH%al.length]||al[0],hu=gUnl(hr);
+  const owF=isOwn(S.me)?`<div style="background:#16202d;border:1px solid #2a475e;border-radius:8px;padding:10px;margin:10px 14px"><div style="font-weight:800;color:#66c0f4;margin-bottom:6px">👑 Добавить игру по ссылке</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><input id="sgT" placeholder="Название" style="background:#2a475e;color:#fff;border:none"><input id="sgU" placeholder="https://..." style="background:#2a475e;color:#fff;border:none"></div><div style="display:grid;grid-template-columns:2fr 1fr auto;gap:6px"><input id="sgD" placeholder="Описание" style="background:#2a475e;color:#fff;border:none"><input type="number" id="sgP" value="1000000" style="background:#2a475e;color:#fff;border:none"><button class="btn b-st b-sm" onclick="addSG()">+ Добавить</button></div></div>`:'';
+  const hb=S.vpT==='store'&&!q?`<div class="vph"><div class="vpa" style="background:${hr.bg}"><div style="font-size:11px;color:#66c0f4;font-weight:800">РЕКОМЕНДУЕМОЕ</div><div style="font-size:21px;font-weight:900;color:#fff">${esc(hr.t)}</div><div>${(hr.tg||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div><div class="vpi"><div><strong style="color:#fff;font-size:15px">${esc(hr.t)}</strong><div style="font-size:12px;color:#acb2b8;margin-top:4px">${esc(hr.d)}</div></div><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><span style="font-size:12px;color:#66c0f4;font-weight:700">${hu?'✓ В библиотеке':fmt(hr.p)+' 🪙'}</span>${hu?`<button class="btn b-st b-sm" onclick="runG('${hr.id}')">▶️ ИГРАТЬ</button>`:`<button class="btn b-st b-sm" onclick="buyG('${hr.id}')">🛒 Купить</button>`}</div><div style="display:flex;gap:4px;justify-content:center">${al.map((_,i)=>`<span onclick="S.vpH=${i};render()" style="width:18px;height:6px;border-radius:3px;cursor:pointer;background:${i===(S.vpH%al.length)?'#66c0f4':'#2a475e'}"></span>`).join('')}</div></div></div></div>`:'';
+  const abR=abLive()?`<div class="vpr" style="border-color:#ef4444;background:linear-gradient(90deg,#450a0a,#16202d)"><div><strong style="color:#fca5a5">⚡ АДМИН АБЬЮЗ: Geometry Dash</strong><div style="font-size:11px;color:#fff">Фарм до 100 000 🪙</div></div><button class="btn b-sm" style="background:#facc15;color:#000" onclick="runG('g_gd')">▶️ ИГРАТЬ</button></div>`:'';
+  return`<div class="vp"><div class="vpt"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><strong style="font-size:16px;color:#fff">⚙️ VAPOR <span style="color:#66c0f4;font-size:12px">× tc.com</span></strong><div class="vptabs"><span class="vptab ${S.vpT==='store'?'act':''}" onclick="S.vpT='store';render()">МАГАЗИН</span><span class="vptab ${S.vpT==='library'?'act':''}" onclick="S.vpT='library';render()">БИБЛИОТЕКА (${lc})</span></div></div><div style="font-size:12px;background:#2a475e;padding:4px 9px;border-radius:6px;color:#fff">Баланс: <strong>${fmt(S.me.coins||0)} 🪙</strong></div></div><div class="vps"><span>${S.vpT==='store'?'Каталог игр • Запуск после покупки':'Ваша библиотека'}</span><input value="${esc(S.vpQ)}" oninput="S.vpQ=this.value;render()" placeholder="Поиск..." style="width:170px;padding:4px 8px;background:#316282;border:none;color:#fff;border-radius:4px"></div>${hb}${owF}<div id="gStg" style="padding:${S.ag?'10px 14px 0':'0'}"></div><div style="padding:10px 14px">${abR}${fl.map(g=>{const u=gUnl(g);return`<div class="vpr"><div style="flex:1;min-width:190px"><div style="font-size:15px;font-weight:800;color:#fff">${esc(g.t)}</div><div style="font-size:12px;color:#8f98a0;margin:2px 0 4px">${esc(g.d)}</div><div>${(g.tg||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div><div style="display:flex;align-items:center;gap:9px"><span style="font-weight:800;font-size:13px;color:${u?'#a4d007':'#fff'}">${u?'В библиотеке':((g.p||0)<=0?'Бесплатно':fmt(g.p)+' 🪙')}</span>${u?`<button class="btn b-st b-sm" onclick="runG('${g.id}')">▶️ ИГРАТЬ</button>`:`<button class="btn b-st b-sm" onclick="buyG('${g.id}')">🛒 Купить</button>`}</div></div>`}).join('')||'Нет игр'}</div></div>`;
+}
 
-    async function pubEvt(type, payload) {
-      let path = '', val = payload;
-      if (type === 'USER') { payload = guardOwner(payload); db.users[payload.id] = payload; if (state.me && payload.id === state.me.id) { state.me = payload; syncHeader(); } path = `tc_data/users/${payload.id}`; }
-      else if (type === 'ABUSE') { db.abuse = payload; path = 'tc_data/abuse'; }
-      else if (type === 'DEL_USER' && payload?.id && payload.id !== OWNER_ID) {
-        db.deletedUsers[payload.id] = true; delete db.users[payload.id];
-        await fbWritePath(`tc_data/deletedUsers/${payload.id}`, true).catch(() => {});
-        await fbWritePath(`tc_data/users/${payload.id}`, null).catch(() => {});
-        saveDB(); if (state.me) render(); return;
-      } else if (type === 'POST' && payload?.id) { db.posts[payload.id] = payload; path = `tc_data/posts/${payload.id}`; }
-      else if (type === 'DEL_POST' && payload?.id) {
-        db.deletedPosts[payload.id] = true; delete db.posts[payload.id];
-        await fbWritePath(`tc_data/deletedPosts/${payload.id}`, true).catch(() => {});
-        await fbWritePath(`tc_data/posts/${payload.id}`, null).catch(() => {});
-        saveDB(); if (state.me) render(); return;
-      } else if (type === 'VIDEO' && payload?.id) { db.videos[payload.id] = payload; path = `tc_data/videos/${payload.id}`; }
-      else if (type === 'PRODUCT' && payload?.id) { db.products[payload.id] = payload; path = `tc_data/products/${payload.id}`; }
-      else if (type === 'GAME' && payload?.id) { db.games[payload.id] = payload; path = `tc_data/games/${payload.id}`; }
-      else if (type === 'WALL' && payload?.key) { db.wall[payload.key] = payload; path = `tc_data/wall/${payload.key}`; }
-      else if (type === 'CONFESS' && payload?.id) { db.confessions[payload.id] = payload; path = `tc_data/confessions/${payload.id}`; }
-      else if (type === 'MSG' && payload?.id) { db.msgs[payload.id] = payload; path = `tc_data/msgs/${payload.id}`; }
-      saveDB();
-      if (state.me && !(state.view === 'games' && state.activeGameId) && !(state.view === 'music' && state.activeTrackId)) render();
-      if (path) { try { await fbWritePath(path, val); } catch (e) {} }
-    }
+async function spinRl(tp){const b=Math.floor(Number(document.getElementById('rB')?.value||0));if(b<10||(S.me.coins||0)<b){toast('Проверьте ставку');return}const n=Math.floor(Math.random()*37),c=n===0?'green':(n%2===1?'red':'black'),w=b*((tp==='green'&&c==='green')?14:(tp===c&&c!=='green'?2:0));S.rl={n,c,w,b};await pub('USER',{...S.me,coins:(S.me.coins||0)-b+w,updatedAt:Date.now()})}
 
-    async function toggleAdminAbuse() {
-      if (!isOwner(state.me)) return;
-      if (isAbuseLive()) { await pubEvt('ABUSE', { active:false, endsAt:0, id:db.abuse.id, updatedAt:Date.now() }); toast('⏹️ Админ Абьюз остановлен'); }
-      else { const now = Date.now(); await pubEvt('ABUSE', { active:true, endsAt:now + ABUSE_DURATION_MS, id:gid('ab'), updatedAt:now }); toast('⚡ АДМИН АБЬЮЗ ЗАПУЩЕН НА 2 ЧАСА!'); state.activeGameId = 'g_gd_abuse'; nav('games'); }
-      syncHeader();
-    }
-    function abuseBannerHtml() {
-      if (!isAbuseLive()) return '';
-      const rem = Math.max(1, Math.ceil((db.abuse.endsAt - Date.now()) / 60000));
-      const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
-      return `<div class="abuse-banner"><div>⚡ АДМИН АБЬЮЗ! Geometry Dash: ${fmtNum(farmed)} / 100 000 🪙 (осталось ${rem} мин.)</div><button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="state.activeGameId='g_gd_abuse';nav('games')">▶️ Играть</button></div>`;
-    }
+function mountG(id){
+  const st=document.getElementById('gStg');if(!st)return;
+  if(id==='g_gd'){
+    if(!abLive()){S.ag='';render();return}
+    const fm=(S.me.abuseId===db.abuse.id)?(S.me.abuseCoins||0):0;
+    st.innerHTML=`<div class="card" style="background:#090d16;color:#fff;border:2px solid #ef4444"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong>⚡ Geometry Dash — АДМИН АБЬЮЗ</strong><div><span id="gdL" style="color:#facc15;font-weight:800;margin-right:8px">${fmt(fm)} / 100 000 🪙</span><button class="btn b-del b-sm" onclick="clsG()">✕</button></div></div><canvas id="gdC" width="720" height="230" style="width:100%;background:#050811;border-radius:8px;cursor:pointer"></canvas></div>`;
+    const cv=document.getElementById('gdC'),cx=cv.getContext('2d');let py=160,vy=0,ob=[],cn=[],rc=0,tk=0,dd=false;
+    const jp=()=>{if(dd){dd=false;ob=[];cn=[];rc=0;py=160;vy=0;return}if(py>=159)vy=-11};cv.onclick=jp;
+    async function bk(a){if(!abLive()||a<=0)return;const c=(S.me.abuseId===db.abuse.id)?(S.me.abuseCoins||0):0,r=Math.max(0,Math.min(a,AB_CAP-c));if(r<=0)return;const l=document.getElementById('gdL');if(l)l.textContent=`${fmt(c+r)} / 100 000 🪙`;await pub('USER',{...S.me,coins:(S.me.coins||0)+r,abuseId:db.abuse.id,abuseCoins:c+r,updatedAt:Date.now()})}
+    function lp(){if(S.v!=='games'||S.ag!=='g_gd'||!abLive())return;tk++;cx.fillStyle='#070b14';cx.fillRect(0,0,720,230);cx.fillStyle='#1e1b4b';cx.fillRect(0,188,720,42);if(!dd){vy+=.65;py+=vy;if(py>=160){py=160;vy=0}if(tk%65===0)ob.push({x:730});if(tk%28===0)cn.push({x:730,y:105+Math.random()*50});for(const o of ob){o.x-=6.2;if(118>o.x&&94<o.x+22&&py+28>164){dd=true;if(rc>0){bk(rc);rc=0}}}ob=ob.filter(o=>o.x>-30);for(const c of cn){c.x-=6.2;if(!c.g&&Math.hypot(108-c.x,py+14-c.y)<24){c.g=true;rc+=250;if(rc>=1000){bk(rc);rc=0}}}cn=cn.filter(c=>!c.g&&c.x>-20)}cx.fillStyle='#f43f5e';for(const o of ob){cx.beginPath();cx.moveTo(o.x,188);cx.lineTo(o.x+11,162);cx.lineTo(o.x+22,188);cx.fill()}cx.fillStyle='#facc15';for(const c of cn){cx.beginPath();cx.arc(c.x,c.y,8,0,7);cx.fill()}cx.fillStyle='#22d3ee';cx.fillRect(95,py,26,28);cx.fillStyle='#fff';cx.font='bold 13px sans-serif';cx.fillText(`Забег: +${fmt(rc)} 🪙`,12,22);if(dd)cx.fillText('💥 Клик для рестарта',270,105);gLoop=requestAnimationFrame(lp)}
+    gLoop=requestAnimationFrame(lp);return;
+  }
+  const g=allG().find(x=>x.id===id);if(!g||!gUnl(g)){S.ag='';return}
+  if(g.m==='if'){st.innerHTML=`<div class="card" style="background:#0f1922;color:#fff;border:1px solid #66c0f4"><div class="ct"><span>${esc(g.t)}</span><div><a href="${esc(g.u)}" target="_blank" class="btn b-sec b-sm">↗ На весь экран</a> <button class="btn b-del b-sm" onclick="clsG()">✕</button></div></div><iframe src="${esc(g.u)}" style="width:100%;height:520px;border:none;border-radius:8px" allow="pointer-lock;fullscreen" allowfullscreen></iframe></div>`;return}
+  if(g.m==='rl'){const r=S.rl,bg=r?`<div style="padding:7px;border-radius:8px;background:#0f1922;margin-bottom:7px;text-align:center;font-weight:800">Выпало: <span style="font-size:18px;color:${r.c==='green'?'#22c55e':r.c==='red'?'#ef4444':'#cbd5e1'}">${r.n}</span> • ${r.w>0?'+'+fmt(r.w):'-'+fmt(r.b)} 🪙</div>`:'';st.innerHTML=`<div class="card" style="background:#16202d;color:#fff"><div class="ct"><span>🎰 Рулетка</span><button class="btn b-del b-sm" onclick="clsG()">✕</button></div>${bg}<div class="fg"><input type="number" id="rB" value="100" min="10" style="background:#2a475e;color:#fff;border:none"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px"><button class="btn" style="background:#dc2626;justify-content:center" onclick="spinRl('red')">🔴 Красное x2</button><button class="btn" style="background:#16a34a;justify-content:center" onclick="spinRl('green')">🟢 Зеро x14</button><button class="btn" style="background:#334155;justify-content:center" onclick="spinRl('black')">⚫ Чёрное x2</button></div></div>`;return}
+  if(g.m==='ca'){st.innerHTML=`<div class="card" style="background:#090d16;color:#fff"><div class="ct"><span>⚔️ Кибер-Арена</span><button class="btn b-del b-sm" onclick="clsG()">✕</button></div><canvas id="caC" width="720" height="250" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair"></canvas></div>`;const cv=document.getElementById('caC'),cx=cv.getContext('2d');let sc=0,hp=100,bt=[],bm=[],tk=0;cv.onclick=e=>{if(hp<=0){sc=0;hp=100;bt=[];return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*(720/r.width),y=(e.clientY-r.top)*(250/r.height);bm.push({x,y,t:7});for(const b of bt)if(Math.hypot(b.x-x,b.y-y)<28){b.hp-=50;if(b.hp<=0)sc+=100}};function lp(){if(S.v!=='games'||S.ag!==g.id)return;tk++;cx.fillStyle='#060913';cx.fillRect(0,0,720,250);if(hp>0){if(tk%38===0){const a=Math.random()*6.28;bt.push({x:360+Math.cos(a)*370,y:125+Math.sin(a)*170,hp:50})}for(const b of bt){const a=Math.atan2(125-b.y,360-b.x);b.x+=Math.cos(a)*1.9;b.y+=Math.sin(a)*1.9;if(Math.hypot(360-b.x,125-b.y)<22){hp=Math.max(0,hp-15);b.hp=0}}bt=bt.filter(b=>b.hp>0)}for(const x of bm){cx.strokeStyle='#22d3ee';cx.lineWidth=3;cx.beginPath();cx.moveTo(360,125);cx.lineTo(x.x,x.y);cx.stroke();x.t--}bm=bm.filter(x=>x.t>0);cx.fillStyle='#ec4899';for(const b of bt){cx.beginPath();cx.arc(b.x,b.y,12,0,7);cx.fill()}cx.fillStyle='#6366f1';cx.beginPath();cx.arc(360,125,16,0,7);cx.fill();cx.fillStyle='#fff';cx.font='bold 13px sans-serif';cx.fillText(`❤️ ${hp}% • 🏆 ${sc}`,12,22);gLoop=requestAnimationFrame(lp)}gLoop=requestAnimationFrame(lp);return}
+  st.innerHTML=`<div class="card" style="background:#090d16;color:#fff"><div class="ct"><span>🏰 Бастион 2.0 (Клик — турель 50💰)</span><div><button class="btn b-sm" id="bwB">⚔️ Волна</button> <button class="btn b-del b-sm" onclick="clsG()">✕</button></div></div><canvas id="bsC" width="720" height="240" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair"></canvas></div>`;
+  const cv=document.getElementById('bsC'),cx=cv.getContext('2d');let gd=150,hp=100,tw=[],en=[],lf=0;document.getElementById('bwB').onclick=()=>{if(!lf&&!en.length)lf=7};cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*(720/r.width),y=(e.clientY-r.top)*(240/r.height);if(gd>=50&&Math.abs(y-120)>22){gd-=50;tw.push({x,y,cd:0})}};function lp(){if(S.v!=='games'||S.ag!==g.id)return;cx.fillStyle='#070b14';cx.fillRect(0,0,720,240);cx.fillStyle='#1e293b';cx.fillRect(0,102,660,36);cx.fillStyle='#4f46e5';cx.fillRect(660,55,50,130);if(lf>0&&Math.random()<.03){en.push({x:10,y:120,hp:42});lf--}for(const e of en){e.x+=1.2;cx.fillStyle='#f43f5e';cx.beginPath();cx.arc(e.x,e.y,9,0,7);cx.fill();if(e.x>660){hp-=15;e.hp=0}}en=en.filter(e=>{if(e.hp<=0&&e.x<=660){gd+=15;return false}return e.hp>0});for(const t of tw){cx.fillStyle='#a855f7';cx.beginPath();cx.arc(t.x,t.y,11,0,7);cx.fill();if(t.cd--<=0){const tg=en.find(e=>Math.hypot(e.x-t.x,e.y-t.y)<170);if(tg){t.cd=22;tg.hp-=15;cx.strokeStyle='#38bdf8';cx.beginPath();cx.moveTo(t.x,t.y);cx.lineTo(tg.x,tg.y);cx.stroke()}}}cx.fillStyle='#fff';cx.font='13px sans-serif';cx.fillText(`❤️ ${hp} • 💰 ${gd}`,12,22);gLoop=requestAnimationFrame(lp)}gLoop=requestAnimationFrame(lp);
+}
 
-    function getUserPet(u) {
-      const sp = PET_SPECIES.find(s => s.id === (u?.activePet || 'fox')) || PET_SPECIES[0];
-      return { sp, lvl:Math.max(1, u?.petLvl || 1), hat:u?.petHat || '', acc:u?.petAcc || '' };
-    }
-    function renderPetSvg(u, size = 64) {
-      const { sp, lvl, hat, acc } = getUserPet(u), sc = Math.min(1.18, 0.85 + lvl * 0.03);
-      const ears = sp.id === 'owl' || sp.id === 'robot' ? `<polygon points="22,28 30,12 38,28" fill="${sp.ear}"/><polygon points="62,28 70,12 78,28" fill="${sp.ear}"/>` : `<polygon points="20,38 26,10 44,30" fill="${sp.ear}"/><polygon points="80,38 74,10 56,30" fill="${sp.ear}"/>`;
-      const hatSvg = hat === 'hat_cap' ? `<rect x="30" y="14" width="40" height="10" rx="5" fill="#2563eb"/><rect x="44" y="19" width="32" height="5" rx="2" fill="#1d4ed8"/>` : hat === 'hat_top' ? `<rect x="28" y="18" width="44" height="5" rx="2" fill="#0f172a"/><rect x="35" y="4" width="30" height="16" rx="2" fill="#1e293b"/>` : hat === 'hat_crown' ? `<polygon points="30,20 35,6 45,15 50,4 55,15 65,6 70,20" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>` : '';
-      const accSvg = acc === 'acc_glass' ? `<rect x="30" y="44" width="16" height="9" rx="2" fill="#0f172a"/><rect x="54" y="44" width="16" height="9" rx="2" fill="#0f172a"/><line x1="46" y1="48" x2="54" y2="48" stroke="#0f172a" stroke-width="2"/>` : acc === 'acc_scarf' ? `<path d="M28 74 Q50 84 72 74 L68 84 Q50 92 32 84 Z" fill="#ec4899"/>` : acc === 'acc_aura' ? `<circle cx="50" cy="52" r="45" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>` : '';
-      return `<div class="pet-box" style="width:${size}px;height:${size}px;" title="${sp.name} (Ур. ${lvl} • ${sp.perk})"><svg viewBox="0 0 100 100" width="${size-6}" height="${size-6}"><g transform="translate(50,50) scale(${sc}) translate(-50,-50)">${ears}<circle cx="50" cy="54" r="30" fill="${sp.body}" stroke="#1e293b" stroke-width="2.5"/><ellipse cx="50" cy="62" rx="18" ry="13" fill="#fff" opacity="0.88"/><circle cx="38" cy="48" r="4" fill="#0f172a"/><circle cx="62" cy="48" r="4" fill="#0f172a"/><circle cx="39" cy="46.5" r="1.4" fill="#fff"/><circle cx="63" cy="46.5" r="1.4" fill="#fff"/><polygon points="46,56 54,56 50,61" fill="#0f172a"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>${hatSvg}${accSvg}</g></svg></div>`;
-    }
+function chatH(){const ps=Object.values(db.users).filter(u=>u.id!==S.me.id);if(!S.chId&&ps[0])S.chId=ps[0].id;const ms=Object.values(db.msgs).filter(m=>(m.fromId===S.me.id&&m.toId===S.chId)||(m.fromId===S.chId&&m.toId===S.me.id)).sort((a,b)=>a.createdAt-b.createdAt);return`<div class="card cb"><div class="cl">${ps.map(u=>`<div class="cu ${u.id===S.chId?'act':''}" onclick="S.chId='${u.id}';render()">${avH(u)}<strong>${esc(u.name)}</strong></div>`).join('')}</div><div style="display:flex;flex-direction:column;height:420px"><div class="cm">${ms.map(m=>`<div class="msg ${m.fromId===S.me.id?'out':'in'}">${esc(m.text)}</div>`).join('')}</div><div style="padding:7px;display:flex;gap:6px"><input id="mI" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sndM()"><button class="btn" onclick="sndM()">➤</button></div></div></div>`}
+async function sndM(){const i=document.getElementById('mI'),t=i.value.trim();if(!t||!S.chId)return;i.value='';await pub('MSG',{id:gid('m'),fromId:S.me.id,toId:S.chId,text:t,createdAt:Date.now()})}
 
-    async function rewardActivity(xpAdd, baseCoins, reason) {
-      if (!state.me) return;
-      const { sp, lvl } = getUserPet(state.me), today = new Date().toISOString().slice(0, 10);
-      const earnedToday = state.me.coinDay === today ? (state.me.coinsToday || 0) : 0;
-      const actualCoins = Math.max(0, Math.min(baseCoins + (lvl >= 3 ? sp.coinBonus : 0), (10 + sp.coinBonus * 2) - earnedToday));
-      const finalXp = Math.round(xpAdd * sp.xpMult), achs = new Set(state.me.achs || []);
-      if (Object.keys(db.users).length <= 100) achs.add('🚀 Первопроходец');
-      if (new Date().getHours() >= 2 && new Date().getHours() <= 4) achs.add('🦉 Полуночник');
-      await pubEvt('USER', { ...state.me, xp:(state.me.xp || 0) + finalXp, coins:(state.me.coins || 0) + actualCoins, coinDay:today, coinsToday:earnedToday + actualCoins, achs:Array.from(achs), updatedAt:Date.now() });
-      toast(actualCoins > 0 ? `+${finalXp} ⚡ XP и +${actualCoins} 🪙 (${reason})` : `+${finalXp} ⚡ XP (${reason})`);
-    }
-    async function selectOrBuyPet(id) {
-      const sp = PET_SPECIES.find(s => s.id === id); if (!sp) return;
-      const pets = state.me.pets || ['fox'];
-      if (pets.includes(id)) { await pubEvt('USER', { ...state.me, activePet:id, updatedAt:Date.now() }); return; }
-      if ((state.me.coins || 0) < sp.price) { toast(`Нужно ${fmtNum(sp.price)} 🪙`); return; }
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - sp.price, pets:[...pets, id], activePet:id, updatedAt:Date.now() });
-    }
-    async function upgradePet() {
-      const lvl = state.me.petLvl || 1, cost = lvl * 2500;
-      if ((state.me.coins || 0) < cost) { toast(`Нужно ${fmtNum(cost)} 🪙`); return; }
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - cost, petLvl:lvl + 1, updatedAt:Date.now() });
-    }
-    async function buyGear(id) {
-      const g = PET_GEAR.find(x => x.id === id); if (!g) return;
-      const owned = state.me.owned || [], f = g.slot === 'hat' ? 'petHat' : 'petAcc';
-      if (owned.includes(id)) { await pubEvt('USER', { ...state.me, [f]:state.me[f] === id ? '' : id, updatedAt:Date.now() }); return; }
-      if ((state.me.coins || 0) < g.price) { toast(`Нужно ${fmtNum(g.price)} 🪙`); return; }
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, owned:[...owned, id], [f]:id, updatedAt:Date.now() });
-    }
-    async function buyCosmetic(id) {
-      const item = COSMETICS.find(c => c.id === id); if (!item) return;
-      const owned = state.me.owned || [];
-      if (owned.includes(id)) {
-        const upd = item.type === 'frame' ? { frame:state.me.frame === id ? '' : id } : { nameColor:state.me.nameColor === item.css ? '' : item.css };
-        await pubEvt('USER', { ...state.me, ...upd, updatedAt:Date.now() }); return;
-      }
-      if ((state.me.coins || 0) < item.price) { toast(`Нужно ${fmtNum(item.price)} 🪙`); return; }
-      const upd = item.type === 'frame' ? { frame:id } : { nameColor:item.css };
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - item.price, owned:[...owned, id], ...upd, updatedAt:Date.now() });
-    }
-    function openGiftModal(uid) {
-      const target = db.users[uid]; if (!target) return;
-      giftTargetId = uid; document.getElementById('gTargetName').textContent = target.name;
-      document.getElementById('giftList').innerHTML = GIFTS.map(g => `<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:9px;padding:8px;"><div><strong>${g.icon} ${g.name}</strong><div style="font-size:12px;color:var(--sec);">Цена: ${fmtNum(g.price)} 🪙</div></div><button class="btn btn-sm" onclick="sendGift('${g.id}')">Подарить</button></div>`).join('');
-      openModal('giftModal');
-    }
-    async function sendGift(giftId) {
-      const g = GIFTS.find(x => x.id === giftId), target = db.users[giftTargetId];
-      if (!g || !target || (state.me.coins || 0) < g.price) { toast('Недостаточно монет!'); return; }
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, updatedAt:Date.now() });
-      const fresh = db.users[giftTargetId];
-      await pubEvt('USER', { ...fresh, gifts:[...(fresh.gifts || []), { icon:g.icon, name:g.name, fromName:state.me.name, ts:Date.now() }], updatedAt:Date.now() });
-      closeModal('giftModal'); toast(`🎁 Подарок «${g.name}» отправлен!`);
-    }
+function vidH(){return`<div class="card"><div class="ct">🎬 Видео (VK / YouTube)</div><div style="display:flex;gap:6px"><input id="vT" placeholder="Название"><input id="vU" placeholder="Ссылка"><button class="btn b-sm" onclick="addV()">Добавить</button></div></div>`+Object.values(db.videos).map(v=>{const vk=v.url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/i),yt=v.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/),em=vk?`https://vkvideo.ru/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`:(yt?`https://www.youtube.com/embed/${yt[1]}`:'');return`<div class="card"><strong>${esc(v.title)}</strong>${em?`<iframe src="${em}" style="width:100%;height:280px;border:none;border-radius:9px;margin-top:6px" allowfullscreen></iframe>`:''}</div>`}).join('')}
+async function addV(){const t=document.getElementById('vT').value.trim(),u=document.getElementById('vU').value.trim();if(t&&u)await pub('VIDEO',{id:gid('v'),title:t,url:u})}
 
-    async function paintPixel(idx) {
-      const now = Date.now();
-      if (!isOwner(state.me) && state.me.lastWallTs && now - state.me.lastWallTs < 3600000) { toast('⏳ 1 пиксель в час'); return; }
-      await pubEvt('WALL', { key:'px_' + idx, idx, color:state.wallColor, by:state.me.username, updatedAt:now });
-      await pubEvt('USER', { ...state.me, lastWallTs:now, updatedAt:now });
-    }
-    async function addConfession() {
-      const inp = document.getElementById('confInp'), text = inp?.value.trim(); if (!text || hasBadWords(text)) return;
-      inp.value = ''; await pubEvt('CONFESS', { id:gid('cf'), text, createdAt:Date.now() }); await rewardActivity(15, 1, 'Ответ дня');
-    }
+function mktH(){return`<div class="card"><div class="ct">🛍️ Барахолка</div><div style="display:flex;gap:6px"><input id="prT" placeholder="Товар"><input type="number" id="prP" placeholder="Цена ₽"><button class="btn b-sm" onclick="addPr()">Выставить</button></div></div><div class="g2">`+Object.values(db.products).map(p=>`<div class="card"><strong>${esc(p.title)}</strong><div style="color:var(--acc);font-weight:900">${p.price} ₽</div><button class="btn b-sm" style="margin-top:6px" onclick="S.chId='${p.sellerId}';nav('messages')">Купить</button></div>`).join('')+'</div>'}
+async function addPr(){const t=document.getElementById('prT').value.trim(),p=Number(document.getElementById('prP').value);if(t&&p>=0)await pub('PRODUCT',{id:gid('pr'),sellerId:S.me.id,title:t,price:p})}
 
-    function syncRegBtn() { const b = document.getElementById('rSubmitBtn'); if (b) b.disabled = !(document.getElementById('rConsent')?.checked && state.regVerified); }
-    async function reqGeoIp() {
-      if (!document.getElementById('rConsent')?.checked) { toast('Поставьте галочку'); return; }
-      const btn = document.getElementById('btnGrantLoc'), st = document.getElementById('regLocStatus');
-      btn.disabled = true; st.textContent = 'Подтвердите запрос браузера...';
-      try {
-        const [pos, ipRes] = await Promise.all([
-          new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy:true, timeout:10000 })),
-          fetchT('https://ipwho.is/', {}, 4500).then(r => r.json()).catch(() => ({}))
-        ]);
-        const lat = pos.coords.latitude.toFixed(5), lon = pos.coords.longitude.toFixed(5), acc = Math.round(pos.coords.accuracy || 0);
-        const geo = `${[ipRes.country, ipRes.city].filter(Boolean).join(', ') || 'Координаты'} [${lat}, ${lon} • ±${acc}м]`;
-        state.regVerified = { ip:ipRes.ip || 'Определён', geo };
-        st.innerHTML = `✅ IP: <strong>${esc(state.regVerified.ip)}</strong><br/>📍 ${esc(geo)}`;
-        btn.textContent = '✓ Подтверждено'; syncRegBtn();
-      } catch (e) { st.textContent = '⛔ Разрешите геолокацию в браузере!'; btn.disabled = false; }
-    }
+function mkWav(tr){if(wavC[tr.id])return wavC[tr.id];const sr=22050,st=Math.floor(sr*tr.st),n=st*64,bf=new ArrayBuffer(44+n*2),v=new DataView(bf),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++){const b=Math.floor(i/st)%16,p=(i%st)/st,t=i/sr,ch=tr.ch[Math.floor(b/4)],mf=tr.ml[b]||0,bs=(2*((t*ch[0]/2)%1)-1)*.22*Math.exp(-p*3),ld=mf?Math.sin(6.28*t*mf)*.25*Math.exp(-p*2):0;v.setInt16(44+i*2,Math.max(-.9,Math.min(.9,bs+ld))*32767,true)}return(wavC[tr.id]=URL.createObjectURL(new Blob([bf],{type:'audio/wav'})))}
+function stopAu(){document.getElementById('tcAu')?.pause();S.tr=''}
+function playTr(id,sl=false){S.tr=id;if(!sl)render();setTimeout(()=>document.getElementById('tcAu')?.play().catch(()=>{}),30)}
+function musH(){const c=MUSIC.find(t=>t.id===S.tr);return`<div class="card"><div class="ct">🎵 Музыка (Justice и др.)</div>${c?`<audio id="tcAu" controls autoplay loop style="width:100%;margin-bottom:8px" src="${mkWav(c)}"></audio>`:''}${MUSIC.map(t=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd)"><strong>${esc(t.a)} — ${esc(t.t)}</strong><button class="btn b-sm" onclick="playTr('${t.id}')">▶ Слушать</button></div>`).join('')}</div>`}
 
-    async function boot() {
-      const licBox = document.getElementById('licenseModalBody');
-      if (licBox) licBox.innerHTML = licenseBodyHtml();
-      await initDB(); await pullFromFirebase(); startFirebaseStream();
-      setInterval(() => {
-        if (db.abuse?.active && (db.abuse.endsAt || 0) <= Date.now()) { db.abuse.active = false; saveDB(); if (state.me) syncHeader(); }
-        pullFromFirebase();
-      }, 6000);
-      if (state.uid && db.users[state.uid] && !db.deletedUsers[state.uid]) enterApp(db.users[state.uid]);
-      else { delStore('tc_uid'); document.getElementById('authView').style.display = 'grid'; }
-    }
-    function enterApp(u) {
-      state.me = u; applyProfileTheme(u);
-      document.getElementById('authView').style.display = 'none'; document.getElementById('appView').style.display = 'grid';
-      document.getElementById('hRight').style.display = 'flex';
-      document.getElementById('n-owner_panel').style.display = getRank(u) >= 1 ? 'flex' : 'none';
-      document.getElementById('n-abuse_btn').style.display = isOwner(u) ? 'flex' : 'none';
-      syncHeader(); render();
-    }
-    function applyProfileTheme(u) { document.body.style.setProperty('--bg', u?.bgCss || ''); document.body.style.setProperty('--cardBg', u?.cardCss || ''); }
-    async function doLogin() {
-      await pullFromFirebase();
-      const un = normUser(document.getElementById('lUser').value), u = Object.values(db.users).find(x => normUser(x.username) === un);
-      if (!u || (await hashSecret(document.getElementById('lPass').value, u.salt || '')) !== u.passHash) { toast('Неверный логин или пароль'); return; }
-      state.uid = u.id; setStore('tc_uid', u.id); enterApp(u);
-    }
-    async function registerNow() {
-      if (!state.regVerified) return;
-      await pullFromFirebase();
-      const name = document.getElementById('rName').value.trim(), un = normUser(document.getElementById('rUser').value), city = document.getElementById('rCity').value.trim() || 'Не указан', pass = document.getElementById('rPass').value, sec = document.getElementById('rSecret').value.trim().toLowerCase();
-      if (!name || un.length < 3 || pass.length < 6 || !sec || hasBadWords(name) || hasBadWords(un) || Object.values(db.users).some(u => normUser(u.username) === un)) { toast('Проверьте поля'); return; }
-      const salt = Math.random().toString(36).slice(2, 10), id = gid('u'), now = Date.now();
-      const u = { id, name, username:un, role:'user', salt, passHash:await hashSecret(pass, salt), secretHash:await hashSecret(sec, salt), isOwner:false, avatar:'', status:'Новый участник tc.com', city, regIp:state.regVerified.ip, regGeo:state.regVerified.geo, xp:20, coins:5, owned:[], ownedGames:[], pets:['fox'], activePet:'fox', petLvl:1, petHat:'', petAcc:'', gifts:[], frame:'', nameColor:'', achs:Object.keys(db.users).length <= 100 ? ['🚀 Первопроходец'] : [], createdAt:now, updatedAt:now };
-      state.uid = id; setStore('tc_uid', id); enterApp(u); await pubEvt('USER', u);
-    }
-    async function confirmSecReset() {
-      await pullFromFirebase();
-      const un = normUser(document.getElementById('fUser').value), u = Object.values(db.users).find(x => normUser(x.username) === un), np = document.getElementById('fSecPass').value;
-      if (!u || isOwner(u) || np.length < 6 || (await hashSecret(document.getElementById('fSecWord').value.trim().toLowerCase(), u.salt)) !== u.secretHash) { toast('Ошибка сброса'); return; }
-      const salt = Math.random().toString(36).slice(2, 10);
-      await pubEvt('USER', { ...u, salt, passHash:await hashSecret(np, salt), updatedAt:Date.now() }); closeModal('forgotModal'); toast('✅ Пароль обновлён');
-    }
-    function doLogout() { stopAudio(); delStore('tc_uid'); location.reload(); }
+async function setRl(uid,r){if(isOwn(S.me)&&uid!==OID){await pub('USER',{...db.users[uid],role:r,updatedAt:Date.now()});toast(`Чин: ${ROLES[r].l}`)}}
+async function adjC(uid,d){const t=db.users[uid];if(!t||gRank(S.me)<3||(gRank(t)>=gRank(S.me)&&!isOwn(S.me)))return;const c=Math.max(0,(t.coins||0)+d);await pub('USER',{...t,coins:c,updatedAt:Date.now()});toast(`Баланс: ${fmt(c)} 🪙`)}
+function ownH(){const mr=gRank(S.me);if(mr<1)return'';return`<div class="card"><div class="ct">👑 Управление (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Аккаунт / Чин</th><th>Дата / IP / Гео</th><th>Баланс / XP</th><th>Действия</th></tr></thead><tbody>${Object.values(db.users).map(u=>{const ce=isOwn(S.me)?!isOwn(u):(mr>gRank(u)),rs=isOwn(S.me)&&!isOwn(u)?`<select style="padding:3px;font-size:11px;margin-top:4px" onchange="setRl('${u.id}',this.value)">${['user','mod','smod','admin'].map(r=>`<option value="${r}" ${gRole(u)===r?'selected':''}>${ROLES[r].l}</option>`).join('')}</select>`:`<div style="font-size:11px">${ROLES[gRole(u)].l}</div>`;return`<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}${rs}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br>IP: <strong>${esc(u.regIp||'—')}</strong><br>${esc(u.regGeo||'—')}</td><td><strong>${fmt(u.coins||0)} 🪙</strong><br>${fmt(u.xp||0)} XP</td><td>${mr>=3&&(ce||isOwn(S.me))?`<div style="display:flex;gap:3px;flex-wrap:wrap"><button class="btn b-del b-sm" onclick="adjC('${u.id}',-1000)">-1к</button><button class="btn b-del b-sm" onclick="adjC('${u.id}',-1000000000)">-1МЛРД</button><button class="btn b-del b-sm" onclick="adjC('${u.id}',-100000000000)">-100МЛРД</button><button class="btn b-sec b-sm" onclick="adjC('${u.id}',10000)">+10к</button><button class="btn b-sec b-sm" onclick="adjC('${u.id}',1000000000)">+1МЛРД</button><button class="btn b-sec b-sm" onclick="adjC('${u.id}',100000000000)">+100МЛРД</button>${ce?`<button class="btn b-del b-sm" onclick="pub('DEL_USER',{id:'${u.id}'})">🗑️</button>`:''}</div>`:'Наблюдение'}</td></tr>`}).join('')}</tbody></table></div>`}
 
-    function syncHeader() {
-      if (!state.me) return;
-      document.getElementById('coinBadge').textContent = `🪙 ${fmtNum(state.me.coins || 0)} • ⚡ ${fmtNum(state.me.xp || 0)} XP`;
-      document.getElementById('hName').innerHTML = nameHtml(state.me);
-      document.getElementById('hAv').innerHTML = avHtml(state.me, 'av-sm');
-      const ab = document.getElementById('n-abuse_btn');
-      if (ab && isOwner(state.me)) ab.textContent = isAbuseLive() ? '⏹️ Стоп Абьюз' : '⚡ Админ Абьюз';
-    }
-    function nameHtml(u) {
-      if (!u) return 'Гость';
-      const r = ROLES[getRole(u)], st = r.badge || (u.nameColor ? `color:${u.nameColor};` : '');
-      return `<span style="font-weight:800;${st}">${esc(u.name)}${getRank(u) >= 1 ? ` <span style="font-size:11px;">${r.label}</span>` : ''}</span>`;
-    }
-    function avHtml(u, cls = '') { if (!u) return `<div class="av ${cls}">?</div>`; return `<div class="av ${cls} ${u.frame || ''}">${u.avatar ? `<img src="${u.avatar}"/>` : esc(u.name.slice(0, 2).toUpperCase())}</div>`; }
-    function nav(v, p = null) {
-      if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; }
-      state.view = v; state.param = p;
-      document.querySelectorAll('.nav').forEach(x => x.classList.remove('act'));
-      document.getElementById('n-' + v)?.classList.add('act');
-      if (v === 'profile') { const target = db.users[p || state.me.id]; applyProfileTheme(target); if (target?.profileMusic) playTrack(target.profileMusic, true); }
-      else applyProfileTheme(state.me);
-      render();
-    }
-
-    function render() {
-      const m = document.getElementById('main'); if (!m || !state.me) return;
-      const ban = abuseBannerHtml();
-      if (state.view === 'feed') m.innerHTML = ban + wallAndConfessHtml() + postBox() + postsHtml(Object.values(db.posts).sort((a, b) => (b.pinned?1:0)-(a.pinned?1:0) || b.createdAt - a.createdAt));
-      else if (state.view === 'pet') m.innerHTML = ban + petAndShopHtml();
-      else if (state.view === 'profile') m.innerHTML = ban + profileHtml(state.param || state.me.id);
-      else if (state.view === 'games') { m.innerHTML = ban + vaporStoreHtml(); if (state.activeGameId) mountGame(state.activeGameId); }
-      else if (state.view === 'messages') m.innerHTML = ban + chatHtml();
-      else if (state.view === 'videos') m.innerHTML = ban + videosHtml();
-      else if (state.view === 'market') m.innerHTML = ban + marketHtml();
-      else if (state.view === 'friends') m.innerHTML = ban + `<div class="card"><div class="ctitle">Участники (${Object.keys(db.users).length})</div>${Object.values(db.users).map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${u.id}')">${avHtml(u)}${renderPetSvg(u,34)}<div>${nameHtml(u)} <span style="font-size:12px;color:var(--muted);">@${esc(u.username)}</span></div></div><div style="display:flex;gap:5px;">${u.id!==state.me.id?`<button class="btn btn-sm" onclick="openGiftModal('${u.id}')">🎁 Подарить</button>`:''}<button class="btn btn-sec btn-sm" onclick="state.chatId='${u.id}';nav('messages')">Чат</button></div></div>`).join('')}</div>`;
-      else if (state.view === 'music') m.innerHTML = ban + musicHtml();
-      else if (state.view === 'license') m.innerHTML = ban + licenseSectionHtml();
-      else if (state.view === 'owner_panel') m.innerHTML = ban + ownerPanelHtml();
-    }
-
-    function licenseBodyHtml() {
-      return `
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
-          <div style="font-weight:800;color:var(--text);">Copyright (c) 2026 Timer-Community. Все права защищены.</div>
-          <div style="font-weight:700;color:var(--sec);font-size:12px;margin-top:2px;">Copyright (c) 2026 Timer-Community. All Rights Reserved.</div>
-        </div>
-        <p style="margin-bottom:10px;line-height:1.55;color:var(--text);">
-          Настоящее программное обеспечение, его исходный код, дизайн, графика и сопутствующая документация являются интеллектуальной собственностью <strong>Timer-Community</strong> и охраняются законодательством об авторском праве Российской Федерации (ст. 1261 ГК РФ) и международными соглашениями.
-        </p>
-        <div style="font-weight:800;margin-bottom:6px;color:#b91c1c;">Без предварительного письменного разрешения правообладателя (Timer-Community) строго запрещается:</div>
-        <ol style="margin:0 0 12px 20px;line-height:1.6;color:var(--text);">
-          <li>Копировать, изменять, декомпилировать или распространять исходный код и файлы проекта полностью или частично.</li>
-          <li>Использовать код, дизайн или любые материалы проекта в личных, коммерческих или иных целях.</li>
-          <li>Публиковать проект или его части на сторонних ресурсах от своего имени или под другим названием.</li>
-        </ol>
-        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:10px;font-size:12px;color:#92400e;line-height:1.5;">
-          Просмотр кода в браузере или репозитории разрешён исключительно для ознакомления с работой проекта и не передаёт никаких прав на его использование.
-        </div>
-      `;
-    }
-
-    function licenseSectionHtml() {
-      return `<div class="card"><div class="ctitle"><span>📜 Лицензия и авторские права (Timer-Community)</span><span style="font-size:11px;color:var(--muted);">ст. 1261 ГК РФ</span></div>${licenseBodyHtml()}</div>`;
-    }
-
-    function wallAndConfessHtml() {
-      const qIdx = Math.floor(Date.now() / 86400000) % Q_OF_DAY.length;
-      const confs = Object.values(db.confessions).sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
-      let cells = '';
-      for (let i = 0; i < 64; i++) cells += `<button class="px-cell" style="background:${db.wall['px_' + i]?.color || '#f1f5f9'};" onclick="paintPixel(${i})"></button>`;
-      return `<div class="grid-2" style="margin-bottom:11px;"><div class="card" style="margin:0;"><div class="ctitle"><span>🧱 Стена города</span><input type="color" value="${state.wallColor}" onchange="state.wallColor=this.value" style="width:32px;height:24px;padding:0;border:none;"/></div><div class="wall-grid">${cells}</div></div><div class="card" style="margin:0;"><div class="ctitle">🎭 Вопрос дня (Анонимно)</div><div style="font-weight:700;color:var(--accent);margin-bottom:6px;font-size:13px;">«${Q_OF_DAY[qIdx]}»</div><div style="max-height:110px;overflow-y:auto;margin-bottom:6px;">${confs.map(c => `<div style="background:#f8fafc;padding:5px 8px;border-radius:7px;margin-bottom:4px;font-size:12px;">🕵️ ${esc(c.text)}</div>`).join('') || '<div style="font-size:12px;color:var(--muted);">Будь первым!</div>'}</div><div style="display:flex;gap:5px;"><input id="confInp" placeholder="Анонимный ответ..." onkeydown="if(event.key==='Enter') addConfession()"/><button class="btn btn-sm" onclick="addConfession()">➤</button></div></div></div>`;
-    }
-
-    function petAndShopHtml() {
-      const { sp, lvl, hat, acc } = getUserPet(state.me), pets = state.me.pets || ['fox'], owned = state.me.owned || [];
-      return `<div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;"><div style="display:flex;align-items:center;gap:12px;">${renderPetSvg(state.me, 84)}<div><strong style="font-size:16px;">${sp.name} • Уровень ${lvl}</strong><div style="font-size:12px;color:var(--accent);font-weight:700;">Бонус: ${sp.perk}</div><div style="font-size:12px;color:var(--sec);">Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></div></div></div><button class="btn" onclick="upgradePet()">⬆️ Прокачать (${fmtNum(lvl * 2500)} 🪙)</button></div></div>
-      <div class="card"><div class="ctitle">🐾 Выбор питомца (8 видов)</div><div class="grid-2">${PET_SPECIES.map(s => { const has = pets.includes(s.id), act = (state.me.activePet || 'fox') === s.id; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;">${renderPetSvg({ activePet:s.id, petLvl:1 }, 48)}<div><strong>${s.name}</strong><div style="font-size:11px;color:var(--accent);">${s.perk}</div><div style="font-size:11px;color:var(--sec);">${has ? 'Приручён' : `${fmtNum(s.price)} 🪙`}</div></div></div><button class="btn btn-sm ${act?'btn-gray':(has?'btn-sec':'')}" onclick="selectOrBuyPet('${s.id}')">${act ? 'Активен' : (has ? 'Выбрать' : 'Купить')}</button></div>`; }).join('')}</div></div>
-      <div class="card"><div class="ctitle">👕 Гардероб для питомца</div><div class="grid-2">${PET_GEAR.map(g => { const has = owned.includes(g.id), eq = hat === g.id || acc === g.id; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;justify-content:space-between;align-items:center;"><div><strong>${g.name}</strong><div style="font-size:11px;color:var(--sec);">${has ? 'В гардеробе' : `${fmtNum(g.price)} 🪙`}</div></div><button class="btn btn-sm ${has?'btn-sec':''}" onclick="buyGear('${g.id}')">${has ? (eq ? 'Снять' : 'Надеть') : 'Купить'}</button></div>`; }).join('')}</div></div>
-      <div class="card"><div class="ctitle">💎 Рамки и цвета ника</div><div class="grid-2">${COSMETICS.map(c => { const has = owned.includes(c.id), eq = state.me.frame === c.id || state.me.nameColor === c.css; return `<div style="border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;justify-content:space-between;align-items:center;"><div><strong>${c.name}</strong><div style="font-size:11px;color:var(--sec);">${has ? 'Куплено' : `${fmtNum(c.price)} 🪙`}</div></div><button class="btn btn-sm ${has?'btn-sec':''}" onclick="buyCosmetic('${c.id}')">${has ? (eq ? 'Снять' : 'Надеть') : 'Купить'}</button></div>`; }).join('')}</div></div>`;
-    }
-
-    function postBox() { return `<div class="card"><textarea id="pTxt" rows="2" placeholder="Что нового? (+20 ⚡ / +2 🪙)..." style="border:none;resize:none;"></textarea><div id="pPrev"></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:5px;"><label class="btn btn-gray btn-sm" style="cursor:pointer;">📷 Фото<input type="file" accept="image/*" style="display:none;" onchange="pickImg(this)"/></label><button class="btn btn-sm" onclick="addPost()">Опубликовать</button></div></div>`; }
-    async function pickImg(inp) { if (inp.files?.[0]) { state.img = await compressImg(inp.files[0]); document.getElementById('pPrev').innerHTML = `<img src="${state.img}" style="max-height:70px;border-radius:7px;"/>`; } }
-    async function addPost() { const text = document.getElementById('pTxt').value.trim(); if (!text && !state.img) return; await pubEvt('POST', { id:gid('p'), authorId:state.me.id, pinned:false, text, img:state.img, likes:[], comments:[], createdAt:Date.now(), updatedAt:Date.now() }); state.img = ''; await rewardActivity(20, 2, 'Пост'); }
-
-    function postsHtml(list) {
-      const canDel = getRank(state.me) >= 2;
-      return list.map(p => {
-        const a = db.users[p.authorId], liked = (p.likes || []).includes(state.me.id);
-        return `<div class="card ${p.pinned?'pin':''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('profile','${p.authorId}')">${avHtml(a)}${renderPetSvg(a,32)}<div>${nameHtml(a)}<div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</div></div></div>${canDel?`<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_POST',{id:'${p.id}'})">🗑️</button>`:''}</div><div style="white-space:pre-wrap;">${esc(p.text)}</div>${p.img?`<img src="${p.img}" style="width:100%;max-height:320px;object-fit:cover;border-radius:9px;margin-top:6px;"/>`:''}<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-sm ${liked?'':'btn-gray'}" onclick="likePost('${p.id}')">❤️ ${(p.likes||[]).length}</button></div>${(p.comments||[]).map(c=>`<div style="background:#f8fafc;padding:5px 8px;border-radius:8px;margin-top:5px;font-size:12px;"><strong>${nameHtml(db.users[c.authorId])}:</strong> ${esc(c.text)}</div>`).join('')}<div style="display:flex;gap:6px;margin-top:6px;"><input id="ci-${p.id}" placeholder="Комментарий (+1 🪙)..." onkeydown="if(event.key==='Enter') addComm('${p.id}')"/><button class="btn btn-sec btn-sm" onclick="addComm('${p.id}')">➤</button></div></div>`;
-      }).join('');
-    }
-    async function likePost(id) { const p = db.posts[id]; if (!p) return; const likes = [...(p.likes || [])], i = likes.indexOf(state.me.id); if (i === -1) { likes.push(state.me.id); await rewardActivity(5, 1, 'Лайк'); } else likes.splice(i, 1); await pubEvt('POST', { ...p, likes, updatedAt:Date.now() }); }
-    async function addComm(id) { const i = document.getElementById('ci-' + id), t = i.value.trim(), p = db.posts[id]; if (!t || !p) return; i.value = ''; await pubEvt('POST', { ...p, comments:[...(p.comments || []), { authorId:state.me.id, text:t }], updatedAt:Date.now() }); await rewardActivity(10, 1, 'Комментарий'); }
-
-    function profileHtml(uid) {
-      const u = db.users[uid] || state.me, isMe = u.id === state.me.id, { sp, lvl } = getUserPet(u);
-      const giftsHtml = (u.gifts || []).length ? `<div style="margin-top:8px;"><strong>🎁 Подарки (${u.gifts.length}):</strong> ${u.gifts.map(g => `<span class="bdg-ach" title="От: ${esc(g.fromName)}">${g.icon} ${esc(g.name)}</span>`).join('')}</div>` : '';
-      return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:12px;">${avHtml(u, 'av-lg')}${renderPetSvg(u, 64)}<div><h2>${nameHtml(u)} <span style="font-size:13px;color:var(--muted);">@${esc(u.username)}</span></h2><div>${esc(u.status || '')}</div><div style="font-size:12px;color:var(--sec);">📍 ${esc(u.city || '')} • ${sp.name} (Ур. ${lvl}) • 🪙 ${fmtNum(u.coins || 0)}</div><div>${(u.achs || []).map(a => `<span class="bdg-ach">${esc(a)}</span>`).join('')}</div>${giftsHtml}</div></div><div style="display:flex;gap:6px;">${isMe ? `<button class="btn btn-sec" onclick="openEdit()">🎨 Стиль профиля</button>` : `<button class="btn" onclick="openGiftModal('${u.id}')">🎁 Подарить</button><button class="btn btn-sec" onclick="state.chatId='${u.id}';nav('messages')">Написать</button>`}</div></div></div>${isMe ? postBox() : ''}${postsHtml(Object.values(db.posts).filter(p => p.authorId === u.id))}`;
-    }
-    function openEdit() { document.getElementById('eName').value = state.me.name; document.getElementById('eStatus').value = state.me.status || ''; document.getElementById('eCity').value = state.me.city || ''; document.getElementById('eBg').value = state.me.bgCss || ''; document.getElementById('eCard').value = state.me.cardCss || ''; document.getElementById('eMusic').value = state.me.profileMusic || ''; openModal('editModal'); }
-    async function saveProfile() { const f = document.getElementById('eFile').files?.[0], avatar = f ? await compressImg(f) : (state.me.avatar || ''); await pubEvt('USER', { ...state.me, name:document.getElementById('eName').value.trim() || state.me.name, status:document.getElementById('eStatus').value.trim(), city:document.getElementById('eCity').value.trim(), bgCss:document.getElementById('eBg').value, cardCss:document.getElementById('eCard').value, profileMusic:document.getElementById('eMusic').value, avatar, updatedAt:Date.now() }); applyProfileTheme(state.me); closeModal('editModal'); }
-
-    const getAllGames = () => [...BASE_GAMES, ...Object.values(db.games || {})];
-    function isGameUnlocked(g) {
-      if (!g) return false;
-      if (g.id === 'g_gd_abuse') return isAbuseLive();
-      if (isOwner(state.me) || (g.price || 0) <= 0) return true;
-      return (state.me.ownedGames || []).includes(g.id);
-    }
-    async function buyGame(id) {
-      const g = getAllGames().find(x => x.id === id);
-      if (!g || isGameUnlocked(g)) return;
-      if ((state.me.coins || 0) < g.price) { toast(`Недостаточно монет! Нужно ${fmtNum(g.price)} 🪙`); return; }
-      const nextOwned = [...new Set([...(state.me.ownedGames || []), g.id])];
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - g.price, ownedGames:nextOwned, updatedAt:Date.now() });
-      state.activeGameId = g.id; toast(`🎮 Игра «${g.title}» куплена и добавлена в библиотеку!`);
-    }
-    function launchGame(id) { if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; } state.activeGameId = id; render(); }
-    function closeGameStage() { if (activeGameLoop) { cancelAnimationFrame(activeGameLoop); activeGameLoop = null; } state.activeGameId = ''; render(); }
-    async function addStoreGame() {
-      if (!isOwner(state.me)) return;
-      const title = document.getElementById('sgTitle')?.value.trim(), url = document.getElementById('sgUrl')?.value.trim();
-      const desc = document.getElementById('sgDesc')?.value.trim() || 'Эксклюзивная игра в каталоге VAPOR × tc.com.';
-      const price = Math.max(0, Math.floor(Number(document.getElementById('sgPrice')?.value || 0)));
-      if (!title || !url) { toast('Укажите название и ссылку'); return; }
-      await pubEvt('GAME', { id:gid('gm'), title, tags:['VAPOR','Веб-игра'], desc, price, mode:'iframe', url, bg:'linear-gradient(135deg,#1e1b4b,#312e81,#0f172a)', createdAt:Date.now() });
-      toast(`✅ Игра «${title}» добавлена в VAPOR Store!`);
-    }
-
-    function vaporStoreHtml() {
-      const all = getAllGames(), q = state.vpSearch.trim().toLowerCase();
-      const libCount = all.filter(g => isGameUnlocked(g)).length;
-      const filtered = all.filter(g => (!q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)) && (state.vpTab !== 'library' || isGameUnlocked(g)));
-      const hero = all[state.vpHeroIdx % all.length] || all[0], heroUnl = isGameUnlocked(hero);
-
-      const ownerForm = isOwner(state.me) ? `<div style="background:#16202d;border:1px solid #2a475e;border-radius:8px;padding:10px;margin:10px 14px;">
-        <div style="font-weight:800;color:#66c0f4;margin-bottom:6px;">👑 Добавить игру по ссылке в VAPOR Store</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input id="sgTitle" placeholder="Название (например: 🚀 Космо-Рейнджер)" style="background:#2a475e;color:#fff;border-color:#3b5f7a;"/>
-          <input id="sgUrl" placeholder="Ссылка https://..." style="background:#2a475e;color:#fff;border-color:#3b5f7a;"/>
-        </div>
-        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:6px;">
-          <input id="sgDesc" placeholder="Описание игры" style="background:#2a475e;color:#fff;border-color:#3b5f7a;"/>
-          <input type="number" id="sgPrice" value="1000000" style="background:#2a475e;color:#fff;border-color:#3b5f7a;"/>
-          <button class="btn btn-green btn-sm" onclick="addStoreGame()">+ Добавить</button>
-        </div>
-      </div>` : '';
-
-      const heroBlock = state.vpTab === 'store' && !q ? `<div class="vp-hero">
-        <div class="vp-art" style="background:${hero.bg || 'linear-gradient(135deg,#0f172a,#312e81)'};">
-          <div style="font-size:11px;color:#66c0f4;font-weight:800;margin-bottom:4px;">ПОПУЛЯРНОЕ И РЕКОМЕНДУЕМОЕ</div>
-          <div style="font-size:22px;font-weight:900;color:#fff;">${esc(hero.title)}</div>
-          <div style="margin-top:6px;">${(hero.tags || ['Игра']).map(t => `<span class="vp-tag">${esc(t)}</span>`).join('')}</div>
-        </div>
-        <div class="vp-info">
-          <div><div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;">${esc(hero.title)}</div><div style="font-size:12px;color:#acb2b8;line-height:1.4;">${esc(hero.desc)}</div></div>
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-size:12px;color:#66c0f4;font-weight:700;">${heroUnl ? '✓ В вашей библиотеке' : `${fmtNum(hero.price)} 🪙`}</span>
-              ${heroUnl ? `<button class="btn btn-green btn-sm" onclick="launchGame('${hero.id}')">▶️ ИГРАТЬ</button>` : `<button class="btn btn-green btn-sm" onclick="buyGame('${hero.id}')">🛒 В корзину / Купить</button>`}
-            </div>
-            <div style="display:flex;gap:4px;justify-content:center;">${all.map((_, i) => `<span onclick="state.vpHeroIdx=${i};render()" style="width:18px;height:6px;border-radius:3px;cursor:pointer;background:${i===(state.vpHeroIdx%all.length)?'#66c0f4':'#2a475e'};"></span>`).join('')}</div>
-          </div>
-        </div>
-      </div>` : '';
-
-      const abuseRow = isAbuseLive() ? `<div class="vp-row" style="border-color:#ef4444;background:linear-gradient(90deg,#450a0a,#16202d);"><div><strong style="color:#fca5a5;">⚡ АДМИН АБЬЮЗ: Geometry Dash</strong><div style="font-size:11px;color:#fff;">Временный ивент! Фарм до 100 000 🪙</div></div><button class="btn btn-sm" style="background:#facc15;color:#000;" onclick="launchGame('g_gd_abuse')">▶️ ИГРАТЬ</button></div>` : '';
-
-      const rows = filtered.map(g => {
-        const unl = isGameUnlocked(g);
-        const btn = unl ? `<button class="btn btn-green btn-sm" onclick="launchGame('${g.id}')">▶️ ИГРАТЬ</button>` : `<button class="btn btn-green btn-sm" onclick="buyGame('${g.id}')">🛒 Купить за ${fmtNum(g.price)} 🪙</button>`;
-        return `<div class="vp-row">
-          <div style="flex:1;min-width:200px;">
-            <div style="font-size:15px;font-weight:800;color:#fff;">${esc(g.title)}</div>
-            <div style="font-size:12px;color:#8f98a0;margin:2px 0 5px;">${esc(g.desc)}</div>
-            <div>${(g.tags || []).map(t => `<span class="vp-tag">${esc(t)}</span>`).join('')}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-weight:800;font-size:13px;color:${unl?'#a4d007':'#fff'};">${unl ? 'В библиотеке' : ((g.price||0)<=0 ? 'Бесплатно' : fmtNum(g.price)+' 🪙')}</span>
-            ${btn}
-          </div>
-        </div>`;
-      }).join('');
-
-      return `<div class="vp-wrap">
-        <div class="vp-top">
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            <strong style="font-size:16px;letter-spacing:1px;color:#fff;">⚙️ VAPOR <span style="color:#66c0f4;font-size:12px;">× tc.com</span></strong>
-            <div class="vp-tabs">
-              <span class="vp-tab ${state.vpTab==='store'?'act':''}" onclick="state.vpTab='store';render()">МАГАЗИН</span>
-              <span class="vp-tab ${state.vpTab==='library'?'act':''}" onclick="state.vpTab='library';render()">БИБЛИОТЕКА (${libCount})</span>
-            </div>
-          </div>
-          <div style="font-size:12px;background:#2a475e;padding:4px 10px;border-radius:6px;color:#fff;">Баланс: <strong>${fmtNum(state.me.coins || 0)} 🪙</strong></div>
-        </div>
-        <div class="vp-sub">
-          <span>${state.vpTab === 'store' ? 'Каталог игр • Запуск только после покупки' : 'Ваши купленные игры'}</span>
-          <input value="${esc(state.vpSearch)}" oninput="state.vpSearch=this.value;render()" placeholder="Поиск в магазине..." style="width:190px;padding:4px 8px;background:#316282;border:none;color:#fff;border-radius:4px;"/>
-        </div>
-        ${heroBlock}
-        ${ownerForm}
-        <div id="gStage" style="padding:${state.activeGameId ? '12px 14px 0' : '0'};"></div>
-        <div style="padding:12px 14px;">${abuseRow}${rows || '<div style="text-align:center;padding:20px;color:#8f98a0;">Ничего не найдено</div>'}</div>
-      </div>`;
-    }
-
-    async function spinRoulette(betType) {
-      const bet = Math.floor(Number(document.getElementById('rBet')?.value || 0));
-      if (bet < 10 || (state.me.coins || 0) < bet) { toast('Проверьте ставку и баланс!'); return; }
-      const num = Math.floor(Math.random() * 37), color = num === 0 ? 'green' : (num % 2 === 1 ? 'red' : 'black');
-      const mult = (betType === 'green' && color === 'green') ? 14 : (betType === color && color !== 'green' ? 2 : 0);
-      const win = bet * mult;
-      state.rouletteRes = { num, color, win, bet };
-      await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) - bet + win, updatedAt:Date.now() });
-    }
-
-    function mountGame(gameId) {
-      const st = document.getElementById('gStage'); if (!st) return;
-      if (gameId === 'g_gd_abuse') {
-        if (!isAbuseLive()) { state.activeGameId = ''; render(); return; }
-        const farmed = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
-        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;border:2px solid #ef4444;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><strong>⚡ Geometry Dash — АДМИН АБЬЮЗ (Клик / Пробел)</strong><div style="display:flex;gap:8px;align-items:center;"><span id="gdFarmLbl" style="color:#facc15;font-weight:800;">${fmtNum(farmed)} / 100 000 🪙</span><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕</button></div></div><canvas id="gdCv" width="720" height="250" style="width:100%;background:#050811;border-radius:8px;cursor:pointer;"></canvas></div>`;
-        const cv = document.getElementById('gdCv'), ctx = cv.getContext('2d');
-        let py = 176, vy = 0, rot = 0, obs = [], coins = [], runCoins = 0, tick = 0, dead = false;
-        const jump = () => { if (dead) { dead = false; obs = []; coins = []; runCoins = 0; py = 176; vy = 0; return; } if (py >= 175) vy = -11.5; };
-        cv.onclick = jump;
-        window.onkeydown = e => { if (e.code === 'Space' && state.view === 'games' && state.activeGameId === 'g_gd_abuse') { e.preventDefault(); jump(); } };
-        async function bankGd(add) {
-          if (!isAbuseLive() || add <= 0) return;
-          const cur = (state.me.abuseId === db.abuse.id) ? (state.me.abuseCoins || 0) : 0;
-          const real = Math.max(0, Math.min(add, ABUSE_COIN_CAP - cur)); if (real <= 0) return;
-          const lbl = document.getElementById('gdFarmLbl'); if (lbl) lbl.textContent = `${fmtNum(cur + real)} / 100 000 🪙`;
-          await pubEvt('USER', { ...state.me, coins:(state.me.coins || 0) + real, abuseId:db.abuse.id, abuseCoins:cur + real, updatedAt:Date.now() });
-        }
-        function gdLoop() {
-          if (state.view !== 'games' || state.activeGameId !== 'g_gd_abuse' || !isAbuseLive()) return;
-          tick++; ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 250); ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 204, 720, 46);
-          if (!dead) {
-            vy += 0.65; py += vy;
-            if (py >= 176) { py = 176; vy = 0; rot = Math.round(rot / 90) * 90; } else rot += 6;
-            if (tick % 65 === 0) obs.push({ x:730, w:24, h:28 });
-            if (tick % 28 === 0) coins.push({ x:730, y:115 + Math.random() * 55 });
-            for (const o of obs) { o.x -= 6.2; if (119 > o.x + 5 && 95 < o.x + o.w - 5 && py + 28 > 204 - o.h + 4) { dead = true; if (runCoins > 0) { bankGd(runCoins); runCoins = 0; } } }
-            obs = obs.filter(o => o.x > -30);
-            for (const c of coins) { c.x -= 6.2; if (!c.got && Math.hypot(109 - c.x, py + 14 - c.y) < 24) { c.got = true; runCoins += 250; if (runCoins >= 1000) { bankGd(runCoins); runCoins = 0; } } }
-            coins = coins.filter(c => !c.got && c.x > -20);
-          }
-          ctx.fillStyle = '#f43f5e'; for (const o of obs) { ctx.beginPath(); ctx.moveTo(o.x, 204); ctx.lineTo(o.x + o.w / 2, 204 - o.h); ctx.lineTo(o.x + o.w, 204); ctx.fill(); }
-          ctx.fillStyle = '#facc15'; for (const c of coins) { ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, 7); ctx.fill(); }
-          ctx.save(); ctx.translate(109, py + 14); ctx.rotate(rot * Math.PI / 180); ctx.fillStyle = '#22d3ee'; ctx.fillRect(-14, -14, 28, 28); ctx.restore();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`Забег: +${fmtNum(runCoins)} 🪙`, 14, 24);
-          if (dead) { ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('💥 Нажми для рестарта', 240, 115); }
-          activeGameLoop = requestAnimationFrame(gdLoop);
-        }
-        activeGameLoop = requestAnimationFrame(gdLoop); return;
-      }
-
-      const g = getAllGames().find(x => x.id === gameId);
-      if (!g || !isGameUnlocked(g)) { state.activeGameId = ''; return; }
-
-      if (g.mode === 'iframe') {
-        st.innerHTML = `<div class="card" style="background:#0f1922;color:#fff;border:1px solid #66c0f4;"><div class="ctitle"><span>${esc(g.title)}</span><div style="display:flex;gap:6px;"><a href="${esc(g.url)}" target="_blank" class="btn btn-sec btn-sm">↗ На весь экран</a><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div></div><iframe src="${esc(g.url)}" style="width:100%;height:560px;border:none;border-radius:8px;" allow="pointer-lock; fullscreen" allowfullscreen></iframe></div>`;
-        return;
-      }
-      if (g.mode === 'roulette') {
-        const res = state.rouletteRes;
-        const badge = res ? `<div style="padding:8px;border-radius:8px;background:#0f1922;margin-bottom:8px;text-align:center;font-weight:800;">Выпало: <span style="font-size:20px;color:${res.color==='green'?'#22c55e':res.color==='red'?'#ef4444':'#cbd5e1'};">${res.num}</span> • ${res.win > 0 ? `+${fmtNum(res.win)} 🪙` : `-${fmtNum(res.bet)} 🪙`}</div>` : '';
-        st.innerHTML = `<div class="card" style="background:#16202d;color:#fff;border:1px solid #2a475e;"><div class="ctitle"><span>🎰 Рулетка Казино</span><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div>${badge}<div class="fg"><input type="number" id="rBet" value="100" min="10" style="background:#2a475e;color:#fff;border:none;"/></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><button class="btn" style="background:#dc2626;justify-content:center;" onclick="spinRoulette('red')">🔴 Красное (x2)</button><button class="btn" style="background:#16a34a;justify-content:center;" onclick="spinRoulette('green')">🟢 Зеро 0 (x14)</button><button class="btn" style="background:#334155;justify-content:center;" onclick="spinRoulette('black')">⚫ Чёрное (x2)</button></div></div>`;
-        return;
-      }
-      if (g.mode === 'cyberarena') {
-        st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;border:1px solid #ec4899;"><div class="ctitle"><span>⚔️ Кибер-Арена (Клик — лазер)</span><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕ Закрыть</button></div><canvas id="caCv" width="720" height="280" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
-        const cv = document.getElementById('caCv'), ctx = cv.getContext('2d');
-        let score = 0, hp = 100, bots = [], beams = [], tick = 0;
-        cv.onclick = e => {
-          if (hp <= 0) { score = 0; hp = 100; bots = []; return; }
-          const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (720 / r.width), y = (e.clientY - r.top) * (280 / r.height);
-          beams.push({ x1:360, y1:140, x2:x, y2:y, ttl:8 });
-          for (const b of bots) { if (Math.hypot(b.x - x, b.y - y) < 28) { b.hp -= 50; if (b.hp <= 0) score += 100; } }
-        };
-        function caLoop() {
-          if (state.view !== 'games' || state.activeGameId !== g.id) return;
-          tick++; ctx.fillStyle = '#060913'; ctx.fillRect(0, 0, 720, 280);
-          if (hp > 0) {
-            if (tick % 38 === 0) { const a = Math.random() * 6.28; bots.push({ x:360 + Math.cos(a) * 380, y:140 + Math.sin(a) * 190, hp:50 }); }
-            for (const b of bots) { const a = Math.atan2(140 - b.y, 360 - b.x); b.x += Math.cos(a) * 1.9; b.y += Math.sin(a) * 1.9; if (Math.hypot(360 - b.x, 140 - b.y) < 22) { hp = Math.max(0, hp - 15); b.hp = 0; } }
-            bots = bots.filter(b => b.hp > 0);
-          }
-          for (const bm of beams) { ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); bm.ttl--; }
-          beams = beams.filter(bm => bm.ttl > 0);
-          ctx.fillStyle = '#ec4899'; for (const b of bots) { ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, 7); ctx.fill(); }
-          ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.arc(360, 140, 18, 0, 7); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`❤️ ${hp}% • 🏆 ${score}`, 14, 24);
-          activeGameLoop = requestAnimationFrame(caLoop);
-        }
-        activeGameLoop = requestAnimationFrame(caLoop); return;
-      }
-      st.innerHTML = `<div class="card" style="background:#090d16;color:#fff;"><div class="ctitle"><span>🏰 Бастион 2.0 (Клик — турель за 50💰)</span><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="bwBtn">⚔️ Волна</button><button class="btn btn-danger btn-sm" onclick="closeGameStage()">✕</button></div></div><canvas id="bCv" width="720" height="260" style="width:100%;background:#050811;border-radius:8px;cursor:crosshair;"></canvas></div>`;
-      const cv = document.getElementById('bCv'), ctx = cv.getContext('2d'); let gold = 150, hp = 100, wave = 1, towers = [], enemies = [], left = 0;
-      document.getElementById('bwBtn').onclick = () => { if (!left && !enemies.length) left = 5 + wave * 2; };
-      cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (720 / r.width), y = (e.clientY - r.top) * (260 / r.height); if (gold >= 50 && Math.abs(y - 130) > 22) { gold -= 50; towers.push({ x, y, cd:0 }); } };
-      function loop() {
-        if (state.view !== 'games' || state.activeGameId !== g.id) return;
-        ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 720, 260); ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 112, 660, 36); ctx.fillStyle = '#4f46e5'; ctx.fillRect(660, 60, 50, 140);
-        if (left > 0 && Math.random() < 0.03) { enemies.push({ x:10, y:130, hp:30 + wave * 12 }); left--; }
-        for (const en of enemies) { en.x += 1.2; ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(en.x, en.y, 9, 0, 7); ctx.fill(); if (en.x > 660) { hp -= 15; en.hp = 0; } }
-        enemies = enemies.filter(en => { if (en.hp <= 0 && en.x <= 660) { gold += 15; return false; } return en.hp > 0; });
-        for (const tw of towers) { ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(tw.x, tw.y, 11, 0, 7); ctx.fill(); if (tw.cd-- <= 0) { const tg = enemies.find(en => Math.hypot(en.x - tw.x, en.y - tw.y) < 170); if (tg) { tw.cd = 22; tg.hp -= 15; ctx.strokeStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(tw.x, tw.y); ctx.lineTo(tg.x, tg.y); ctx.stroke(); } } }
-        ctx.fillStyle = '#fff'; ctx.font = '13px sans-serif'; ctx.fillText(`❤️ ${hp} • 💰 ${gold} • 🌊 Волна ${wave}`, 12, 22);
-        activeGameLoop = requestAnimationFrame(loop);
-      }
-      activeGameLoop = requestAnimationFrame(loop);
-    }
-
-    function chatHtml() {
-      const peers = Object.values(db.users).filter(u => u.id !== state.me.id); if (!state.chatId && peers[0]) state.chatId = peers[0].id;
-      const ms = Object.values(db.msgs).filter(m => (m.fromId === state.me.id && m.toId === state.chatId) || (m.fromId === state.chatId && m.toId === state.me.id)).sort((a, b) => a.createdAt - b.createdAt);
-      return `<div class="card chat-box"><div class="chat-list">${peers.map(u => `<div class="chat-u ${u.id===state.chatId?'act':''}" onclick="state.chatId='${u.id}';render()">${avHtml(u)}<strong>${esc(u.name)}</strong></div>`).join('')}</div><div style="display:flex;flex-direction:column;height:430px;"><div class="chat-msgs">${ms.map(m => `<div class="msg ${m.fromId===state.me.id?'out':'in'}">${esc(m.text)}</div>`).join('')}</div><div style="padding:7px;display:flex;gap:6px;"><input id="mInp" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMsg()"/><button class="btn" onclick="sendMsg()">➤</button></div></div></div>`;
-    }
-    async function sendMsg() { const i = document.getElementById('mInp'), t = i.value.trim(); if (!t || !state.chatId) return; i.value = ''; await pubEvt('MSG', { id:gid('m'), fromId:state.me.id, toId:state.chatId, text:t, createdAt:Date.now() }); }
-
-    function videosHtml() {
-      return `<div class="card"><div class="ctitle">🎬 Видео (VK Видео / YouTube)</div><div style="display:flex;gap:6px;"><input id="vT" placeholder="Название"/><input id="vU" placeholder="Ссылка на VK Видео или YouTube"/><button class="btn btn-sm" onclick="addVid()">Добавить</button></div></div>` + Object.values(db.videos).map(v => {
-        const vk = v.url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/i), yt = v.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-        const emb = vk ? `https://vkvideo.ru/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2` : (yt ? `https://www.youtube.com/embed/${yt[1]}` : '');
-        return `<div class="card"><strong>${esc(v.title)}</strong>${emb ? `<iframe src="${emb}" style="width:100%;height:300px;border:none;border-radius:9px;margin-top:6px;" allowfullscreen></iframe>` : ''}</div>`;
-      }).join('');
-    }
-    async function addVid() { const title = document.getElementById('vT').value.trim(), url = document.getElementById('vU').value.trim(); if (title && url) await pubEvt('VIDEO', { id:gid('v'), title, url }); }
-
-    function marketHtml() {
-      return `<div class="card"><div class="ctitle">🛍️ Барахолка</div><div style="display:flex;gap:6px;"><input id="prT" placeholder="Товар"/><input type="number" id="prP" placeholder="Цена ₽"/><button class="btn btn-sm" onclick="addProd()">Выставить</button></div></div><div class="grid-2">` + Object.values(db.products).map(p => `<div class="card"><strong>${esc(p.title)}</strong><div style="color:var(--accent);font-weight:900;">${p.price} ₽</div><button class="btn btn-sm" style="margin-top:6px;" onclick="state.chatId='${p.sellerId}';nav('messages')">Купить и написать</button></div>`).join('') + '</div>';
-    }
-    async function addProd() { const title = document.getElementById('prT').value.trim(), price = Number(document.getElementById('prP').value); if (title && price >= 0) await pubEvt('PRODUCT', { id:gid('pr'), sellerId:state.me.id, title, price }); }
-
-    function buildWav(tr) {
-      if (wavCache[tr.id]) return wavCache[tr.id];
-      const sr = 22050, st = Math.floor(sr * tr.step), n = st * 64, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
-      for (let i = 0; i < n; i++) {
-        const b = Math.floor(i / st) % 16, p = (i % st) / st, t = i / sr, ch = tr.chords[Math.floor(b / 4)], mf = tr.mel[b] || 0;
-        const bass = (2 * ((t * ch[0] / 2) % 1) - 1) * 0.22 * Math.exp(-p * 3), lead = mf ? Math.sin(6.28 * t * mf) * 0.25 * Math.exp(-p * 2) : 0;
-        v.setInt16(44 + i * 2, Math.max(-0.9, Math.min(0.9, bass + lead)) * 32767, true);
-      }
-      return (wavCache[tr.id] = URL.createObjectURL(new Blob([buf], { type:'audio/wav' })));
-    }
-    function stopAudio() { document.getElementById('tcAudio')?.pause(); state.activeTrackId = ''; }
-    function playTrack(id, silent = false) { state.activeTrackId = id; if (!silent) render(); setTimeout(() => { const a = document.getElementById('tcAudio'); if (a) a.play().catch(() => {}); }, 30); }
-    function musicHtml() {
-      const cur = PRESET_MUSIC.find(t => t.id === state.activeTrackId);
-      return `<div class="card"><div class="ctitle">🎵 Музыка (Justice и др.)</div>${cur ? `<audio id="tcAudio" controls autoplay loop style="width:100%;margin-bottom:8px;" src="${buildWav(cur)}"></audio>` : ''}${PRESET_MUSIC.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);"><strong>${esc(t.artist)} — ${esc(t.title)}</strong><button class="btn btn-sm" onclick="playTrack('${t.id}')">▶ Слушать</button></div>`).join('')}</div>`;
-    }
-
-    async function setUserRole(uid, role) { if (isOwner(state.me) && uid !== OWNER_ID) { await pubEvt('USER', { ...db.users[uid], role, updatedAt:Date.now() }); toast(`Чин: ${ROLES[role].label}`); } }
-    async function adjCoins(uid, delta) {
-      const target = db.users[uid]; if (!target || getRank(state.me) < 3 || (getRank(target) >= getRank(state.me) && !isOwner(state.me))) return;
-      const nextCoins = Math.max(0, (target.coins || 0) + delta);
-      await pubEvt('USER', { ...target, coins:nextCoins, updatedAt:Date.now() }); toast(`Баланс ${target.name}: ${fmtNum(nextCoins)} 🪙`);
-    }
-
-    function ownerPanelHtml() {
-      const myRank = getRank(state.me); if (myRank < 1) return '';
-      return `<div class="card"><div class="ctitle">👑 Управление платформой (${Object.keys(db.users).length})</div><table class="tbl"><thead><tr><th>Аккаунт и Чин</th><th>Дата / IP / Гео</th><th>Баланс 🪙 / XP</th><th>Действия</th></tr></thead><tbody>${Object.values(db.users).map(u => {
-        const canEdit = isOwner(state.me) ? !isOwner(u) : (myRank > getRank(u));
-        const roleSel = isOwner(state.me) && !isOwner(u) ? `<select style="padding:3px;font-size:11px;margin-top:4px;" onchange="setUserRole('${u.id}',this.value)">${['user','mod','smod','admin'].map(r => `<option value="${r}" ${getRole(u)===r?'selected':''}>${ROLES[r].label}</option>`).join('')}</select>` : `<div style="font-size:11px;">${ROLES[getRole(u)].label}</div>`;
-        return `<tr><td><strong>${esc(u.name)}</strong> @${esc(u.username)}${roleSel}</td><td>${new Date(u.createdAt).toLocaleString('ru-RU')}<br/>IP: <strong>${esc(u.regIp||'—')}</strong><br/>${esc(u.regGeo||'—')}</td><td><strong>${fmtNum(u.coins||0)} 🪙</strong><br/>${fmtNum(u.xp||0)} XP</td><td>${myRank >= 3 && (canEdit || isOwner(state.me)) ? `<div style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000)">-1к</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-1000000000)">-1МЛРД</button><button class="btn btn-danger btn-sm" onclick="adjCoins('${u.id}',-100000000000)">-100МЛРД</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',10000)">+10к</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',1000000000)">+1МЛРД</button><button class="btn btn-sec btn-sm" onclick="adjCoins('${u.id}',100000000000)">+100МЛРД</button>${canEdit ? `<button class="btn btn-danger btn-sm" onclick="pubEvt('DEL_USER',{id:'${u.id}'})">🗑️</button>` : ''}</div>` : 'Наблюдение'}</td></tr>`;
-      }).join('')}</tbody></table></div>`;
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    window.onload = boot;
-  </script>
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+window.onload=boot;
+</script>
 </body>
 </html>
