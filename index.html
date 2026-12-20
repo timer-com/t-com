@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>tc.com — Социальная сеть нового поколения</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{--bg:#f0f2f8;--card:#fff;--text:#18191f;--muted:#687083;--border:#e2e6f0;--p:#6366f1;--p2:#ec4899;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
@@ -99,7 +101,7 @@ input:focus,textarea:focus{border-color:var(--p)}
     </div>
   </div>
 </header>
-<!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+
 <div id="authScreen" class="auth">
   <div>
     <h1 style="font-size:28px;font-weight:900;margin-bottom:10px">Добро пожаловать в <span style="color:var(--p)">tc.com</span></h1>
@@ -143,7 +145,7 @@ input:focus,textarea:focus{border-color:var(--p)}
     </div>
   </div>
 </div>
-<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+
 <div id="appScreen" class="wrap" style="display:none">
   <aside class="side">
     <div class="nav" id="n-profile" onclick="nav('profile',db.me.id)">👤 Профиль</div>
@@ -162,7 +164,7 @@ input:focus,textarea:focus{border-color:var(--p)}
   </aside>
   <main id="main"></main>
 </div>
-<!-- МОДАЛЬНЫЕ ОКНА -->
+
 <div class="modal" id="resetModal">
   <div class="mbox">
     <div class="ctitle"><span>Сброс пароля</span><span style="cursor:pointer" onclick="closeModal('resetModal')">✕</span></div>
@@ -196,10 +198,8 @@ input:focus,textarea:focus{border-color:var(--p)}
 <div id="toasts" style="position:fixed;bottom:16px;right:16px;z-index:300;display:flex;flex-direction:column;gap:6px"></div>
 
 <script>
-// ============================================================================
-// 1. КОНФИГУРАЦИЯ И ПОДКЛЮЧЕНИЕ К ЕДИНОМУ СЕРВЕРУ FIREBASE
-// ============================================================================
 const FIREBASE_DB_URL = 'https://t-com-3b3f9-default-rtdb.europe-west1.firebasedatabase.app';
+let fbRef = null;
 
 const PET_SPECIES = [
   { id:'fox', name:'Кибер-Лис', ico:'🦊', price:0, bonus:'Базовый +5% XP' },
@@ -274,9 +274,6 @@ let db = {
 let view = 'feed', viewParam = null, activePeer = null, activeGame = null;
 let verifiedGeo = null, postImg = '', curWavUrl = null, curTrackId = null;
 
-// ============================================================================
-// 2. УТИЛИТЫ, КРИПТОГРАФИЯ И ЦЕНЗУРА
-// ============================================================================
 const gid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmtNum = n => Number(n||0).toLocaleString('ru-RU');
@@ -324,14 +321,64 @@ function compressImg(file, maxW = 480) {
   });
 }
 
-// ============================================================================
-// 3. ЕДИНЫЙ СЕРВЕР FIREBASE REALTIME DATABASE
-// ============================================================================
 function setSrvBadge(ok, label) {
   const el = document.getElementById('srvStatus');
   const tx = document.getElementById('srvText');
   el.className = 'srv ' + (ok === true ? 'on' : ok === false ? 'err' : '');
   tx.textContent = label;
+}
+
+function initFirebaseSDK() {
+  try {
+    if (window.firebase && !firebase.apps.length) {
+      firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+    }
+    if (window.firebase) {
+      fbRef = firebase.database().ref('tc_app_v11');
+      firebase.database().ref('.info/connected').on('value', snap => {
+        if (snap.val() === true) setSrvBadge(true, 'Firebase: Онлайн (SDK)');
+      });
+      fbRef.on('value', snap => {
+        const remote = snap.val();
+        if (remote && typeof remote === 'object') {
+          applyRemoteData(remote);
+          setSrvBadge(true, 'Firebase: Онлайн (SDK)');
+          if (db.me && !activeGame) render();
+        }
+      }, err => {
+        setSrvBadge(false, 'Firebase: ' + (err.code || 'Нет доступа'));
+      });
+    }
+  } catch (e) {}
+}
+
+async function applyRemoteData(remote) {
+  if (Array.isArray(remote.users)) db.users = remote.users;
+  if (Array.isArray(remote.posts)) db.posts = remote.posts;
+  if (Array.isArray(remote.messages)) db.messages = remote.messages;
+  if (Array.isArray(remote.videos)) db.videos = remote.videos;
+  if (Array.isArray(remote.market)) db.market = remote.market;
+  if (Array.isArray(remote.games) && remote.games.length) db.games = remote.games;
+  if (Array.isArray(remote.wall) && remote.wall.length === 128) db.wall = remote.wall;
+  if (Array.isArray(remote.answers)) db.answers = remote.answers;
+  if (remote.abuseEndsAt) db.abuseEndsAt = remote.abuseEndsAt;
+  if (remote.abuseFarmed) db.abuseFarmed = remote.abuseFarmed;
+  await ensureOwnerAccount();
+  localStorage.setItem('tc_cache_v11', JSON.stringify(getCleanPayload()));
+  if (db.me) {
+    const freshMe = db.users.find(u => u.id === db.me.id);
+    if (freshMe) db.me = freshMe;
+    else if (db.me.username !== 'owner') doLogout();
+    renderTop();
+  }
+}
+
+function getCleanPayload() {
+  return {
+    users: db.users, posts: db.posts, messages: db.messages, videos: db.videos,
+    market: db.market, games: db.games, wall: db.wall, answers: db.answers,
+    abuseEndsAt: db.abuseEndsAt, abuseFarmed: db.abuseFarmed
+  };
 }
 
 async function ensureOwnerAccount() {
@@ -380,72 +427,64 @@ async function ensureOwnerAccount() {
   }
 }
 
+async function fetchTimeout(url, opts = {}, ms = 5000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...opts, signal: ctrl.signal });
+    clearTimeout(timer);
+    return res;
+  } catch (e) {
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
 async function syncPull() {
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/tc_data.json`);
+    const res = await fetchTimeout(`${FIREBASE_DB_URL}/tc_app_v11.json`, {}, 5000);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const remote = await res.json();
     if (remote && typeof remote === 'object') {
-      if (Array.isArray(remote.users)) db.users = remote.users;
-      if (Array.isArray(remote.posts)) db.posts = remote.posts;
-      if (Array.isArray(remote.messages)) db.messages = remote.messages;
-      if (Array.isArray(remote.videos)) db.videos = remote.videos;
-      if (Array.isArray(remote.market)) db.market = remote.market;
-      if (Array.isArray(remote.games) && remote.games.length) db.games = remote.games;
-      if (Array.isArray(remote.wall) && remote.wall.length === 128) db.wall = remote.wall;
-      if (Array.isArray(remote.answers)) db.answers = remote.answers;
-      if (remote.abuseEndsAt) db.abuseEndsAt = remote.abuseEndsAt;
-      if (remote.abuseFarmed) db.abuseFarmed = remote.abuseFarmed;
-    }
-    await ensureOwnerAccount();
-    localStorage.setItem('tc_cache_v10', JSON.stringify({
-      users: db.users, posts: db.posts, messages: db.messages, videos: db.videos,
-      market: db.market, games: db.games, wall: db.wall, answers: db.answers,
-      abuseEndsAt: db.abuseEndsAt, abuseFarmed: db.abuseFarmed
-    }));
-    if (db.me) {
-      const freshMe = db.users.find(u => u.id === db.me.id);
-      if (freshMe) db.me = freshMe;
-      else if (db.me.username !== 'owner') doLogout();
+      await applyRemoteData(remote);
+    } else {
+      await syncPush();
     }
     setSrvBadge(true, 'Firebase: Онлайн');
-    if (db.me) renderTop();
   } catch (e) {
-    setSrvBadge(false, 'Firebase: Нет сети');
+    if (!document.getElementById('srvStatus').classList.contains('on')) {
+      setSrvBadge(false, e.name === 'AbortError' ? 'Firebase: Таймаут (нужен VPN)' : 'Firebase: Нет сети');
+    }
   }
 }
 
 async function syncPush() {
   await ensureOwnerAccount();
-  const payload = {
-    users: db.users, posts: db.posts, messages: db.messages, videos: db.videos,
-    market: db.market, games: db.games, wall: db.wall, answers: db.answers,
-    abuseEndsAt: db.abuseEndsAt, abuseFarmed: db.abuseFarmed
-  };
-  localStorage.setItem('tc_cache_v10', JSON.stringify(payload));
+  const payload = getCleanPayload();
+  localStorage.setItem('tc_cache_v11', JSON.stringify(payload));
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/tc_data.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (fbRef) await fbRef.set(payload);
+    else {
+      const res = await fetchTimeout(`${FIREBASE_DB_URL}/tc_app_v11.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 5000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
     setSrvBadge(true, 'Firebase: Онлайн');
   } catch (e) {
     setSrvBadge(false, 'Firebase: Ошибка записи');
   }
 }
 
-// ============================================================================
-// 4. ГЕОЛОКАЦИЯ, IP, АВТОРИЗАЦИЯ И СБРОС ПАРОЛЯ
-// ============================================================================
 async function verifyGeoIp() {
   if (!document.getElementById('geoConsent').checked) return toast('Поставьте галочку согласия');
   const out = document.getElementById('geoResult');
   out.textContent = 'Определение IP и координат...';
   let ipStr = 'Не определён';
   try {
-    const r = await fetch('https://ipwho.is/').then(x => x.json());
+    const r = await fetchTimeout('https://ipwho.is/', {}, 4000).then(x => x.json());
     if (r && r.ip) ipStr = `${r.ip} (${r.city || ''}, ${r.isp || ''})`;
   } catch (e) {}
 
@@ -460,7 +499,7 @@ async function verifyGeoIp() {
     const { latitude: lat, longitude: lon, accuracy } = pos.coords;
     let place = `${lat.toFixed(4)}, ${lon.toFixed(4)} (±${Math.round(accuracy)}м)`;
     try {
-      const g = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ru`).then(x => x.json());
+      const g = await fetchTimeout(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ru`, {}, 4000).then(x => x.json());
       if (g && g.address) {
         const a = g.address;
         place = accuracy > 500
@@ -573,9 +612,6 @@ function enterApp() {
   if (db.me.bgTrack) playWavTrack(db.me.bgTrack, true);
 }
 
-// ============================================================================
-// 5. ЭКОНОМИКА, ОПЫТ И ОТОБРАЖЕНИЕ ПОЛЬЗОВАТЕЛЕЙ
-// ============================================================================
 function roleBadge(role) {
   if (role === 4) return '<span class="rbadge r4">👑 Создатель</span>';
   if (role === 3) return '<span class="rbadge r3">🛡️ Зам. Админа</span>';
@@ -644,9 +680,6 @@ function openModal(id) {
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// ============================================================================
-// 6. ГЛАВНЫЙ РЕНДЕР РАЗДЕЛОВ
-// ============================================================================
 function render() {
   const m = document.getElementById('main');
   const abuseLeft = Math.max(0, Math.floor((db.abuseEndsAt - Date.now()) / 1000));
@@ -667,12 +700,10 @@ function render() {
   else if (view === 'admin') m.innerHTML = banner + renderAdmin();
 }
 
-// --- ЛЕНТА, СТЕНА ГОРОДА И ВОПРОС ДНЯ ---
 function renderFeed() {
   const qIdx = Math.floor(Date.now() / 86400000) % DAILY_QUESTIONS.length;
   const palette = ['#ef4444','#f59e0b','#10b981','#3b82f6','#6366f1','#ec4899','#18191f','#ffffff'];
   const selCol = window._wallCol || '#6366f1';
-
   const sortedPosts = [...db.posts].sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || b.createdAt - a.createdAt);
 
   return `
@@ -843,7 +874,6 @@ async function delComment(pid, cid) {
   await syncPush();
 }
 
-// --- ПРОФИЛЬ ---
 function renderProfile(uid) {
   const u = db.users.find(x => x.id === uid) || db.me;
   const isMe = u.id === db.me.id;
@@ -922,7 +952,6 @@ async function saveProfile() {
   toast('Профиль сохранён!');
 }
 
-// --- ПИТОМЦЫ И ГАРДЕРОБ ---
 function renderPets() {
   const p = db.me.pet || { species:'fox', level:1, hat:'none', acc:'none', ownedSpecies:['fox'], ownedGear:['none'] };
   const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
@@ -1019,7 +1048,6 @@ async function buyFrame(fr, price) {
   renderTop(); render(); await syncPush();
 }
 
-// --- VAPOR STORE (МАГАЗИН ИГР НАПОДОБИЕ STEAM) ---
 function renderStore() {
   const tab = window._vtab || 'shop';
   const owned = db.me.ownedGames || ['g_bastion', 'g_roulette'];
@@ -1201,7 +1229,6 @@ function startMiniArcade() {
   }, 30);
 }
 
-// --- АДМИН АБЬЮЗ (GEOMETRY DASH НА 2 ЧАСА ДО 100 000 МОНЕТ) ---
 async function triggerAdminAbuse() {
   if (db.me.role !== 4) return;
   if (db.abuseEndsAt <= Date.now()) {
@@ -1256,7 +1283,6 @@ function startAbuseGD() {
   }, 25);
 }
 
-// --- ЧАТЫ, ВИДЕО, БАРАХОЛКА, ЛЮДИ И ПОДАРКИ ---
 function openChat(uid) { activePeer = uid; nav('chat'); }
 
 function renderChat() {
@@ -1424,7 +1450,6 @@ async function sendGift(toId) {
   toast(`Подарок «${g.name}» отправлен!`);
 }
 
-// --- МУЗЫКА (WAV-СИНТЕЗАТОР JUSTICE И ДР.) ---
 function renderMusic() {
   return `
     <div class="card">
@@ -1468,7 +1493,6 @@ function playWavTrack(id, silent = false) {
   if (!silent && view === 'music') render();
 }
 
-// --- ПАНЕЛЬ УПРАВЛЕНИЯ И ЛИЦЕНЗИЯ ---
 function renderAdmin() {
   if (db.me.role < 1) return '';
   return `
@@ -1568,15 +1592,13 @@ function licenseHtml() {
   `;
 }
 
-// ============================================================================
-// 7. ЗАПУСК ПРИЛОЖЕНИЯ
-// ============================================================================
 (async function init() {
   try {
-    const cached = JSON.parse(localStorage.getItem('tc_cache_v10') || 'null');
+    const cached = JSON.parse(localStorage.getItem('tc_cache_v11') || 'null');
     if (cached) Object.assign(db, cached);
   } catch (e) {}
   await ensureOwnerAccount();
+  initFirebaseSDK();
   const savedUid = localStorage.getItem('tc_uid');
   if (savedUid) {
     db.me = db.users.find(u => u.id === savedUid) || null;
@@ -1589,5 +1611,3 @@ function licenseHtml() {
 </script>
 </body>
 </html>
-
-
